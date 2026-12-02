@@ -12,6 +12,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
+import { useAuthStore } from '@/stores/authStore';
 import { AlertCircle, Clock } from 'lucide-react';
 
 export interface RateLimitIndicatorProps {
@@ -31,7 +32,12 @@ export function RateLimitIndicator({ className = '' }: RateLimitIndicatorProps) 
   // Sync latest rate limit status on mount
   useEffect(() => {
     let isMounted = true;
-    fetch('/api/rate-limit')
+    const token = useAuthStore.getState().token;
+    if (!token) return;
+
+    fetch('/api/rate-limit', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (isMounted && data && typeof data.query_count === 'number') {

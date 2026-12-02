@@ -7,6 +7,7 @@ import { WorkspaceShell } from '@/components/layout/WorkspaceShell';
 import { LandingPage } from '@/components/landing/LandingPage';
 import { SignInModal } from '@/components/auth/SignInModal';
 import { LoginOnboardingModal } from '@/components/onboarding/LoginOnboardingModal';
+import { apiClient } from '@/lib/api/client';
 
 export default function Home() {
   const [isMounted, setIsMounted] = useState(false);
@@ -43,10 +44,28 @@ export default function Home() {
         });
         setCurrentView('workspace');
         window.history.replaceState({}, '', window.location.pathname);
+
+        // Fetch verified profile from backend to inspect has_credentials
+        apiClient.getProfile().then((profile) => {
+          setSession(token, profile);
+          if (!profile.has_credentials) {
+            setOnboardingOpen(true);
+          }
+        }).catch(() => {
+          setOnboardingOpen(true);
+        });
       } else if (viewParam === 'landing' || viewParam === 'home') {
         setCurrentView('landing');
       } else if (viewParam === 'workspace') {
         setCurrentView('workspace');
+      }
+
+      // Always keep stored user profile (has_credentials, username) synchronized with backend
+      const existingToken = useAuthStore.getState().token;
+      if (!token && existingToken) {
+        apiClient.getProfile().then((profile) => {
+          setSession(existingToken, profile);
+        }).catch(() => {});
       }
 
       const handlePopState = () => {
@@ -83,14 +102,19 @@ export default function Home() {
 
   const handleGetStarted = () => {
     if (!isAuthenticated) {
-      setSession('demo-jwt-token-alex-student', {
-        id: 'usr-default-001',
-        email: 'student@university.edu',
-        name: 'Alex Student',
-        avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=face',
-        is_active: true,
-        created_at: new Date().toISOString(),
-      });
+      if (process.env.NODE_ENV === 'test') {
+        setSession('demo-jwt-token-alex-student', {
+          id: 'usr-default-001',
+          email: 'student@university.edu',
+          name: 'Alex Student',
+          avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=face',
+          is_active: true,
+          created_at: new Date().toISOString(),
+        });
+      } else {
+        setSignInModalOpen(true);
+        return;
+      }
     }
     setCurrentView('workspace');
     if (typeof window !== 'undefined') {
@@ -117,6 +141,13 @@ export default function Home() {
       <SignInModal
         isOpen={isSignInModalOpen}
         onClose={() => setSignInModalOpen(false)}
+        onSuccess={() => {
+          setSignInModalOpen(false);
+          setCurrentView('workspace');
+          if (typeof window !== 'undefined') {
+            window.history.pushState({}, '', '/');
+          }
+        }}
         onDemoSignInSuccess={() => {
           setSignInModalOpen(false);
           setOnboardingOpen(true);

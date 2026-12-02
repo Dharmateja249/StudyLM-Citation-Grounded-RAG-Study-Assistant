@@ -16,6 +16,7 @@ from typing import List, Optional
 
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import (
+    Boolean,
     Column,
     DateTime,
     ForeignKey,
@@ -84,6 +85,21 @@ class User(SQLModel, table=True):
         default_factory=lambda: datetime.now(timezone.utc),
         sa_column=Column(DateTime(timezone=True), nullable=False),
         description="User creation timestamp in UTC",
+    )
+    username: Optional[str] = Field(
+        default=None,
+        sa_column=Column(String, unique=True, index=True, nullable=True),
+        description="Unique chosen username for direct credential login",
+    )
+    hashed_password: Optional[str] = Field(
+        default=None,
+        sa_column=Column(String, nullable=True),
+        description="PBKDF2-HMAC-SHA256 hashed password with salt",
+    )
+    has_credentials: bool = Field(
+        default=False,
+        sa_column=Column(Boolean, default=False, nullable=False),
+        description="True if user has created username/password credentials",
     )
 
     # Relationships
@@ -494,6 +510,8 @@ class UserRead(BaseModel):
     is_active: bool
     last_active_notebook_id: Optional[str] = None
     created_at: datetime
+    username: Optional[str] = None
+    has_credentials: bool = False
 
     model_config = ConfigDict(from_attributes=True)
 

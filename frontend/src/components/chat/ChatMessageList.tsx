@@ -126,6 +126,11 @@ export function ChatMessageList({
             )}
 
             <div
+              onMouseEnter={() => {
+                if (!isUser && msg.citations && msg.citations.length > 0) {
+                  useWorkspaceStore.getState().setActiveCitations(msg.citations);
+                }
+              }}
               onClick={() => {
                 if (!isUser && msg.citations && msg.citations.length > 0) {
                   useWorkspaceStore.getState().setActiveCitations(msg.citations);

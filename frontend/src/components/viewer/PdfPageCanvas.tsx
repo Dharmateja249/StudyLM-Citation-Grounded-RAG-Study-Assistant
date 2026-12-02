@@ -8,6 +8,8 @@ import { useAuthStore } from '@/stores/authStore';
 export interface PdfPageCanvasProps {
   sourceId?: string;
   pageNumber: number;
+  currentPage?: number;
+  isCurrent?: boolean;
   viewport?: ViewportDimensions;
   rotation?: number;
   bboxes?: number[][];
@@ -19,6 +21,8 @@ export interface PdfPageCanvasProps {
 export function PdfPageCanvas({
   sourceId,
   pageNumber,
+  currentPage,
+  isCurrent = false,
   viewport = { width: 800, height: 1100 },
   rotation = 0,
   bboxes,
@@ -28,14 +32,22 @@ export function PdfPageCanvas({
 }: PdfPageCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [isVisible, setIsVisible] = useState(isActive);
+  const shouldBeVisible =
+    isActive ||
+    isCurrent ||
+    (currentPage !== undefined && Math.abs(pageNumber - currentPage) <= 2);
+  const [isVisible, setIsVisible] = useState(shouldBeVisible);
+  const [imageLoaded, setImageLoaded] = useState(false);
+
+  useEffect(() => {
+    if (shouldBeVisible) {
+      setIsVisible(true);
+    }
+  }, [shouldBeVisible]);
 
   // 1. IntersectionObserver for lazy loading pages when scrolled into view
   useEffect(() => {
-    if (isActive) {
-      setIsVisible(true);
-      return;
-    }
+    if (isVisible) return;
 
     const el = containerRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
@@ -51,14 +63,14 @@ export function PdfPageCanvas({
           observer.disconnect();
         }
       },
-      { rootMargin: '600px 0px' }
+      { rootMargin: '800px 0px' }
     );
 
     observer.observe(el);
     return () => {
       observer.disconnect();
     };
-  }, [isActive]);
+  }, [isVisible]);
 
   // 2. Render Canvas when visible
   useEffect(() => {
@@ -106,6 +118,7 @@ export function PdfPageCanvas({
             const img = new Image();
             img.onload = () => {
               if (isCancelled) return;
+              setImageLoaded(true);
               ctx.clearRect(0, 0, viewport.width, viewport.height);
               ctx.drawImage(img, 0, 0, viewport.width, viewport.height);
             };
@@ -161,6 +174,15 @@ export function PdfPageCanvas({
         height={viewport.height}
         className="pdf-page-canvas block w-full h-full rounded"
       />
+
+      {imageLoaded && (
+        <img
+          src={`/api/sources/${sourceId}/pages/${pageNumber}/render`}
+          alt={`Page ${pageNumber}`}
+          className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none rounded"
+          style={rotation ? { transform: `rotate(${rotation}deg)` } : undefined}
+        />
+      )}
 
       {/* Normalized Bounding Box Overlay Layer */}
       <BboxHighlightOverlay

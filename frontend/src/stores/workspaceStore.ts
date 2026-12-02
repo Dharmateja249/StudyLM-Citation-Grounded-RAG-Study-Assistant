@@ -173,13 +173,13 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
     }
     const focusTarget: ViewerFocusTarget = {
       ...target,
-      timestamp: target.timestamp ?? getMonotonicTimestamp(),
+      timestamp: target?.timestamp ?? getMonotonicTimestamp(),
     };
     // Auto-select source if targeted
-    set({
+    set((state) => ({
       activeFocusTarget: focusTarget,
-      activeSourceId: target.sourceId,
-    });
+      activeSourceId: target?.sourceId || state.activeSourceId,
+    }));
   },
 
   clearFocusTarget: () => {

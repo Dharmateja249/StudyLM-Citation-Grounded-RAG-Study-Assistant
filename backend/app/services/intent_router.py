@@ -72,15 +72,39 @@ class IntentRouter:
         # Default: Fail toward retrieval
         return "search"
 
+    def detect_exam_mode(self, query: str) -> Optional[str]:
+        """
+        Detects if user has requested an academic exam format or specific mark weight.
+        """
+        clean_q = query.strip().lower()
+
+        if re.search(r"\b(?:20|16|15)\s*(?:marks?|pts?|points?)\b", clean_q) or re.search(
+            r"\b(?:20-mark|20m|essay\s+format|long\s+answer|exhaustive\s+answer|university\s+exam|more\s+bigger|in\s+more\s+detail)\b",
+            clean_q,
+        ):
+            return "EXAM_20_MARKS"
+
+        if re.search(r"\b(?:10|8)\s*(?:marks?|pts?|points?)\b", clean_q) or re.search(
+            r"\b(?:10-mark|10m|medium\s+answer)\b", clean_q
+        ):
+            return "EXAM_10_MARKS"
+
+        if re.search(r"\b(?:5|2|3)\s*(?:marks?|pts?|points?)\b", clean_q) or re.search(
+            r"\b(?:5-mark|5m|short\s+answer)\b", clean_q
+        ):
+            return "EXAM_5_MARKS"
+
+        return None
+
 
 class QueryRewriter:
     """
     CIT-06: Rewrites contextual follow-up questions into standalone search queries.
-    Example:
-      History: "User: Who formulated the laws of motion? Assistant: Sir Isaac Newton."
-      Query: "What was his second law?"
-      Rewritten: "What was Isaac Newton's second law of motion?"
+    Handles pronouns, elaborations, mark requirements, and conversational continuity.
     """
+
+    def detect_exam_mode(self, query: str) -> Optional[str]:
+        return IntentRouter().detect_exam_mode(query)
 
     def rewrite_query(self, query: str, conversation_history: List[Dict[str, str]]) -> str:
         if not conversation_history:
@@ -95,33 +119,103 @@ class QueryRewriter:
             r"\bhe\b", r"\bshe\b", r"\bit\b", r"\bthey\b",
             r"\bthat\b", r"\bthis\b", r"\bthe\s+second\b", r"\bthe\s+third\b",
             r"\bthe\s+former\b", r"\bthe\s+latter\b",
+            r"\babove\b", r"\bprevious\b", r"\bmentioned\b",
+        ]
+
+        # Check for elaboration / continuation / exam requests
+        elaboration_triggers = [
+            r"\bexplain\s+in\s+more\s+detail\b",
+            r"\bexplain\s+in\s+detail\b",
+            r"\bin\s+more\s+detail\b",
+            r"\bin\s+detail\b",
+            r"\bmore\s+detail\b",
+            r"\bmore\s+bigger\b",
+            r"\bmake\s+it\s+(?:more\s+)?(?:bigger|longer|detailed)\b",
+            r"\btell\s+me\s+more\b",
+            r"\belaborate\b",
+            r"\bcontinue\b",
+            r"\bexpand\b",
+            r"\bfor\s+\d+\s+marks?\b",
+            r"\b\d+\s+marks?\b",
+            r"\bexam\s+format\b",
+            r"\bwhat\s+about\b",
         ]
 
         has_reference = any(re.search(pat, lower_q) for pat in referential_triggers)
-        if not has_reference:
+        has_elaboration = any(re.search(pat, lower_q) for pat in elaboration_triggers)
+
+        # Standalone query check: if it's already a complete query without reference or elaboration, return it
+        if not has_reference and not has_elaboration:
             return clean_q
 
-        # Extract last context topic from previous assistant / user messages
-        last_context = ""
+        # Extract last user query and assistant messages from history
+        last_user_query = ""
+        last_assistant_content = ""
         for msg in reversed(conversation_history):
-            content = msg.get("content", "")
-            if content:
-                last_context = content
-                break
+            role = msg.get("role", "")
+            content = msg.get("content", "").strip()
+            if role == "user" and not last_user_query and content != clean_q:
+                last_user_query = content
+            elif role == "assistant" and not last_assistant_content:
+                last_assistant_content = content
 
+        last_context = last_user_query or last_assistant_content
         if not last_context:
             return clean_q
 
-        # Lightweight rule-based resolution
-        # Identify key subject in context
-        subject_match = re.search(r"\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\b", last_context)
-        subject = subject_match.group(1) if subject_match else ""
+        # Check if the query uses personal pronouns (his/her/he/she)
+        is_personal_pronoun = bool(re.search(r"\b(?:his|her|he|she)\b", lower_q))
+
+        # 1. Search for named entities (e.g. "Sir Isaac Newton", "Alan Turing") in assistant or user context
+        named_entity = ""
+        proper_nouns = re.findall(r"\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\b", last_assistant_content or last_context)
+        if proper_nouns:
+            named_entity = proper_nouns[0]
+
+        # 2. Extract core domain terms from assistant response (bold topics or capitalized technical terms)
+        bold_terms = re.findall(r"\*\*([^*]+)\*\*", last_assistant_content)
+        domain_keywords = []
+        for bt in bold_terms[:5]:
+            clean_bt = re.sub(r"[^\w\s]", "", bt).strip()
+            if clean_bt and len(clean_bt) > 3 and clean_bt.lower() not in ("overview", "summary", "key takeaways"):
+                domain_keywords.append(clean_bt)
+
+        # 3. Extract subject from previous user query if present and not a generic question
+        prev_q_clean = re.sub(
+            r"^(?:summarize|explain|what is|tell me about|how does|give|provide)\s+",
+            "",
+            last_user_query,
+            flags=re.IGNORECASE,
+        ).strip()
+        if (
+            prev_q_clean
+            and len(prev_q_clean) > 3
+            and not prev_q_clean.lower().startswith(("who", "why", "how", "what", "where", "when", "can", "is", "are", "do", "does", "which"))
+            and not re.search(r"^(?:this|the)\s+document", prev_q_clean, re.IGNORECASE)
+        ):
+            domain_keywords.insert(0, prev_q_clean)
+
+        if is_personal_pronoun and named_entity:
+            subject = named_entity
+        elif domain_keywords:
+            subject = ", ".join(domain_keywords[:3])
+        elif named_entity:
+            subject = named_entity
+        else:
+            subject_match = re.search(r"\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\b", last_context)
+            subject = subject_match.group(1) if subject_match else ""
 
         if subject:
-            # Replace possessive pronouns: his, her, its -> Subject's
-            rewritten = re.sub(r"\b(?:his|her|its|their)\b", f"{subject}'s", clean_q, flags=re.IGNORECASE)
-            # Replace direct pronouns: he, she, it -> Subject
-            rewritten = re.sub(r"\b(?:he|she|it|they)\b", subject, rewritten, flags=re.IGNORECASE)
+            rewritten = clean_q
+            if has_reference:
+                rewritten = re.sub(r"\b(?:his|her|its|their)\b", f"{subject}'s", rewritten, flags=re.IGNORECASE)
+                rewritten = re.sub(r"\b(?:he|she|it|they)\b", subject, rewritten, flags=re.IGNORECASE)
+                rewritten = re.sub(r"\b(?:this|that)\b", subject, rewritten, flags=re.IGNORECASE)
+
+            # If the user asked for elaboration/expansion without explicitly naming the subject:
+            if has_elaboration and not any(kw.lower() in lower_q for kw in domain_keywords):
+                rewritten = f"{rewritten} on {subject}"
+
             return rewritten
 
         return clean_q

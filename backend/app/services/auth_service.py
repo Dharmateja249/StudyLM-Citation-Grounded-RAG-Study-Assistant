@@ -224,3 +224,40 @@ async def get_current_user(
         )
 
     return user
+
+
+import hashlib
+import hmac
+import secrets
+
+def hash_password(password: str) -> str:
+    """
+    Hashes a password using PBKDF2-HMAC-SHA256 with 600,000 iterations and a 16-byte random salt.
+    Format: 'pbkdf2:sha256:600000$<salt_hex>$<hash_hex>'
+    """
+    salt = secrets.token_bytes(16)
+    iterations = 600000
+    derived = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations)
+    return f"pbkdf2:sha256:{iterations}${salt.hex()}${derived.hex()}"
+
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    """
+    Verifies a plaintext password against a stored PBKDF2-HMAC-SHA256 hash.
+    Constant-time comparison prevents timing attacks.
+    """
+    if not hashed_password or not plain_password:
+        return False
+    try:
+        parts = hashed_password.split("$")
+        if len(parts) != 3:
+            return False
+        meta, salt_hex, hash_hex = parts
+        _, _, iterations_str = meta.split(":")
+        iterations = int(iterations_str)
+        salt = bytes.fromhex(salt_hex)
+        expected_hash = bytes.fromhex(hash_hex)
+        actual_hash = hashlib.pbkdf2_hmac("sha256", plain_password.encode("utf-8"), salt, iterations)
+        return hmac.compare_digest(expected_hash, actual_hash)
+    except Exception:
+        return False

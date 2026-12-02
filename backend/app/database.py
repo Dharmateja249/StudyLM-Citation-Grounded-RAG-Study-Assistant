@@ -6,7 +6,46 @@ Enforces foreign key constraints in SQLite via PRAGMA foreign_keys = ON.
 
 import sys
 import asyncio
+import socket
 from typing import AsyncGenerator
+
+# Resilient DNS resolution fallback (e.g. when local router DNS fails for Neon / cloud databases)
+try:
+    import time as _time
+    import dns.resolver
+
+    _orig_getaddrinfo = socket.getaddrinfo
+    _dns_cache: dict[str, tuple[str, float]] = {}
+    _DNS_CACHE_TTL_SECONDS = 300.0
+
+    def _resilient_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+        try:
+            res = _orig_getaddrinfo(host, port, family, type, proto, flags)
+            if res and isinstance(host, str) and host not in ("localhost", "127.0.0.1", "::1"):
+                _dns_cache[host] = (res[0][4][0], _time.monotonic() + _DNS_CACHE_TTL_SECONDS)
+            return res
+        except socket.gaierror:
+            if isinstance(host, str):
+                cached = _dns_cache.get(host)
+                if cached and cached[1] > _time.monotonic():
+                    return _orig_getaddrinfo(cached[0], port, family, type, proto, flags)
+            try:
+                resolver = dns.resolver.Resolver()
+                resolver.nameservers = ["8.8.8.8", "1.1.1.1"]
+                resolver.lifetime = 3.0
+                answers = resolver.resolve(host, "A")
+                ip = answers[0].to_text()
+                if isinstance(host, str):
+                    _dns_cache[host] = (ip, _time.monotonic() + _DNS_CACHE_TTL_SECONDS)
+                return _orig_getaddrinfo(ip, port, family, type, proto, flags)
+            except Exception:
+                if isinstance(host, str) and host in _dns_cache:
+                    return _orig_getaddrinfo(_dns_cache[host][0], port, family, type, proto, flags)
+                raise
+
+    socket.getaddrinfo = _resilient_getaddrinfo
+except Exception:
+    pass
 
 if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())

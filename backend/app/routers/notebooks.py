@@ -64,6 +64,11 @@ class MessageRead(BaseModel):
     @field_validator("citations", mode="before")
     @classmethod
     def sanitize_citations(cls, v):
+        if isinstance(v, str):
+            try:
+                v = json.loads(v)
+            except Exception:
+                return []
         if not isinstance(v, list):
             return []
         return [x for x in v if isinstance(x, dict)]

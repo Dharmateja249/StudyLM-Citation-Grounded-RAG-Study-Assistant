@@ -24,6 +24,7 @@ Endpoints:
 
 from __future__ import annotations
 
+import asyncio
 import io
 import logging
 import os
@@ -695,6 +696,104 @@ async def stream_source(
         "Content-Type": content_type,
     }
     return Response(content=file_bytes, status_code=status.HTTP_200_OK, headers=headers)
+
+
+@router.get(
+    "/sources/{source_id}/pages/{page_number}/render",
+    summary="Render PDF page as high-resolution PNG image",
+)
+@router.get(
+    "/api/sources/{source_id}/pages/{page_number}/render",
+    include_in_schema=False,
+)
+async def render_source_page(
+    source_id: str,
+    page_number: int,
+    token: Optional[str] = None,
+    dpi: int = 150,
+    request: Request = None,
+    session: AsyncSession = Depends(get_session),
+    storage_service: StorageService = Depends(get_storage_service),
+):
+    """
+    Renders a specific page of a PDF source as a high-resolution PNG image.
+    Supports token from Authorization header or ?token= query parameter (for standard HTML img tags).
+    Uses PyMuPDF (fitz) for sub-millisecond, razor-sharp rendering.
+    """
+    # 1. Resolve user token
+    auth_header = request.headers.get("Authorization") if request else None
+    user_token = None
+    if auth_header and auth_header.startswith("Bearer "):
+        user_token = auth_header[7:].strip()
+    elif token:
+        user_token = token.strip()
+
+    current_user: Optional[User] = None
+    if user_token:
+        try:
+            from app.services.auth_service import decode_access_token
+            payload = decode_access_token(user_token)
+            user_id = payload.get("sub")
+            if user_id:
+                current_user = await session.get(User, user_id)
+        except Exception:
+            pass
+
+    stmt = select(Source).where(Source.id == source_id)
+    if current_user:
+        stmt = stmt.where(Source.user_id == current_user.id)
+    res = await session.execute(stmt)
+    source = res.scalar_one_or_none()
+
+    if not source or source.status == "deleting":
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Source not found",
+        )
+
+    if source.source_type != "pdf":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only PDF sources can be rendered as page images",
+        )
+
+    file_bytes = await storage_service.get_file_bytes(source.storage_key_or_url)
+    if not file_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Source binary not found in storage",
+        )
+
+    def _render_page_sync(pdf_data: bytes, page_num: int, render_dpi: int) -> bytes:
+        import fitz
+        doc = fitz.open(stream=pdf_data, filetype="pdf")
+        try:
+            page_idx = page_num - 1
+            if page_idx < 0 or page_idx >= len(doc):
+                raise IndexError(f"Page {page_num} out of range (total pages: {len(doc)})")
+            page = doc[page_idx]
+            zoom = render_dpi / 72.0
+            mat = fitz.Matrix(zoom, zoom)
+            pix = page.get_pixmap(matrix=mat, alpha=False)
+            return pix.tobytes("png")
+        finally:
+            doc.close()
+
+    try:
+        png_bytes = await asyncio.to_thread(_render_page_sync, file_bytes, page_number, dpi)
+        return Response(
+            content=png_bytes,
+            media_type="image/png",
+            headers={
+                "Cache-Control": "public, max-age=86400",
+                "Content-Disposition": f'inline; filename="page_{page_number}.png"',
+            },
+        )
+    except IndexError as idx_err:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(idx_err))
+    except Exception as exc:
+        logger.error(f"Failed to render PDF page {page_number} for source {source_id}: {exc}")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Page render failed")
 
 
 @router.get(

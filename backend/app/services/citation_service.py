@@ -174,6 +174,10 @@ class CitationService:
 
         # Replace valid markers with normalized sequential [[cite:N]] and strip hallucinated
         cleaned_text = self.CITATION_REGEX.sub(replace_marker, text)
+        # Collapse commas/slashes between consecutive citation markers: "[[cite:1]], [[cite:2]]" -> "[[cite:1]] [[cite:2]]"
+        cleaned_text = re.sub(r"(\[\[cite:\d+\]\])\s*,\s*(?=\[\[cite:\d+\]\])", r"\1 ", cleaned_text)
+        # Remove stray commas directly before a sentence-ending period: ",." or ", ." -> "."
+        cleaned_text = re.sub(r"\s*,\s*\.", ".", cleaned_text)
         # Ensure citations placed before sentence-ending periods are placed after the period:
         # e.g. "grid [[cite:1]]." -> "grid. [[cite:1]]" (prevents orphaned line-wrapped punctuation)
         cleaned_text = re.sub(r"\s*((?:\[\[cite:\d+\]\]\s*)+)\.", r". \1", cleaned_text)
@@ -181,16 +185,16 @@ class CitationService:
         cleaned_text = re.sub(r"(\]\])([A-Za-z])", r"\1 \2", cleaned_text)
         cleaned_text = re.sub(r"(\]\]\.)([A-Za-z])", r"\1 \2", cleaned_text)
         cleaned_text = re.sub(r"(\]\]\.?)(\d+\.)", r"\1 \2", cleaned_text)
-        # Ensure punctuation followed directly by an uppercase letter has a space: e.g. ".It" -> ". It"
-        cleaned_text = re.sub(r"([.!?])([A-Z])", r"\1 \2", cleaned_text)
+        # Ensure punctuation followed directly by an uppercase letter (not in acronyms/decimals) has a space: e.g. ".It" -> ". It"
+        cleaned_text = re.sub(r"([.!?])([A-Z][a-z])", r"\1 \2", cleaned_text)
         # Ensure numbered list items have space: e.g. "1.Spark" -> "1. Spark"
-        cleaned_text = re.sub(r"(\d+\.)([A-Za-z])", r"\1 \2", cleaned_text)
+        cleaned_text = re.sub(r"(^|\n)(\d+\.)([A-Za-z])", r"\1\2 \3", cleaned_text)
         # Ensure headings have double newline before them: e.g. "title:### Heading" -> "title:\n\n### Heading"
-        cleaned_text = re.sub(r"([^\n#])(\#{1,6}\s*)", r"\1\n\n\2", cleaned_text)
-        # Ensure bullet points glued to periods are placed on new line: e.g. ".[cite: C1].* Speed" -> ".\n* Speed"
-        cleaned_text = re.sub(r"(\.)\s*(\*)", r"\1\n\2", cleaned_text)
-        # Clean up any leftover double spaces from stripped citations
-        cleaned_text = re.sub(r" +", " ", cleaned_text).strip()
+        cleaned_text = re.sub(r"([^\n#])(\#{1,6}\s+)", r"\1\n\n\2", cleaned_text)
+        # Ensure bullet points glued to periods are placed on new line
+        cleaned_text = re.sub(r"(\.)\s+(\*\s+)", r"\1\n\2", cleaned_text)
+        # Clean up any leftover double spaces without collapsing newlines
+        cleaned_text = re.sub(r"[^\S\n]+", " ", cleaned_text).strip()
 
         return cleaned_text, resolved
 
@@ -209,7 +213,8 @@ class StreamingSentenceBuffer:
         self.emitted_citations: List[ResolvedCitation] = []
         self.resolved_marker_map: Dict[str, int] = {}
         self.counter_state: List[int] = [1]
-        self.sentence_end_pattern = re.compile(r"([.!?\n]+(?:\s+|$))")
+        # Split only on sentence punctuation followed by whitespace (never mid-decimal like "4." before "0"), or on newlines
+        self.sentence_end_pattern = re.compile(r"((?:(?<!\d)[.!?]+|\d+[.!?]+)\s+|\n+)")
 
     async def process_token_stream(
         self,

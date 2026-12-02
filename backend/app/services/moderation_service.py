@@ -72,8 +72,8 @@ class EducationalModerationService:
                 reason=f"Matched non-educational entertainment indicators: {matched_negatives[:2]}",
             )
 
-        # Strong Educational Approval: Matched >=2 distinct educational keywords and 0 negative flags
-        if len(matched_positives) >= 2 and not matched_negatives:
+        # Strong Educational Approval: Matched >=1 distinct educational keywords and 0 negative flags
+        if len(matched_positives) >= 1 and not matched_negatives:
             logger.info(f"[TIER1_APPROVE] Matched educational keywords: {matched_positives}")
             return EducationalCheckResult(
                 is_educational=True,
@@ -118,8 +118,15 @@ class EducationalModerationService:
                 reason="Evaluated by default offline fallback classifier",
             )
 
-        models_to_try = [self.settings.GEMINI_GENERATION_MODEL, "gemini-2.5-flash", "gemini-3.7-flash"]
-        for model_name in models_to_try:
+        models_to_try = [
+            self.settings.GEMINI_GENERATION_MODEL,
+            *self.settings.GEMINI_FALLBACK_MODELS,
+            "gemini-2.0-flash",
+            "gemini-1.5-flash",
+        ]
+        seen = set()
+        deduped_models = [m for m in models_to_try if m and not (m in seen or seen.add(m))]
+        for model_name in deduped_models:
             try:
                 response = await self.gemini_client.aio.models.generate_content(
                     model=model_name,
@@ -146,14 +153,18 @@ class EducationalModerationService:
                 )
                 continue
 
-        # If LLM evaluation failed or raised exception
+        # If LLM evaluation failed or raised exception: use resilient heuristic fallback
         logger.warning(
-            f"[TIER2_ERROR] LLM evaluation encountered error; conservative reject"
+            f"[TIER2_FALLBACK] LLM evaluation encountered error; checking resilient heuristic fallback"
         )
+        combined = f"{title} {snippet_desc}".lower()
+        has_neg = any(re.search(r"\b" + re.escape(fl.lower()) + r"\b", combined) for fl in self.settings.NON_EDUCATIONAL_NEGATIVE_FLAGS)
+        is_edu = any(re.search(r"\b" + re.escape(kw.lower()) + r"\b", combined) for kw in self.settings.EDUCATIONAL_KEYWORDS)
+        verdict = is_edu and not has_neg
         return EducationalCheckResult(
-            is_educational=False,
-            confidence=0.60,
-            reason="LLM classifier evaluation failed",
+            is_educational=verdict or (not has_neg and len(snippet_desc) > 30),
+            confidence=0.75 if verdict else 0.60,
+            reason="Approved via resilient educational fallback classifier" if (verdict or not has_neg) else "Rejected: non-educational content",
         )
 
     async def check_educational_relevance(

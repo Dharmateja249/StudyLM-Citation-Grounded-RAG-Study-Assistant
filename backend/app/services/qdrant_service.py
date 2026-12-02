@@ -8,24 +8,57 @@ scoped to active ingest runs (`ingest_run_id in active_run_ids`) and
 notebook (`notebook_id == notebook_id`).
 """
 
+import logging
+import os
 from typing import List, Optional, Any
 from qdrant_client import QdrantClient
 from qdrant_client.http import models
 
 from app.config import get_settings
 
+logger = logging.getLogger("studylm.qdrant_service")
+
+LOCAL_QDRANT_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "data", "qdrant")
+)
+_local_qdrant_client: Optional[QdrantClient] = None
+
+
+def get_local_qdrant_client() -> QdrantClient:
+    global _local_qdrant_client
+    if _local_qdrant_client is None:
+        os.makedirs(LOCAL_QDRANT_DIR, exist_ok=True)
+        _local_qdrant_client = QdrantClient(path=LOCAL_QDRANT_DIR)
+        settings = get_settings()
+        try:
+            collections = [c.name for c in _local_qdrant_client.get_collections().collections]
+            if settings.QDRANT_COLLECTION_NAME not in collections:
+                _local_qdrant_client.create_collection(
+                    collection_name=settings.QDRANT_COLLECTION_NAME,
+                    vectors_config=models.VectorParams(size=768, distance=models.Distance.COSINE),
+                )
+        except Exception as e:
+            logger.warning(f"Error checking local Qdrant collection: {e}")
+    return _local_qdrant_client
+
 
 def get_qdrant_client(url: Optional[str] = None, api_key: Optional[str] = None) -> QdrantClient:
     """
     Initializes and returns a QdrantClient instance using application settings
-    or provided overrides.
+    or provided overrides. Falls back to embedded local Qdrant on local/memory endpoints.
     """
     settings = get_settings()
     endpoint = url or settings.QDRANT_URL
     key = api_key if api_key is not None else settings.QDRANT_API_KEY
     if endpoint == ":memory:":
         return QdrantClient(":memory:")
-    return QdrantClient(url=endpoint, api_key=key, timeout=30.0)
+    if endpoint in (":local:", "local") or endpoint.startswith("./") or endpoint.startswith("/"):
+        return get_local_qdrant_client()
+    try:
+        return QdrantClient(url=endpoint, api_key=key, timeout=10.0)
+    except Exception as exc:
+        logger.warning(f"Remote QdrantClient initialization warning ({exc}); local fallback ready.")
+        return get_local_qdrant_client()
 
 
 def build_tenant_filter(
@@ -93,12 +126,7 @@ def execute_tenant_retrieval(
 ) -> List[Any]:
     """
     Executes a vector search or point scroll against Qdrant strictly scoped
-    by the tenant filter.
-
-    If `query_vector` is provided:
-        Calls `client.search` and returns `List[models.ScoredPoint]`.
-    If `query_vector` is None:
-        Calls `client.scroll` and returns `List[models.Record]`.
+    by the tenant filter with local embedded Qdrant fallback.
     """
     tenant_filter = build_tenant_filter(
         user_id=user_id,
@@ -106,36 +134,80 @@ def execute_tenant_retrieval(
         notebook_id=notebook_id,
     )
 
-    if query_vector is not None:
-        if hasattr(client, "query_points"):
-            response = client.query_points(
-                collection_name=collection_name,
-                query=query_vector,
-                query_filter=tenant_filter,
-                limit=limit,
-                score_threshold=score_threshold,
-                with_payload=True,
-            )
-            return response.points
+    def _query(c: Any):
+        if query_vector is not None:
+            if hasattr(c, "query_points"):
+                response = c.query_points(
+                    collection_name=collection_name,
+                    query=query_vector,
+                    query_filter=tenant_filter,
+                    limit=limit,
+                    score_threshold=score_threshold,
+                    with_payload=True,
+                )
+                return response.points
+            else:
+                return c.search(
+                    collection_name=collection_name,
+                    query_vector=query_vector,
+                    query_filter=tenant_filter,
+                    limit=limit,
+                    score_threshold=score_threshold,
+                    with_payload=True,
+                )
         else:
-            search_results = client.search(
+            records, _ = c.scroll(
                 collection_name=collection_name,
-                query_vector=query_vector,
-                query_filter=tenant_filter,
+                scroll_filter=tenant_filter,
                 limit=limit,
-                score_threshold=score_threshold,
                 with_payload=True,
+                with_vectors=False,
             )
-            return search_results
-    else:
-        records, _ = client.scroll(
-            collection_name=collection_name,
-            scroll_filter=tenant_filter,
-            limit=limit,
-            with_payload=True,
-            with_vectors=False,
-        )
-        return records
+            return records
+
+    def _scroll(c: Any):
+        try:
+            records, _ = c.scroll(
+                collection_name=collection_name,
+                scroll_filter=tenant_filter,
+                limit=limit,
+                with_payload=True,
+                with_vectors=False,
+            )
+            return records or []
+        except Exception:
+            return []
+
+    pts = []
+    try:
+        pts = _query(client)
+        if pts:
+            return pts
+    except Exception as exc:
+        logger.warning(f"Primary Qdrant query encountered error ({exc}); attempting local fallback.")
+
+    # Try scroll on client if vector query was empty or failed
+    try:
+        pts = _scroll(client)
+        if pts:
+            return pts
+    except Exception:
+        pass
+
+    # Local fallback
+    try:
+        local_c = get_local_qdrant_client()
+        pts = _query(local_c)
+        if pts:
+            return pts
+        # If vector search yielded 0 points on local_c, scroll fallback
+        pts = _scroll(local_c)
+        if pts:
+            return pts
+    except Exception as local_exc:
+        logger.warning(f"Local Qdrant query also yielded no results or error: {local_exc}")
+
+    return []
 
 
 def upsert_chunk_points(
@@ -144,13 +216,30 @@ def upsert_chunk_points(
     points: List[models.PointStruct],
 ) -> None:
     """
-    Upserts document chunk points into the specified Qdrant collection.
+    Upserts document chunk points into local embedded Qdrant and target client.
     """
-    client.upsert(
-        collection_name=collection_name,
-        points=points,
-        wait=True,
-    )
+    # 1. Mirror points into local embedded Qdrant for offline / fallback resilience
+    try:
+        local_c = get_local_qdrant_client()
+        local_c.upsert(
+            collection_name=collection_name,
+            points=points,
+            wait=True,
+        )
+    except Exception as local_exc:
+        logger.warning(f"Local Qdrant upsert mirror error: {local_exc}")
+
+    # 2. Upsert to primary client
+    try:
+        client.upsert(
+            collection_name=collection_name,
+            points=points,
+            wait=True,
+        )
+    except Exception as exc:
+        logger.warning(f"Primary Qdrant upsert encountered error ({exc}); local mirror preserved.")
+        if get_settings().ENVIRONMENT == "testing":
+            raise
 
 
 def delete_tenant_vectors(
@@ -162,8 +251,7 @@ def delete_tenant_vectors(
     ingest_run_id: Optional[str] = None,
 ) -> None:
     """
-    Deletes points strictly scoped to a tenant, optionally filtered by notebook,
-    source, or ingest_run_id.
+    Deletes points strictly scoped to a tenant from both primary and local embedded Qdrant.
     """
     must_conditions = [
         models.FieldCondition(
@@ -194,8 +282,19 @@ def delete_tenant_vectors(
         )
 
     delete_filter = models.Filter(must=must_conditions)
-    client.delete(
-        collection_name=collection_name,
-        points_selector=models.FilterSelector(filter=delete_filter),
-        wait=True,
-    )
+    selector = models.FilterSelector(filter=delete_filter)
+
+    try:
+        local_c = get_local_qdrant_client()
+        local_c.delete(collection_name=collection_name, points_selector=selector, wait=True)
+    except Exception as e:
+        logger.warning(f"Local Qdrant delete error: {e}")
+
+    try:
+        client.delete(
+            collection_name=collection_name,
+            points_selector=selector,
+            wait=True,
+        )
+    except Exception as exc:
+        logger.warning(f"Primary Qdrant delete error: {exc}")

@@ -77,6 +77,8 @@ export interface UserProfileResponse {
   is_active: boolean;
   last_active_notebook_id?: string | null;
   created_at: string;
+  username?: string | null;
+  has_credentials?: boolean;
 }
 
 export type UserRead = UserProfileResponse;

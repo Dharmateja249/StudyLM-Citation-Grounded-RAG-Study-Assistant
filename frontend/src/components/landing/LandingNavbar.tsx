@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Menu, X, ArrowUpRight, LogOut, ChevronDown, LayoutDashboard } from 'lucide-react';
+import { Menu, X, ArrowUpRight, LogOut, ChevronDown, LayoutDashboard, KeyRound } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
+import { AccountCredentialsModal } from '@/components/auth/AccountCredentialsModal';
 
 export interface LandingNavbarProps {
   isAuthenticated?: boolean;
@@ -21,6 +22,7 @@ export function LandingNavbar({
 }: LandingNavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const [isCredsModalOpen, setIsCredsModalOpen] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement | null>(null);
 
@@ -176,6 +178,30 @@ export function LandingNavbar({
 
                       <button
                         type="button"
+                        data-testid="account-dropdown-credentials-btn"
+                        onClick={() => {
+                          setIsAccountMenuOpen(false);
+                          setIsCredsModalOpen(true);
+                        }}
+                        className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-[#F3F4F6] hover:bg-[#2A2E39] transition-colors cursor-pointer text-left"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <KeyRound className="w-4 h-4 text-[#8B83FF]" />
+                          <span>{user?.has_credentials ? 'Login Credentials' : 'Set Password'}</span>
+                        </span>
+                        <span
+                          className={`text-[10px] px-1.5 py-0.5 rounded ${
+                            user?.has_credentials
+                              ? 'bg-emerald-500/15 text-emerald-400'
+                              : 'bg-amber-500/15 text-amber-400'
+                          }`}
+                        >
+                          {user?.has_credentials ? 'Active' : 'Not Set'}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
                         data-testid="account-dropdown-logout-btn"
                         onClick={() => {
                           setIsAccountMenuOpen(false);
@@ -287,6 +313,19 @@ export function LandingNavbar({
 
                 <button
                   type="button"
+                  data-testid="navbar-mobile-credentials-btn"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setIsCredsModalOpen(true);
+                  }}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-[#30343E] text-[#F3F4F6] hover:bg-[#242238] transition-colors cursor-pointer"
+                >
+                  <KeyRound className="w-4 h-4 text-[#8B83FF]" />
+                  <span>{user?.has_credentials ? 'Update Login Credentials' : 'Set Username & Password'}</span>
+                </button>
+
+                <button
+                  type="button"
                   data-testid="navbar-mobile-logout-btn"
                   onClick={() => {
                     setMobileMenuOpen(false);
@@ -327,6 +366,10 @@ export function LandingNavbar({
           </div>
         </div>
       )}
+      <AccountCredentialsModal
+        isOpen={isCredsModalOpen}
+        onClose={() => setIsCredsModalOpen(false)}
+      />
     </header>
   );
 }

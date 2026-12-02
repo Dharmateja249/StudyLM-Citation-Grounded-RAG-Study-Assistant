@@ -29,6 +29,8 @@ export interface AuthState {
   setSession: (token: string | null, user: UserProfileResponse | null) => void;
   login: (credentials?: DevLoginOptions) => void;
   loginWithGoogle: (idToken: string) => Promise<boolean>;
+  loginWithCredentials: (identifier: string, password: string) => Promise<boolean>;
+  setCredentials: (username: string, password: string) => Promise<boolean>;
   logout: () => void;
   handleExpiredSession: () => void;
   triggerDeactivatedState: (message?: string) => void;
@@ -195,6 +197,99 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       });
       safeStorage.removeItem(STORAGE_KEY);
       safeStorage.removeItem(USER_STORAGE_KEY);
+      return false;
+    }
+  },
+
+  loginWithCredentials: async (identifier: string, password: string): Promise<boolean> => {
+    set({ isLoading: true, authError: null, isDeactivated: false, deactivationMessage: null });
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier, password }),
+      });
+
+      if (response.status === 403) {
+        const errorData = (await response.json().catch(() => ({}))) as { detail?: string };
+        const message = errorData.detail || 'Account pending deletion';
+        get().triggerDeactivatedState(message);
+        set({ isLoading: false });
+        return false;
+      }
+
+      if (!response.ok) {
+        const errorData = (await response.json().catch(() => ({}))) as { detail?: string };
+        const message = errorData.detail || `Invalid credentials (HTTP ${response.status})`;
+        set({ authError: message, isLoading: false, isAuthenticated: false, token: null });
+        return false;
+      }
+
+      const data = await response.json();
+      safeStorage.setItem(STORAGE_KEY, data.access_token);
+      if (data.user) {
+        safeStorage.setItem(USER_STORAGE_KEY, JSON.stringify(data.user));
+      }
+
+      // Mandatory cross-tenant state purge
+      useWorkspaceStore.getState().reset();
+
+      set({
+        token: data.access_token,
+        user: data.user,
+        isAuthenticated: true,
+        isLoading: false,
+        authError: null,
+        isDeactivated: false,
+      });
+
+      if (data.user?.last_active_notebook_id) {
+        useWorkspaceStore.getState().setActiveNotebookId(data.user.last_active_notebook_id);
+      }
+
+      return true;
+    } catch (err: unknown) {
+      const error = err as Error;
+      set({
+        authError: error.message || 'Network error during login',
+        isLoading: false,
+        isAuthenticated: false,
+        token: null,
+      });
+      return false;
+    }
+  },
+
+  setCredentials: async (username: string, password: string): Promise<boolean> => {
+    set({ isLoading: true, authError: null });
+    try {
+      const token = get().token;
+      const response = await fetch('/api/auth/set-credentials', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ username, password }),
+      });
+
+      if (!response.ok) {
+        const errorData = (await response.json().catch(() => ({}))) as { detail?: string };
+        const message = errorData.detail || 'Failed to set credentials';
+        set({ authError: message, isLoading: false });
+        return false;
+      }
+
+      const updatedUser = (await response.json()) as UserProfileResponse;
+      safeStorage.setItem(USER_STORAGE_KEY, JSON.stringify(updatedUser));
+      set({ user: updatedUser, isLoading: false, authError: null });
+      return true;
+    } catch (err: unknown) {
+      const error = err as Error;
+      set({
+        authError: error.message || 'Network error updating credentials',
+        isLoading: false,
+      });
       return false;
     }
   },

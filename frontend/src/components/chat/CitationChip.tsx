@@ -22,9 +22,17 @@ export interface CitationChipProps {
   className?: string;
 }
 
-export function CitationChip({ markerId, citation, className = '' }: CitationChipProps) {
+export function CitationChip({ markerId, citation: propCitation, className = '' }: CitationChipProps) {
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const storeCitations = useWorkspaceStore((s) => s.activeCitations);
+  const citation =
+    propCitation ||
+    (Array.isArray(storeCitations)
+      ? storeCitations.find(
+          (c) => Number(c?.marker_id ?? (c as any)?.markerId ?? (c as any)?.id) === Number(markerId)
+        )
+      : undefined);
 
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -86,7 +94,7 @@ export function CitationChip({ markerId, citation, className = '' }: CitationChi
 
   return (
     <span
-      className="relative inline-flex items-center align-baseline whitespace-nowrap"
+      className="relative inline align-baseline whitespace-nowrap"
       onMouseEnter={() => setIsOpen(true)}
       onMouseLeave={() => setIsOpen(false)}
     >
@@ -102,7 +110,7 @@ export function CitationChip({ markerId, citation, className = '' }: CitationChi
         onMouseEnter={() => setIsOpen(true)}
         onMouseLeave={() => setIsOpen(false)}
         aria-label={`Citation [${markerId}]: ${citation.source_title}`}
-        className={`citation-pill inline-flex items-center justify-center text-xs font-mono font-semibold px-1.5 py-0.5 mx-0.5 rounded cursor-pointer transition-colors border border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 hover:border-amber-500/60 focus:outline-none focus:ring-2 focus:ring-amber-500/50 ${className}`}
+        className={`citation-pill inline-flex items-center justify-center text-[11px] font-mono font-semibold px-1.5 py-0.5 mx-0.5 align-baseline rounded cursor-pointer transition-colors border border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 hover:border-amber-500/60 focus:outline-none focus:ring-2 focus:ring-amber-500/50 ${className}`}
       >
         [{markerId}]
       </button>

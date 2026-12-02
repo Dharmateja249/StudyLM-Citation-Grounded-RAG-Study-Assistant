@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { X, BookOpen, Plus, ArrowRight, UploadCloud, Video, Loader2 } from 'lucide-react';
+import { X, BookOpen, Plus, ArrowRight, UploadCloud, Video, Loader2, KeyRound, Lock, User as UserIcon, Check, Eye, EyeOff } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import { apiClient } from '@/lib/api/client';
@@ -23,7 +23,7 @@ export function LoginOnboardingModal({
   const storeIsOpen = useWorkspaceStore((s) => s.isOnboardingOpen);
   const setStoreIsOpen = useWorkspaceStore((s) => s.setOnboardingOpen);
   const setActiveNotebookId = useWorkspaceStore((s) => s.setActiveNotebookId);
-  const { user } = useAuthStore();
+  const { user, setCredentials } = useAuthStore();
 
   const isModalOpen = isOpen !== undefined ? isOpen : storeIsOpen;
   const modalContentRef = useRef<HTMLDivElement>(null);
@@ -31,7 +31,19 @@ export function LoginOnboardingModal({
 
   const [notebooks, setNotebooks] = useState<NotebookRead[]>(initialNotebooks ?? []);
   const [isLoadingNotebooks, setIsLoadingNotebooks] = useState(false);
-  const [step, setStep] = useState<'existing' | 'create_title' | 'upload_sources'>('existing');
+  const [step, setStep] = useState<'set_credentials' | 'existing' | 'create_title' | 'upload_sources'>('existing');
+  
+  // Credentials Setup State
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [credError, setCredError] = useState<string | null>(null);
+  const [isSettingCreds, setIsSettingCreds] = useState(false);
+  const initializedForOpenRef = useRef(false);
+
+  // Notebook Creation State
   const [title, setTitle] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -47,17 +59,43 @@ export function LoginOnboardingModal({
 
   // Sync state when modal opens or initialNotebooks change
   useEffect(() => {
-    if (!isModalOpen) return;
+    if (!isModalOpen) {
+      initializedForOpenRef.current = false;
+      return;
+    }
+
+    // Check if user needs to set credentials first
+    const needsCredentials = Boolean(user && user.has_credentials === false);
+    if (needsCredentials && !initializedForOpenRef.current) {
+      setStep('set_credentials');
+      if (user?.username) {
+        setUsername(user.username);
+      }
+    }
 
     if (initialNotebooks !== undefined) {
       setNotebooks(initialNotebooks);
-      if (initialNotebooks.length === 0) {
-        setStep('create_title');
-      } else {
-        setStep('existing');
+      if (!initializedForOpenRef.current) {
+        initializedForOpenRef.current = true;
+        if (needsCredentials) {
+          setStep('set_credentials');
+        } else if (initialNotebooks.length === 0) {
+          setStep('create_title');
+        } else {
+          setStep('existing');
+        }
       }
       return;
     }
+
+    if (initializedForOpenRef.current) {
+      // Only ensure credentials step is forced if user still lacks credentials on open
+      if (needsCredentials && step === 'existing') {
+        setStep('set_credentials');
+      }
+      return;
+    }
+    initializedForOpenRef.current = true;
 
     let isMounted = true;
     setIsLoadingNotebooks(true);
@@ -66,7 +104,11 @@ export function LoginOnboardingModal({
       .then((data) => {
         if (!isMounted) return;
         setNotebooks(data);
-        if (data.length === 0) {
+        const latestUser = useAuthStore.getState().user;
+        const stillNeedsCreds = Boolean(latestUser && latestUser.has_credentials === false);
+        if (stillNeedsCreds) {
+          setStep('set_credentials');
+        } else if (data.length === 0) {
           setStep('create_title');
         } else {
           setStep('existing');
@@ -75,7 +117,13 @@ export function LoginOnboardingModal({
       .catch(() => {
         if (!isMounted) return;
         setNotebooks([]);
-        setStep('create_title');
+        const latestUser = useAuthStore.getState().user;
+        const stillNeedsCreds = Boolean(latestUser && latestUser.has_credentials === false);
+        if (stillNeedsCreds) {
+          setStep('set_credentials');
+        } else {
+          setStep('create_title');
+        }
       })
       .finally(() => {
         if (isMounted) setIsLoadingNotebooks(false);
@@ -84,7 +132,7 @@ export function LoginOnboardingModal({
     return () => {
       isMounted = false;
     };
-  }, [isModalOpen, initialNotebooks]);
+  }, [isModalOpen, initialNotebooks, user, step]);
 
   // Keyboard navigation & focus trapping
   useEffect(() => {
@@ -125,6 +173,57 @@ export function LoginOnboardingModal({
   }, [isModalOpen, handleClose]);
 
   if (!isModalOpen) return null;
+
+  // Handler for setting credentials
+  const handleSaveCredentials = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCredError(null);
+    const cleanUser = username.trim().toLowerCase();
+    if (!cleanUser) {
+      setCredError('Please choose a username.');
+      return;
+    }
+    if (!/^[a-zA-Z0-9_.-]{3,30}$/.test(cleanUser)) {
+      setCredError('Username must be 3-30 characters (letters, numbers, dots, hyphens or underscores).');
+      return;
+    }
+    if (!password || password.length < 6) {
+      setCredError('Password must be at least 6 characters.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setCredError('Passwords do not match.');
+      return;
+    }
+
+    setIsSettingCreds(true);
+    try {
+      const ok = await setCredentials(cleanUser, password);
+      if (ok) {
+        if (notebooks.length === 0) {
+          setStep('create_title');
+        } else {
+          setStep('existing');
+        }
+      } else {
+        const storeErr = useAuthStore.getState().authError;
+        setCredError(storeErr || 'Username is already taken. Please choose another.');
+      }
+    } catch (err: unknown) {
+      setCredError(err instanceof Error ? err.message : 'Error setting credentials');
+    } finally {
+      setIsSettingCreds(false);
+    }
+  };
+
+  // Skip credentials setup if user prefers to do it later
+  const handleSkipCredentials = () => {
+    if (notebooks.length === 0) {
+      setStep('create_title');
+    } else {
+      setStep('existing');
+    }
+  };
 
   // Path A: Continue with existing notebook
   const handleContinueExisting = (nb: NotebookRead) => {
@@ -199,6 +298,156 @@ export function LoginOnboardingModal({
         >
           <X className="w-5 h-5" />
         </button>
+
+        {/* STEP 0: First-Time User Credentials Setup */}
+        {step === 'set_credentials' && (
+          <div>
+            <div className="flex items-center gap-2.5 mb-4">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#8B83FF] shadow-[0_0_8px_#8B83FF]" />
+              <span className="text-xs font-semibold tracking-wider text-[#8B83FF] uppercase flex items-center gap-1.5">
+                <KeyRound className="w-3.5 h-3.5" />
+                <span>Account Setup</span>
+              </span>
+            </div>
+
+            <h2 id="onboarding-modal-title" className="text-2xl font-bold tracking-tight text-[#F3F4F6]">
+              Create Your Login Credentials
+            </h2>
+            <p className="mt-2 text-xs text-[#A1A6B3]">
+              Welcome, <span className="text-[#F3F4F6] font-medium">{user?.name || 'Student'}</span>! Choose a username and password so you can sign in directly anytime from any device.
+            </p>
+
+            <form onSubmit={handleSaveCredentials} className="mt-6 space-y-4">
+              <div>
+                <label
+                  htmlFor="onboarding-username"
+                  className="block text-xs font-medium text-[#A1A6B3] mb-1.5"
+                >
+                  Username
+                </label>
+                <div className="relative">
+                  <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-[#737B8C]">
+                    <UserIcon className="w-4 h-4" />
+                  </span>
+                  <input
+                    id="onboarding-username"
+                    data-testid="onboarding-username-input"
+                    type="text"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="e.g. alex_scholar"
+                    disabled={isSettingCreds}
+                    autoFocus
+                    className="w-full rounded-xl border border-[#30343E] bg-[#191C23] pl-10 pr-4 py-2.5 text-sm text-[#F3F4F6] placeholder:text-[#737B8C] focus:outline-none focus:ring-2 focus:ring-[#8B83FF] focus:border-transparent transition-all"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="onboarding-password"
+                  className="block text-xs font-medium text-[#A1A6B3] mb-1.5"
+                >
+                  Password (min 6 characters)
+                </label>
+                <div className="relative">
+                  <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-[#737B8C]">
+                    <Lock className="w-4 h-4" />
+                  </span>
+                  <input
+                    id="onboarding-password"
+                    data-testid="onboarding-password-input"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Choose a secure password"
+                    disabled={isSettingCreds}
+                    className="w-full rounded-xl border border-[#30343E] bg-[#191C23] pl-10 pr-10 py-2.5 text-sm text-[#F3F4F6] placeholder:text-[#737B8C] focus:outline-none focus:ring-2 focus:ring-[#8B83FF] focus:border-transparent transition-all"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-[#737B8C] hover:text-[#F3F4F6] cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="onboarding-confirm-password"
+                  className="block text-xs font-medium text-[#A1A6B3] mb-1.5"
+                >
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-[#737B8C]">
+                    <Check className="w-4 h-4" />
+                  </span>
+                  <input
+                    id="onboarding-confirm-password"
+                    data-testid="onboarding-confirm-password-input"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Confirm your password"
+                    disabled={isSettingCreds}
+                    className="w-full rounded-xl border border-[#30343E] bg-[#191C23] pl-10 pr-10 py-2.5 text-sm text-[#F3F4F6] placeholder:text-[#737B8C] focus:outline-none focus:ring-2 focus:ring-[#8B83FF] focus:border-transparent transition-all"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-[#737B8C] hover:text-[#F3F4F6] cursor-pointer"
+                  >
+                    {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {credError && (
+                <div
+                  role="alert"
+                  data-testid="onboarding-credentials-error"
+                  className="p-3 rounded-xl border border-red-500/30 bg-red-950/30 text-xs text-red-300"
+                >
+                  {credError}
+                </div>
+              )}
+
+              <div className="pt-2 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={handleSkipCredentials}
+                  className="text-xs text-[#A1A6B3] hover:text-[#F3F4F6] transition-colors cursor-pointer"
+                >
+                  Set up later
+                </button>
+
+                <button
+                  type="submit"
+                  data-testid="onboarding-credentials-submit-btn"
+                  disabled={isSettingCreds}
+                  className="flex items-center gap-2 px-5 py-3 rounded-xl font-medium bg-[#8B83FF] text-[#191C23] hover:bg-[#7A72F0] transition-colors disabled:opacity-50 cursor-pointer shadow-md shadow-[#8B83FF]/20"
+                >
+                  {isSettingCreds ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Saving Credentials...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Save & Continue</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
 
         {/* PATH A: Existing User with Notebooks */}
         {step === 'existing' && (
@@ -318,6 +567,7 @@ export function LoginOnboardingModal({
                     Back
                   </button>
                 )}
+
                 <button
                   type="submit"
                   data-testid="onboarding-notebook-submit-btn"

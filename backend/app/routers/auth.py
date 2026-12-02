@@ -6,6 +6,7 @@ Auth Router:
 """
 
 import logging
+import re
 import time
 import uuid
 from datetime import datetime, timezone
@@ -16,6 +17,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import RedirectResponse
 import httpx
 from sqlmodel import select, update
+from sqlalchemy import func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
@@ -25,6 +27,8 @@ from app.services.auth_service import (
     verify_google_id_token,
     create_access_token,
     get_current_user,
+    hash_password,
+    verify_password,
 )
 
 logger = logging.getLogger("studylm.auth_router")
@@ -37,6 +41,16 @@ class GoogleAuthRequest(BaseModel):
     id_token: str
 
 
+class SetCredentialsRequest(BaseModel):
+    username: str
+    password: str
+
+
+class LoginWithCredentialsRequest(BaseModel):
+    identifier: str
+    password: str
+
+
 class UserProfileResponse(BaseModel):
     id: str
     email: EmailStr
@@ -45,6 +59,22 @@ class UserProfileResponse(BaseModel):
     is_active: bool
     last_active_notebook_id: Optional[str] = None
     created_at: datetime
+    username: Optional[str] = None
+    has_credentials: bool = False
+
+
+def build_user_profile(user: User) -> UserProfileResponse:
+    return UserProfileResponse(
+        id=user.id,
+        email=user.email,
+        name=user.name,
+        avatar_url=user.avatar_url,
+        is_active=user.is_active,
+        last_active_notebook_id=user.last_active_notebook_id,
+        created_at=user.created_at,
+        username=user.username,
+        has_credentials=bool(user.has_credentials),
+    )
 
 
 class TokenResponse(BaseModel):
@@ -270,15 +300,108 @@ async def login_with_google(
     return TokenResponse(
         access_token=access_token,
         token_type="bearer",
-        user=UserProfileResponse(
-            id=user.id,
-            email=user.email,
-            name=user.name,
-            avatar_url=user.avatar_url,
-            is_active=user.is_active,
-            last_active_notebook_id=user.last_active_notebook_id,
-            created_at=user.created_at,
-        ),
+        user=build_user_profile(user),
+    )
+
+
+@router.post("/auth/set-credentials", response_model=UserProfileResponse)
+@router.post("/api/auth/set-credentials", response_model=UserProfileResponse, include_in_schema=False)
+@router.post("/v1/auth/set-credentials", response_model=UserProfileResponse, include_in_schema=False)
+@router.post("/api/v1/auth/set-credentials", response_model=UserProfileResponse, include_in_schema=False)
+async def set_credentials(
+    payload: SetCredentialsRequest,
+    current_user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    """
+    Sets username and password for a user who signed up via Google.
+    Enables future login directly using credentials.
+    """
+    username = payload.username.strip().lower()
+    if not re.match(r"^[a-zA-Z0-9_.-]{3,30}$", username):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Username must be 3-30 characters long and contain only letters, numbers, dots, hyphens, and underscores.",
+        )
+
+    if len(payload.password) < 6:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Password must be at least 6 characters long.",
+        )
+
+    # Check username uniqueness across accounts (case-insensitive)
+    stmt = select(User).where(func.lower(User.username) == username, User.id != current_user.id)
+    res = await session.execute(stmt)
+    existing = res.scalar_one_or_none()
+    if existing:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Username is already taken. Please choose another one.",
+        )
+
+    current_user.username = username
+    current_user.hashed_password = hash_password(payload.password)
+    current_user.has_credentials = True
+    session.add(current_user)
+    await session.commit()
+    await session.refresh(current_user)
+    logger.info(f"[SET_CREDENTIALS] Saved credentials for user_id={current_user.id} username={username}")
+
+    return build_user_profile(current_user)
+
+
+@router.post("/auth/login", response_model=TokenResponse)
+@router.post("/api/auth/login", response_model=TokenResponse, include_in_schema=False)
+@router.post("/v1/auth/login", response_model=TokenResponse, include_in_schema=False)
+@router.post("/api/v1/auth/login", response_model=TokenResponse, include_in_schema=False)
+async def login_with_credentials(
+    payload: LoginWithCredentialsRequest,
+    session: AsyncSession = Depends(get_session),
+):
+    """
+    Authenticates a user with username/email and password credentials.
+    Returns access token and user profile.
+    """
+    ident = payload.identifier.strip().lower()
+    if not ident or not payload.password:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Identifier and password are required.",
+        )
+
+    stmt = select(User).where(
+        (func.lower(User.username) == ident) | (func.lower(User.email) == ident)
+    )
+    res = await session.execute(stmt)
+    user = res.scalar_one_or_none()
+
+    if not user or not user.has_credentials or not user.hashed_password:
+        logger.warning(f"[CREDENTIAL_LOGIN] Rejected login for identifier={ident}: user_found={bool(user)} has_credentials={bool(user and user.has_credentials)}")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="No username/password saved for this account yet, or invalid credentials. Sign in with Google to set or update your password.",
+        )
+
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Account pending deletion",
+        )
+
+    if not verify_password(payload.password, user.hashed_password):
+        logger.warning(f"[CREDENTIAL_LOGIN] Password mismatch for user_id={user.id}")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect password. Please try again or sign in with Google to reset it.",
+        )
+
+    logger.info(f"[CREDENTIAL_LOGIN] Authenticated user_id={user.id} identifier={ident}")
+    access_token = create_access_token(data={"sub": user.id, "email": user.email})
+    return TokenResponse(
+        access_token=access_token,
+        token_type="bearer",
+        user=build_user_profile(user),
     )
 
 
@@ -315,15 +438,7 @@ async def get_my_profile(
             await session.commit()
             await session.refresh(current_user)
 
-    return UserProfileResponse(
-        id=current_user.id,
-        email=current_user.email,
-        name=current_user.name,
-        avatar_url=current_user.avatar_url,
-        is_active=current_user.is_active,
-        last_active_notebook_id=current_user.last_active_notebook_id,
-        created_at=current_user.created_at,
-    )
+    return build_user_profile(current_user)
 
 
 @router.delete("/users/me", response_model=DeletionResponse)

@@ -270,6 +270,7 @@ export function PdfViewer({
 
         {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
           const isTarget = activeFocusTarget?.sourceId === source.id && activeFocusTarget.pageNumber === pageNum;
+          const isCurrent = currentPage === pageNum;
           const pageBboxes = isTarget ? activeFocusTarget.bboxes : undefined;
           const pageQuote = isTarget ? activeFocusTarget.quote : undefined;
 
@@ -278,6 +279,8 @@ export function PdfViewer({
               key={`page-canvas-${pageNum}`}
               sourceId={source.id}
               pageNumber={pageNum}
+              currentPage={currentPage}
+              isCurrent={isCurrent}
               viewport={baseViewport}
               rotation={rotation}
               isActive={isTarget}

@@ -8,6 +8,7 @@ import {
   MessageRead,
   MessageCreate,
   UserProfileResponse,
+  TokenResponse,
   QueryRequest,
   QueryResponse,
   DeletionResponse,
@@ -191,6 +192,20 @@ export class ApiClient {
   // --- Auth & User Profile ---
   async getProfile(): Promise<UserProfileResponse> {
     return this.request<UserProfileResponse>('/auth/me', { method: 'GET' });
+  }
+
+  async loginWithCredentials(identifier: string, password: string): Promise<TokenResponse> {
+    return this.request<TokenResponse>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ identifier, password }),
+    });
+  }
+
+  async setCredentials(username: string, password: string): Promise<UserProfileResponse> {
+    return this.request<UserProfileResponse>('/auth/set-credentials', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    });
   }
 
   async deleteAccount(): Promise<DeletionResponse> {

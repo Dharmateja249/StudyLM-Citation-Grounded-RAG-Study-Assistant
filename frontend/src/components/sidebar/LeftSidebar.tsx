@@ -6,7 +6,8 @@ import { useAuthStore } from '@/stores/authStore';
 import { NotebookSelector } from './NotebookSelector';
 import { NotebookModal } from './NotebookModal';
 import { SourceList } from './SourceList';
-import { LogOut, Loader2, Sparkles, Plus, Home } from 'lucide-react';
+import { AccountCredentialsModal } from '@/components/auth/AccountCredentialsModal';
+import { LogOut, Loader2, Sparkles, Plus, Home, KeyRound } from 'lucide-react';
 
 export interface LeftSidebarProps {
   className?: string;
@@ -16,6 +17,7 @@ export function LeftSidebar({ className = '' }: LeftSidebarProps) {
   const { activeNotebookId, setActiveNotebookId, setCurrentView } = useWorkspaceStore();
   const { user, isAuthenticated, isLoading, loginWithGoogle, logout } = useAuthStore();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isAccountCredsOpen, setIsAccountCredsOpen] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
 
   useEffect(() => {
@@ -132,14 +134,26 @@ export function LeftSidebar({ className = '' }: LeftSidebarProps) {
                 <div className="text-[10px] text-muted-foreground truncate">{user.email}</div>
               </div>
             </div>
-            <button
-              onClick={logout}
-              title="Sign Out"
-              aria-label="Sign Out"
-              className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded transition-colors"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                data-testid="sidebar-credentials-btn"
+                onClick={() => setIsAccountCredsOpen(true)}
+                title={user.has_credentials ? `Login credentials (@${user.username})` : 'Set username & password'}
+                aria-label="Login Credentials"
+                className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded transition-colors cursor-pointer"
+              >
+                <KeyRound className={`w-4 h-4 ${user.has_credentials ? 'text-[#8B83FF]' : 'text-amber-400'}`} />
+              </button>
+              <button
+                onClick={logout}
+                title="Sign Out"
+                aria-label="Sign Out"
+                className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded transition-colors cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         ) : (
           <button
@@ -156,6 +170,11 @@ export function LeftSidebar({ className = '' }: LeftSidebarProps) {
           </button>
         )}
       </div>
+      {/* Account Login Credentials Modal */}
+      <AccountCredentialsModal
+        isOpen={isAccountCredsOpen}
+        onClose={() => setIsAccountCredsOpen(false)}
+      />
     </div>
   );
 }

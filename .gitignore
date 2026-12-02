@@ -53,6 +53,7 @@ tmp/
 *.temp
 qdrant_storage/
 vector_store/
+backend/data/
 
 # -----------------------------------------------------------------------------
 # Python & Virtual Environments
