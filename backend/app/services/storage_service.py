@@ -24,6 +24,7 @@ from functools import lru_cache
 import logging
 import os
 import re
+import shutil
 from typing import Any, AsyncIterator, BinaryIO, Dict, List, Optional, Tuple, Union
 
 import boto3
@@ -203,6 +204,38 @@ def get_s3_client(
 LOCAL_STORAGE_DIR = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "..", "data", "storage")
 )
+LOCAL_PAGE_CACHE_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "data", "page_cache")
+)
+
+
+def get_page_cache_path(
+    user_id: str,
+    source_id: str,
+    page_number: int,
+    dpi: int,
+    ingest_run_id: Optional[str] = None,
+) -> str:
+    safe_user = re.sub(r"[^a-zA-Z0-9_.-]", "_", user_id)
+    safe_src = re.sub(r"[^a-zA-Z0-9_.-]", "_", source_id)
+    safe_run = re.sub(r"[^a-zA-Z0-9_.-]", "_", ingest_run_id or "default")
+    return os.path.join(
+        LOCAL_PAGE_CACHE_DIR,
+        safe_user,
+        safe_src,
+        f"{safe_run}_p{page_number}_d{dpi}.png",
+    )
+
+
+def purge_source_page_cache(user_id: str, source_id: str) -> None:
+    try:
+        safe_user = re.sub(r"[^a-zA-Z0-9_.-]", "_", user_id)
+        safe_src = re.sub(r"[^a-zA-Z0-9_.-]", "_", source_id)
+        target_dir = os.path.join(LOCAL_PAGE_CACHE_DIR, safe_user, safe_src)
+        if os.path.isdir(target_dir):
+            shutil.rmtree(target_dir, ignore_errors=True)
+    except Exception as exc:
+        logger.warning(f"Failed to purge page cache for source {source_id}: {exc}")
 
 
 class StorageService:
@@ -221,6 +254,7 @@ class StorageService:
         self.settings = settings or get_settings()
         self._client = client
         self.bucket_name = self.settings.R2_BUCKET_NAME
+        self._fetch_locks: Dict[str, asyncio.Lock] = {}
 
     @property
     def client(self) -> Any:
@@ -320,32 +354,49 @@ class StorageService:
     ) -> Optional[bytes]:
         """
         Retrieves full object binary content from local disk cache or R2.
+        Deduplicates concurrent fetches for the same storage_key via per-key lock.
         Returns None if the key does not exist.
         """
         local_data = self._get_local(storage_key)
         if local_data is not None:
             return local_data
 
-        target_bucket = bucket or self.bucket_name
+        lock = self._fetch_locks.setdefault(storage_key, asyncio.Lock())
+        async with lock:
+            # Re-check local cache after acquiring lock in case another waiter populated it
+            local_data = self._get_local(storage_key)
+            if local_data is not None:
+                return local_data
 
-        def _do_get() -> Optional[bytes]:
-            try:
-                response = self.client.get_object(Bucket=target_bucket, Key=storage_key)
-                body = response["Body"].read()
-                if body:
-                    self._save_local(storage_key, body)
-                return body
-            except ClientError as exc:
-                error_code = exc.response.get("Error", {}).get("Code", "")
-                if error_code in ("NoSuchKey", "404", "NotFound"):
+            target_bucket = bucket or self.bucket_name
+
+            def _do_get() -> Optional[bytes]:
+                try:
+                    response = self.client.get_object(Bucket=target_bucket, Key=storage_key)
+                    body = response["Body"].read()
+                    if body:
+                        self._save_local(storage_key, body)
+                    return body
+                except ClientError as exc:
+                    error_code = exc.response.get("Error", {}).get("Code", "")
+                    if error_code in ("NoSuchKey", "404", "NotFound"):
+                        return self._get_local(storage_key)
+                    logger.warning(f"R2 get_object error for key {storage_key}: {exc}; checking local fallback")
                     return self._get_local(storage_key)
-                logger.warning(f"R2 get_object error for key {storage_key}: {exc}; checking local fallback")
-                return self._get_local(storage_key)
-            except (BotoCoreError, EndpointConnectionError) as exc:
-                logger.warning(f"R2 connection error for key {storage_key}: {exc}; checking local fallback")
-                return self._get_local(storage_key)
+                except (BotoCoreError, EndpointConnectionError) as exc:
+                    logger.warning(f"R2 connection error for key {storage_key}: {exc}; checking local fallback")
+                    return self._get_local(storage_key)
 
-        return await asyncio.to_thread(_do_get)
+            try:
+                return await asyncio.to_thread(_do_get)
+            finally:
+                if len(self._fetch_locks) > 128:
+                    self._fetch_locks.clear()
+
+    def get_existing_local_path(self, storage_key: str) -> Optional[str]:
+        """Returns path to locally cached file if present on disk."""
+        path = self._local_path(storage_key)
+        return path if os.path.isfile(path) else None
 
     async def get_file_range(
         self,
@@ -560,6 +611,13 @@ class StorageService:
         Paginates and lists all objects matching a prefix.
         Returns a list of dicts: [{"Key": str, "LastModified": datetime, "Size": int}].
         """
+        if (
+            self._client is None
+            and not self.settings.R2_ENDPOINT_URL
+            and self.settings.R2_ACCOUNT_ID in ("mock-r2-account-id", "test-r2-account-id")
+        ):
+            return []
+
         target_bucket = bucket or self.bucket_name
 
         def _do_list() -> List[Dict[str, Any]]:

@@ -140,6 +140,7 @@ async def _do_delete_source(
             collection_name=get_settings().QDRANT_COLLECTION_NAME,
             user_id=user_id,
             source_id=source_id,
+            raise_on_primary_error=True,
         )
         logger.info(f"[DELETE_SOURCE_QDRANT] Vectors purged for source_id={source_id}")
     except Exception as q_err:
@@ -188,6 +189,9 @@ async def _do_delete_source(
             raise RetryableR2Error(
                 f"Transient R2 failure during deletion of key {storage_key_or_url}: {r2_err}"
             ) from r2_err
+
+    # Purge any cached rendered PDF page images for this source
+    storage_svc.purge_source_page_cache(user_id=user_id, source_id=source_id)
 
     # ------------------------------------------------------------------------
     # Phase 2: Delete SQL Row
@@ -667,7 +671,8 @@ async def reap_stale_vectors_task(
     4. Purges dead points for sources where active_ingest_run_id IS NULL and age > 2h (failed initial ingest).
     5. Purges orphaned vectors for deleted sources (source row absent from SQL).
     """
-    cur_settings = get_settings()
+    import app.config as app_config
+    cur_settings = app_config.get_settings()
     grace_period = grace_period_seconds if grace_period_seconds is not None else cur_settings.REAPER_GRACE_PERIOD_SECONDS
     cutoff_epoch = int(time.time() - grace_period)
     logger.info(f"[VECTOR_REAPER_START] Sweeping stale vectors older than {cutoff_epoch} (grace {grace_period}s)")
@@ -714,51 +719,58 @@ async def reap_stale_vectors_task(
             ]
         )
 
-        try:
-            records, _ = q_client.scroll(
-                collection_name=cur_settings.QDRANT_COLLECTION_NAME,
-                scroll_filter=scroll_filter,
-                limit=1000,
-                with_payload=True,
-                with_vectors=False,
-            )
-        except Exception as scroll_err:
-            logger.warning(f"[REAPER_SCROLL_ERROR] Collection scroll failed: {scroll_err}")
-            return
+        offset = None
+        while True:
+            try:
+                records, next_offset = q_client.scroll(
+                    collection_name=cur_settings.QDRANT_COLLECTION_NAME,
+                    scroll_filter=scroll_filter,
+                    limit=1000,
+                    offset=offset,
+                    with_payload=True,
+                    with_vectors=False,
+                )
+            except Exception as scroll_err:
+                logger.warning(f"[REAPER_SCROLL_ERROR] Collection scroll failed: {scroll_err}")
+                return
 
-        for rec in records:
-            payload = rec.payload or {}
-            src_id = payload.get("source_id")
-            user_id = payload.get("user_id")
-            run_id = payload.get("ingest_run_id")
+            for rec in records:
+                payload = rec.payload or {}
+                src_id = payload.get("source_id")
+                user_id = payload.get("user_id")
+                run_id = payload.get("ingest_run_id")
 
-            if not src_id or not run_id:
-                continue
+                if not src_id or not run_id:
+                    continue
 
-            # Rule 1: Skip if source has active lock or is processing
-            if src_id in active_locked_sources:
-                logger.info(f"[REAPER_SKIP] Source {src_id} has active queue lock. Skipping.")
-                continue
+                # Rule 1: Skip if source has active lock or is processing
+                if src_id in active_locked_sources:
+                    logger.info(f"[REAPER_SKIP] Source {src_id} has active queue lock. Skipping.")
+                    continue
 
-            src_db = sources_map.get(src_id)
-            if src_db and src_db.status == "processing":
-                logger.info(f"[REAPER_SKIP] Source {src_id} is processing. Skipping.")
-                continue
+                src_db = sources_map.get(src_id)
+                if src_db and src_db.status == "processing":
+                    logger.info(f"[REAPER_SKIP] Source {src_id} is processing. Skipping.")
+                    continue
 
-            # Check Rule 3, 4, 5
-            is_stale = False
-            if not src_db:
-                # Source row absent from SQL
-                is_stale = True
-            elif src_db.active_ingest_run_id is None:
-                # Initial ingest failed, older than 2h
-                is_stale = True
-            elif src_db.active_ingest_run_id != run_id:
-                # Replaced during blue-green re-indexing
-                is_stale = True
+                # Check Rule 3, 4, 5
+                is_stale = False
+                if not src_db:
+                    # Source row absent from SQL
+                    is_stale = True
+                elif src_db.active_ingest_run_id is None:
+                    # Initial ingest failed, older than 2h
+                    is_stale = True
+                elif src_db.active_ingest_run_id != run_id:
+                    # Replaced during blue-green re-indexing
+                    is_stale = True
 
-            if is_stale:
-                runs_to_purge.add((user_id, src_id, run_id))
+                if is_stale:
+                    runs_to_purge.add((user_id, src_id, run_id))
+
+            if next_offset is None or not records:
+                break
+            offset = next_offset
 
         # Purge stale runs
         for (u_id, s_id, r_id) in runs_to_purge:

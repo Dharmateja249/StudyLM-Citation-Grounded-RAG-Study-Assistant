@@ -76,6 +76,11 @@ class MessageRead(BaseModel):
     @field_validator("injected_chunk_ids", mode="before")
     @classmethod
     def sanitize_injected_chunk_ids(cls, v):
+        if isinstance(v, str):
+            try:
+                v = json.loads(v)
+            except Exception:
+                return []
         if not isinstance(v, list):
             return []
         return [str(x) for x in v if x is not None]

@@ -171,7 +171,8 @@ async def process_youtube_source_ingestion(
         await session.commit()
         return {"status": "error", "source_id": source.id, "error_code": "ERR_YT_NO_TRANSCRIPT"}
 
-    # 4. Generate Chunks
+    # 4. Generate Chunks with resolved video title
+    resolved_title = metadata.get("title", source.title)
     now_ts = int(time.time())
     chunks = yt_svc.build_youtube_chunks(
         sentences=sentences,
@@ -179,7 +180,7 @@ async def process_youtube_source_ingestion(
         notebook_id=source.notebook_id,
         user_id=source.user_id,
         ingest_run_id=run_id,
-        source_title=source.title,
+        source_title=resolved_title,
         ingested_at=now_ts,
     )
 
@@ -206,14 +207,16 @@ async def process_youtube_source_ingestion(
 
     # 6. Universal Conditional Success Update
     duration_sec = int(sentences[-1].end_seconds or 0) if sentences else None
+    estimated_tokens = sum(max(1, len(s.text.split()) * 4 // 3) for s in sentences)
     update_stmt = (
         update(Source)
         .where(Source.id == source.id, Source.status != "deleting")
         .values(
             status="ready",
-            title=metadata.get("title", source.title),
+            title=resolved_title,
             active_ingest_run_id=run_id,
             duration_seconds=duration_sec,
+            estimated_tokens=estimated_tokens,
             error_code=None,
             error_message=None,
             reindexing=False,
@@ -348,12 +351,14 @@ async def ingest_source_task(
                 )
 
             # Step 4: Atomic Blue-Green Switch
+            estimated_tokens = sum(max(1, len((p.text or "").split()) * 4 // 3) for p in pages)
             stmt = (
                 update(Source)
                 .where(Source.id == source_id, Source.status != "deleting")
                 .values(
                     active_ingest_run_id=run_id,
                     page_count=len(pages),
+                    estimated_tokens=estimated_tokens,
                     status="ready",
                     reindexing=False,
                     error_code=None,

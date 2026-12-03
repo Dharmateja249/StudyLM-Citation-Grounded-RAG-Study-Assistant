@@ -26,7 +26,7 @@ from app.services.pdf_service import ExtractedPage, ExtractedWord, aggregate_mul
 
 logger = logging.getLogger("studylm.chunking_service")
 
-BULLET_PATTERN = re.compile(r"(?m)^(\s*)([•*]|\d+\.|-)\s+")
+BULLET_PATTERN = re.compile(r"(?m)^(\s*)([•*▪▫◦\uf0b7]|\d+\.|-|o)\s+")
 TARGET_CHUNK_TOKENS = 400
 CHUNK_OVERLAP_TOKENS = 50
 
@@ -95,32 +95,78 @@ def match_sentence_to_words(
     start_word_idx: int = 0,
 ) -> Tuple[List[ExtractedWord], int]:
     """
-    Finds consecutive words on the page matching the sentence text.
+    Finds consecutive words on the page matching the sentence text without
+    exhausting the page cursor on single-word OCR/ligature mismatches.
     Returns (matched_words, next_word_idx).
     """
     sentence_words = sentence_text.split()
-    if not sentence_words or not page.words:
+    if not sentence_words or not page.words or start_word_idx >= len(page.words):
+        return [], start_word_idx
+
+    def _norm(s: str) -> str:
+        return re.sub(r"[^\w]", "", s.lower())
+
+    clean_targets = [_norm(t) for t in sentence_words]
+    first_target = next((t for t in clean_targets if t), "")
+    if not first_target:
+        return [], start_word_idx
+
+    # Locate sentence start near cursor
+    match_start = None
+    for idx in range(start_word_idx, len(page.words)):
+        cw = _norm(page.words[idx].text)
+        if cw == first_target or (cw and (cw in first_target or first_target in cw)):
+            match_start = idx
+            break
+
+    if match_start is None:
         return [], start_word_idx
 
     matched: List[ExtractedWord] = []
     target_idx = 0
-    curr_idx = start_word_idx
+    curr_idx = match_start
+    last_matched_idx = match_start
+    misses = 0
 
     while curr_idx < len(page.words) and target_idx < len(sentence_words):
-        w = page.words[curr_idx]
-        target_w = sentence_words[target_idx]
-        clean_w = re.sub(r"[^\w]", "", w.text.lower())
-        clean_target = re.sub(r"[^\w]", "", target_w.lower())
-
-        if clean_w == clean_target or (clean_w and clean_target and (clean_w in clean_target or clean_target in clean_w)):
-            matched.append(w)
+        clean_target = clean_targets[target_idx]
+        if not clean_target:
             target_idx += 1
-        elif matched:
-            # Continue scanning contiguous matched block
-            matched.append(w)
-        curr_idx += 1
+            continue
 
-    return matched, curr_idx
+        w = page.words[curr_idx]
+        clean_w = _norm(w.text)
+
+        if clean_w == clean_target or (clean_w and (clean_w in clean_target or clean_target in clean_w)):
+            matched.append(w)
+            last_matched_idx = curr_idx + 1
+            target_idx += 1
+            curr_idx += 1
+            misses = 0
+            continue
+
+        # Check small lookahead in target sentence words (e.g. hyphenated/merged word on page)
+        advanced_target = False
+        for look in range(1, min(3, len(sentence_words) - target_idx)):
+            next_t = clean_targets[target_idx + look]
+            if next_t and (clean_w == next_t or (clean_w and (clean_w in next_t or next_t in clean_w))):
+                matched.append(w)
+                last_matched_idx = curr_idx + 1
+                target_idx += look + 1
+                curr_idx += 1
+                misses = 0
+                advanced_target = True
+                break
+        if advanced_target:
+            continue
+
+        # Tolerate up to 2 stray/split tokens before stopping cleanly
+        misses += 1
+        curr_idx += 1
+        if misses > 2:
+            break
+
+    return matched, (last_matched_idx if matched else start_word_idx)
 
 
 def build_page_sentence_spans(page: ExtractedPage) -> List[SentenceSpan]:

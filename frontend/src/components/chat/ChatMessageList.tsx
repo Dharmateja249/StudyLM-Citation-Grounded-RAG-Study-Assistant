@@ -9,7 +9,7 @@
  * - Calibrated refusal warning alert ("I don't have enough information in your notes to answer that.")
  * - Grounded markdown with interactive citation pills
  * - Real-time streaming bubble with typing indicator
- * - Auto-scroll to bottom on new content
+ * - Scroll to the newly submitted prompt once so streaming answers start in view without jumping to the bottom
  */
 
 import React, { useEffect, useRef } from 'react';
@@ -64,13 +64,18 @@ export function ChatMessageList({
   onSelectPrompt,
   className = '',
 }: ChatMessageListProps) {
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const lastUserMsgRef = useRef<HTMLDivElement>(null);
+  const lastScrolledUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (bottomRef.current && typeof bottomRef.current.scrollIntoView === 'function') {
-      bottomRef.current.scrollIntoView({ behavior: 'smooth' });
+    const lastMsg = messages[messages.length - 1];
+    if (lastMsg?.role === 'user' && lastMsg.id !== lastScrolledUserIdRef.current) {
+      lastScrolledUserIdRef.current = lastMsg.id;
+      if (lastUserMsgRef.current && typeof lastUserMsgRef.current.scrollIntoView === 'function') {
+        lastUserMsgRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
-  }, [messages, streamingText, isStreaming]);
+  }, [messages]);
 
   return (
     <div
@@ -111,11 +116,13 @@ export function ChatMessageList({
       )}
 
       {/* Render Message History */}
-      {messages.map((msg) => {
+      {messages.map((msg, idx) => {
         const isUser = msg.role === 'user';
+        const isLatestUser = isUser && idx === messages.length - 1;
         return (
           <div
             key={msg.id}
+            ref={isLatestUser ? lastUserMsgRef : undefined}
             data-testid={isUser ? 'user-message-bubble' : 'assistant-message-bubble'}
             className={`flex gap-3 ${isUser ? 'justify-end' : 'justify-start'}`}
           >
@@ -191,8 +198,6 @@ export function ChatMessageList({
           <span>{refusalMessage}</span>
         </div>
       )}
-
-      <div ref={bottomRef} />
     </div>
   );
 }

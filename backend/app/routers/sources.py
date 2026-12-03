@@ -31,7 +31,6 @@ import os
 import re
 import uuid
 from datetime import datetime, timezone
-from typing import Optional
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel
 
@@ -56,9 +55,14 @@ from app.config import get_settings
 from app.database import IS_SQLITE, get_session
 from app.models import Notebook, Source, SourceRead, User
 from app.services.auth_service import get_current_user
-from app.services.storage_service import StorageService, get_storage_service
+from app.services.storage_service import (
+    StorageService,
+    get_page_cache_path,
+    get_storage_service,
+)
 
 logger = logging.getLogger("studylm.sources_router")
+_page_render_locks: Dict[str, asyncio.Lock] = {}
 
 router = APIRouter(tags=["sources"])
 
@@ -131,34 +135,36 @@ async def read_and_validate_file_stream(file: UploadFile, max_size_bytes: int) -
 # -----------------------------------------------------------------------------
 
 async def _execute_source_upload(
-    target_notebook_id: str,
-    request: Request,
-    title: Optional[str],
-    file: UploadFile,
-    current_user: User,
-    session: AsyncSession,
-    storage_service: StorageService,
+    target_notebook_id: Optional[str] = None,
+    request: Optional[Request] = None,
+    title: Optional[str] = None,
+    file: UploadFile = None,
+    current_user: User = None,
+    session: AsyncSession = None,
+    storage_service: StorageService = None,
     background_tasks: Optional[BackgroundTasks] = None,
+    notebook_id: Optional[str] = None,
 ) -> Source:
     """
     Internal shared core handling source binary upload:
     - Enforces 50MB Content-Length header limit
     - Enforces 50MB streaming byte counter
-    - Enforces 409 Conflict if notebook is deleting (STOR-08)
-    - Enforces 20-source limit under row lock (STOR-12)
+    - Preliminary check & explicit DB transaction release before S3 upload
     - Uploads binary to R2 with scoped key (STOR-01)
-    - Atomic rollback: cleans up R2 object on DB error (STOR-10)
+    - Re-checks deleting state (409 Conflict) & 20-source quota under row lock (STOR-08, STOR-12)
+    - Atomic rollback: cleans up R2 object on rejection or DB error (STOR-10)
     """
     settings = get_settings()
+    effective_notebook_id = target_notebook_id or notebook_id
 
-    if not target_notebook_id:
+    if not effective_notebook_id:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="notebook_id is required",
         )
 
     # 2. Content-Length Header Validation
-    content_length_header = request.headers.get("content-length")
+    content_length_header = request.headers.get("content-length") if request is not None else None
     if content_length_header:
         try:
             cl = int(content_length_header)
@@ -173,49 +179,53 @@ async def _execute_source_upload(
     # 3. Dynamic Stream Byte Counter Validation
     file_bytes = await read_and_validate_file_stream(file, settings.MAX_UPLOAD_SIZE)
 
-    # 4. Notebook Validation & Row-Level Quota Lock (STOR-08, STOR-12)
-    nb_stmt = select(Notebook).where(
-        Notebook.id == target_notebook_id,
+    # 4. Preliminary Notebook Validation & Quota Check (without holding TX across network I/O)
+    pre_nb_stmt = select(Notebook).where(
+        Notebook.id == effective_notebook_id,
         Notebook.user_id == current_user.id,
     )
-    if not IS_SQLITE:
-        nb_stmt = nb_stmt.with_for_update()
-
-    nb_res = await session.execute(nb_stmt)
-    notebook = nb_res.scalar_one_or_none()
+    pre_nb_res = await session.execute(pre_nb_stmt)
+    notebook = pre_nb_res.scalar_one_or_none()
 
     if not notebook:
+        await session.rollback()
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Notebook not found",
         )
 
-    # STOR-08: Reject upload if notebook is marked 'deleting'
     if notebook.status == "deleting":
+        await session.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Notebook is pending deletion",
         )
 
-    # STOR-12: Enforce 20-source quota
-    count_stmt = select(func.count(Source.id)).where(
-        Source.notebook_id == target_notebook_id,
+    pre_count_stmt = select(func.count(Source.id)).where(
+        Source.notebook_id == effective_notebook_id,
         Source.user_id == current_user.id,
         Source.status != "deleting",
     )
-    active_sources_count = (await session.execute(count_stmt)).scalar() or 0
-    if active_sources_count >= settings.SOURCE_QUOTA:
+    pre_sources_count = (await session.execute(pre_count_stmt)).scalar() or 0
+    if pre_sources_count >= settings.SOURCE_QUOTA:
+        await session.rollback()
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Notebook source limit reached (max {settings.SOURCE_QUOTA})",
         )
 
+    notebook_owner_id = current_user.id
+    notebook_id_val = notebook.id
+
+    # Release DB transaction/connection BEFORE streaming bytes to remote storage
+    await session.rollback()
+
     # 5. Build Scoped Storage Key & Upload to R2 (STOR-01)
     source_id = str(uuid.uuid4())
     safe_filename = sanitize_filename(file.filename)
     storage_key = storage_service.build_scoped_key(
-        user_id=current_user.id,
-        notebook_id=notebook.id,
+        user_id=notebook_owner_id,
+        notebook_id=notebook_id_val,
         source_id=source_id,
         filename=safe_filename,
     )
@@ -223,14 +233,61 @@ async def _execute_source_upload(
 
     await storage_service.upload_file(file_bytes, storage_key, content_type)
 
-    # 6. Database Insert with Atomic Rollback & Orphan Cleanup (STOR-10)
+    async def _purge_uploaded_orphan() -> None:
+        try:
+            await storage_service.delete_file(storage_key)
+        except Exception as clean_exc:
+            logger.critical(f"Failed to delete orphaned R2 object {storage_key}: {clean_exc}")
+
+    # 6. Post-Upload Re-Check Under Row Lock & Database Insert (STOR-08, STOR-10, STOR-12)
+    session.expire_all()
+    nb_stmt = select(Notebook).where(
+        Notebook.id == notebook_id_val,
+        Notebook.user_id == notebook_owner_id,
+    )
+    if not IS_SQLITE:
+        nb_stmt = nb_stmt.with_for_update()
+
+    nb_res = await session.execute(nb_stmt)
+    locked_notebook = nb_res.scalar_one_or_none()
+
+    if not locked_notebook:
+        await session.rollback()
+        await _purge_uploaded_orphan()
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Notebook not found",
+        )
+
+    if locked_notebook.status == "deleting":
+        await session.rollback()
+        await _purge_uploaded_orphan()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Notebook is pending deletion",
+        )
+
+    count_stmt = select(func.count(Source.id)).where(
+        Source.notebook_id == notebook_id_val,
+        Source.user_id == notebook_owner_id,
+        Source.status != "deleting",
+    )
+    active_sources_count = (await session.execute(count_stmt)).scalar() or 0
+    if active_sources_count >= settings.SOURCE_QUOTA:
+        await session.rollback()
+        await _purge_uploaded_orphan()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Notebook source limit reached (max {settings.SOURCE_QUOTA})",
+        )
+
     source_title = title.strip() if title else safe_filename
     source_type = detect_source_type(safe_filename, content_type)
 
     source = Source(
         id=source_id,
-        user_id=current_user.id,
-        notebook_id=notebook.id,
+        user_id=notebook_owner_id,
+        notebook_id=notebook_id_val,
         title=source_title,
         source_type=source_type,
         storage_key_or_url=storage_key,
@@ -248,26 +305,24 @@ async def _execute_source_upload(
         # STOR-10: Immediate atomic cleanup on DB error
         await session.rollback()
         logger.error(f"DB commit failed for source {source_id}; cleaning up R2 key {storage_key}: {db_exc}")
-        try:
-            await storage_service.delete_file(storage_key)
-        except Exception as clean_exc:
-            logger.critical(f"Failed to delete orphaned R2 object {storage_key}: {clean_exc}")
+        await _purge_uploaded_orphan()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Database transaction failed during source creation. Upload was aborted and cleaned up.",
         ) from db_exc
 
-    # 7. Enqueue Ingestion Task (STOR-03)
+    # 7. Enqueue Ingestion Task (STOR-03) without duplicate execution
+    deferred = False
     try:
         from app.tasks.cleanup_tasks import get_source_task_lock
-        # Task queue defer hook if ingestion task is available
         logger.info(f"Source {source.id} created, queued with lock {get_source_task_lock(source.id)}")
         from app.tasks.ingestion_tasks import defer_ingest_source
         await defer_ingest_source(source.id)
+        deferred = True
     except Exception as queue_exc:
         logger.warning(f"Background ingestion queue notification info: {queue_exc}")
 
-    if background_tasks is not None:
+    if not deferred and background_tasks is not None:
         async def _run_bg_ingest(src_id: str):
             try:
                 from app.tasks.ingestion_tasks import ingest_source_task
@@ -287,7 +342,19 @@ async def _execute_source_upload(
     summary="Upload source document to notebook",
 )
 @router.post(
+    "/sources/upload/",
+    response_model=SourceRead,
+    status_code=status.HTTP_201_CREATED,
+    include_in_schema=False,
+)
+@router.post(
     "/api/sources/upload",
+    response_model=SourceRead,
+    status_code=status.HTTP_201_CREATED,
+    include_in_schema=False,
+)
+@router.post(
+    "/api/sources/upload/",
     response_model=SourceRead,
     status_code=status.HTTP_201_CREATED,
     include_in_schema=False,
@@ -326,7 +393,19 @@ async def upload_source(
     summary="Upload source document to specific notebook",
 )
 @router.post(
+    "/notebooks/{notebook_id}/sources/",
+    response_model=SourceRead,
+    status_code=status.HTTP_201_CREATED,
+    include_in_schema=False,
+)
+@router.post(
     "/api/notebooks/{notebook_id}/sources",
+    response_model=SourceRead,
+    status_code=status.HTTP_201_CREATED,
+    include_in_schema=False,
+)
+@router.post(
+    "/api/notebooks/{notebook_id}/sources/",
     response_model=SourceRead,
     status_code=status.HTTP_201_CREATED,
     include_in_schema=False,
@@ -359,7 +438,17 @@ async def upload_notebook_source(
     summary="List all active sources in a notebook",
 )
 @router.get(
+    "/notebooks/{notebook_id}/sources/",
+    response_model=List[SourceRead],
+    include_in_schema=False,
+)
+@router.get(
     "/api/notebooks/{notebook_id}/sources",
+    response_model=List[SourceRead],
+    include_in_schema=False,
+)
+@router.get(
+    "/api/notebooks/{notebook_id}/sources/",
     response_model=List[SourceRead],
     include_in_schema=False,
 )
@@ -404,7 +493,19 @@ async def list_notebook_sources(
     summary="Import YouTube video as source",
 )
 @router.post(
+    "/notebooks/{notebook_id}/sources/youtube/",
+    response_model=SourceRead,
+    status_code=status.HTTP_201_CREATED,
+    include_in_schema=False,
+)
+@router.post(
     "/api/notebooks/{notebook_id}/sources/youtube",
+    response_model=SourceRead,
+    status_code=status.HTTP_201_CREATED,
+    include_in_schema=False,
+)
+@router.post(
+    "/api/notebooks/{notebook_id}/sources/youtube/",
     response_model=SourceRead,
     status_code=status.HTTP_201_CREATED,
     include_in_schema=False,
@@ -423,6 +524,7 @@ async def create_youtube_source(
     - Validates YouTube video URL format
     - Enqueues background ingestion & transcription
     """
+    settings = get_settings()
     nb_stmt = select(Notebook).where(
         Notebook.id == notebook_id,
         Notebook.user_id == current_user.id,
@@ -486,20 +588,23 @@ async def create_youtube_source(
     await session.commit()
     await session.refresh(source)
 
+    deferred = False
     try:
         from app.tasks.ingestion_tasks import defer_ingest_source
         await defer_ingest_source(source_id)
+        deferred = True
     except Exception as queue_exc:
         logger.warning(f"Background ingestion queue notification info: {queue_exc}")
 
-    async def _run_bg_ingest(src_id: str):
-        try:
-            from app.tasks.ingestion_tasks import ingest_source_task
-            await ingest_source_task(source_id=src_id)
-        except Exception as e:
-            logger.error(f"Async background ingestion error for {src_id}: {e}")
+    if not deferred and background_tasks is not None:
+        async def _run_bg_ingest(src_id: str):
+            try:
+                from app.tasks.ingestion_tasks import ingest_source_task
+                await ingest_source_task(source_id=src_id)
+            except Exception as e:
+                logger.error(f"Async background ingestion error for {src_id}: {e}")
 
-    background_tasks.add_task(_run_bg_ingest, source.id)
+        background_tasks.add_task(_run_bg_ingest, source.id)
     return source
 
 
@@ -511,6 +616,11 @@ async def create_youtube_source(
     "/sources/{source_id}",
     response_model=SourceRead,
     summary="Get source details by ID",
+)
+@router.get(
+    "/sources/{source_id}/",
+    response_model=SourceRead,
+    include_in_schema=False,
 )
 async def get_source(
     source_id: str,
@@ -541,6 +651,10 @@ async def get_source(
 @router.delete(
     "/sources/{source_id}",
     summary="Initiate two-phase cascading source deletion",
+)
+@router.delete(
+    "/sources/{source_id}/",
+    include_in_schema=False,
 )
 async def delete_source(
     source_id: str,
@@ -587,6 +701,10 @@ async def delete_source(
 @router.get(
     "/sources/{source_id}/stream",
     summary="Stream source binary supporting HTTP 206 Range requests",
+)
+@router.get(
+    "/sources/{source_id}/stream/",
+    include_in_schema=False,
 )
 async def stream_source(
     source_id: str,
@@ -703,7 +821,15 @@ async def stream_source(
     summary="Render PDF page as high-resolution PNG image",
 )
 @router.get(
+    "/sources/{source_id}/pages/{page_number}/render/",
+    include_in_schema=False,
+)
+@router.get(
     "/api/sources/{source_id}/pages/{page_number}/render",
+    include_in_schema=False,
+)
+@router.get(
+    "/api/sources/{source_id}/pages/{page_number}/render/",
     include_in_schema=False,
 )
 async def render_source_page(
@@ -717,10 +843,10 @@ async def render_source_page(
 ):
     """
     Renders a specific page of a PDF source as a high-resolution PNG image.
-    Supports token from Authorization header or ?token= query parameter (for standard HTML img tags).
+    Enforces strict JWT authentication, active user status, and tenant isolation (SEC-02).
     Uses PyMuPDF (fitz) for sub-millisecond, razor-sharp rendering.
     """
-    # 1. Resolve user token
+    # 1. Resolve and validate user token (mandatory)
     auth_header = request.headers.get("Authorization") if request else None
     user_token = None
     if auth_header and auth_header.startswith("Bearer "):
@@ -728,20 +854,35 @@ async def render_source_page(
     elif token:
         user_token = token.strip()
 
-    current_user: Optional[User] = None
-    if user_token:
-        try:
-            from app.services.auth_service import decode_access_token
-            payload = decode_access_token(user_token)
-            user_id = payload.get("sub")
-            if user_id:
-                current_user = await session.get(User, user_id)
-        except Exception:
-            pass
+    if not user_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
 
-    stmt = select(Source).where(Source.id == source_id)
-    if current_user:
-        stmt = stmt.where(Source.user_id == current_user.id)
+    from app.services.auth_service import decode_access_token
+    payload = decode_access_token(user_token)
+    user_id = payload.get("sub")
+    if not user_id:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Could not validate credentials",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    current_user = await session.get(User, user_id)
+    if not current_user or not current_user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not found or deactivated",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    stmt = select(Source).where(
+        Source.id == source_id,
+        Source.user_id == current_user.id,
+    )
     res = await session.execute(stmt)
     source = res.scalar_one_or_none()
 
@@ -757,48 +898,106 @@ async def render_source_page(
             detail="Only PDF sources can be rendered as page images",
         )
 
-    file_bytes = await storage_service.get_file_bytes(source.storage_key_or_url)
-    if not file_bytes:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Source binary not found in storage",
-        )
+    effective_dpi = max(72, min(200, int(dpi)))
+    response_headers = {
+        "Cache-Control": "private, max-age=3600",
+        "Vary": "Authorization",
+        "Content-Disposition": f'inline; filename="page_{page_number}.png"',
+    }
 
-    def _render_page_sync(pdf_data: bytes, page_num: int, render_dpi: int) -> bytes:
-        import fitz
-        doc = fitz.open(stream=pdf_data, filetype="pdf")
+    cache_path = get_page_cache_path(
+        user_id=current_user.id,
+        source_id=source.id,
+        page_number=page_number,
+        dpi=effective_dpi,
+        ingest_run_id=source.active_ingest_run_id,
+    )
+
+    def _read_cached_png() -> Optional[bytes]:
+        if os.path.isfile(cache_path):
+            with open(cache_path, "rb") as f:
+                return f.read()
+        return None
+
+    cached_png = await asyncio.to_thread(_read_cached_png)
+    if cached_png is not None:
+        return Response(content=cached_png, media_type="image/png", headers=response_headers)
+
+    lock_key = f"{source.id}:{page_number}:{effective_dpi}"
+    render_lock = _page_render_locks.setdefault(lock_key, asyncio.Lock())
+
+    async with render_lock:
+        # Re-check cache in case another concurrent request just rendered this page
+        cached_png = await asyncio.to_thread(_read_cached_png)
+        if cached_png is not None:
+            return Response(content=cached_png, media_type="image/png", headers=response_headers)
+
+        local_pdf_path = (
+            storage_service.get_existing_local_path(source.storage_key_or_url)
+            if hasattr(storage_service, "get_existing_local_path")
+            else None
+        )
+        file_bytes: Optional[bytes] = None
+        if not local_pdf_path:
+            file_bytes = await storage_service.get_file_bytes(source.storage_key_or_url)
+            if not file_bytes:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Source binary not found in storage",
+                )
+            if hasattr(storage_service, "get_existing_local_path"):
+                local_pdf_path = storage_service.get_existing_local_path(source.storage_key_or_url)
+
+        def _render_page_sync(
+            pdf_path: Optional[str],
+            pdf_data: Optional[bytes],
+            page_num: int,
+            render_dpi: int,
+        ) -> bytes:
+            import fitz
+            doc = fitz.open(pdf_path) if pdf_path else fitz.open(stream=pdf_data, filetype="pdf")
+            try:
+                page_idx = page_num - 1
+                if page_idx < 0 or page_idx >= len(doc):
+                    raise IndexError(f"Page {page_num} out of range (total pages: {len(doc)})")
+                page = doc[page_idx]
+                zoom = render_dpi / 72.0
+                mat = fitz.Matrix(zoom, zoom)
+                pix = page.get_pixmap(matrix=mat, alpha=False)
+                png_data = pix.tobytes("png")
+                try:
+                    os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+                    tmp_path = f"{cache_path}.tmp"
+                    with open(tmp_path, "wb") as f:
+                        f.write(png_data)
+                    os.replace(tmp_path, cache_path)
+                except Exception as cache_err:
+                    logger.warning(f"Failed writing page cache {cache_path}: {cache_err}")
+                return png_data
+            finally:
+                doc.close()
+
         try:
-            page_idx = page_num - 1
-            if page_idx < 0 or page_idx >= len(doc):
-                raise IndexError(f"Page {page_num} out of range (total pages: {len(doc)})")
-            page = doc[page_idx]
-            zoom = render_dpi / 72.0
-            mat = fitz.Matrix(zoom, zoom)
-            pix = page.get_pixmap(matrix=mat, alpha=False)
-            return pix.tobytes("png")
-        finally:
-            doc.close()
-
-    try:
-        png_bytes = await asyncio.to_thread(_render_page_sync, file_bytes, page_number, dpi)
-        return Response(
-            content=png_bytes,
-            media_type="image/png",
-            headers={
-                "Cache-Control": "public, max-age=86400",
-                "Content-Disposition": f'inline; filename="page_{page_number}.png"',
-            },
-        )
-    except IndexError as idx_err:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(idx_err))
-    except Exception as exc:
-        logger.error(f"Failed to render PDF page {page_number} for source {source_id}: {exc}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Page render failed")
+            png_bytes = await asyncio.to_thread(
+                _render_page_sync, local_pdf_path, file_bytes, page_number, effective_dpi
+            )
+            if len(_page_render_locks) > 256:
+                _page_render_locks.clear()
+            return Response(content=png_bytes, media_type="image/png", headers=response_headers)
+        except IndexError as idx_err:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(idx_err))
+        except Exception as exc:
+            logger.error(f"Failed to render PDF page {page_number} for source {source_id}: {exc}")
+            raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Page render failed")
 
 
 @router.get(
     "/sources/{source_id}/presigned-url",
     summary="Generate 15-minute presigned download URL",
+)
+@router.get(
+    "/sources/{source_id}/presigned-url/",
+    include_in_schema=False,
 )
 async def get_source_presigned_url(
     source_id: str,

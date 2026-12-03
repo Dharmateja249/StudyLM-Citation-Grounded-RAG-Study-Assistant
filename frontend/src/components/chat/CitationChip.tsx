@@ -117,12 +117,12 @@ export function CitationChip({ markerId, citation: propCitation, className = '' 
 
       {/* Authoritative Citation Hovercard */}
       {isOpen && (
-        <div
+        <span
           role="tooltip"
           data-testid="citation-hovercard"
-          className="absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 w-72 p-3 text-xs rounded-lg shadow-xl border border-border bg-popover text-popover-foreground transition-all duration-150 animate-in fade-in zoom-in-95 pointer-events-auto"
+          className="block absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 w-72 p-3 text-xs rounded-lg shadow-xl border border-border bg-popover text-popover-foreground transition-all duration-150 animate-in fade-in zoom-in-95 pointer-events-auto whitespace-normal text-left"
         >
-          <div className="flex items-center gap-1.5 mb-1.5 text-muted-foreground border-b border-border/50 pb-1.5">
+          <span className="flex items-center gap-1.5 mb-1.5 text-muted-foreground border-b border-border/50 pb-1.5">
             {isVideo ? (
               <Video className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
             ) : (
@@ -151,20 +151,20 @@ export function CitationChip({ markerId, citation: propCitation, className = '' 
                 {formatSeconds(citation.start_seconds)}
               </span>
             )}
-          </div>
+          </span>
 
-          <blockquote
+          <span
             data-testid="citation-quote"
-            className="italic text-muted-foreground bg-muted/40 p-2 rounded border-l-2 border-amber-500 text-[11px] leading-relaxed line-clamp-4"
+            className="block italic text-muted-foreground bg-muted/40 p-2 rounded border-l-2 border-amber-500 text-[11px] leading-relaxed line-clamp-4"
           >
             &ldquo;{citation.quote}&rdquo;
-          </blockquote>
+          </span>
 
-          <div className="mt-2 flex items-center justify-between text-[10px] text-muted-foreground">
+          <span className="mt-2 flex items-center justify-between text-[10px] text-muted-foreground">
             <span className="text-amber-500/80 font-medium">Click pill to open inspector</span>
             <ExternalLink className="w-3 h-3 text-muted-foreground" />
-          </div>
-        </div>
+          </span>
+        </span>
       )}
     </span>
   );

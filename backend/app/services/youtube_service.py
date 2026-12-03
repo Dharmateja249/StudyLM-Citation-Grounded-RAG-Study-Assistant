@@ -181,18 +181,8 @@ class YouTubeService:
         except Exception as e:
             logger.info(f"oEmbed metadata fetch failed for {video_id}: {e}")
 
-        # If description is empty, attempt to preview first segments of transcript for educational context
-        try:
-            raw_transcript = self.fetch_raw_transcript(video_id)
-            if raw_transcript:
-                preview_texts = [seg.get("text", "") for seg in raw_transcript[:10]]
-                description = " ".join(preview_texts)[:1000]
-        except Exception:
-            pass
-
         final_title = resolved_title or title or f"YouTube Video {video_id}"
-        if not description:
-            description = f"Video by {channel_name}: {final_title}" if channel_name else f"Video {final_title}"
+        description = f"Video by {channel_name}: {final_title}" if channel_name else f"Video {final_title}"
 
         return {
             "id": video_id,

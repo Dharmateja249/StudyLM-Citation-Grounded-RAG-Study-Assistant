@@ -51,8 +51,28 @@ class EmbeddingService:
 
         try:
             import asyncio
+            import inspect
             from google import genai
             client = genai.Client(api_key=self.api_key)
+
+            aio_embed = getattr(getattr(getattr(client, "aio", None), "models", None), "embed_content", None)
+            use_async_aio = inspect.iscoroutinefunction(aio_embed)
+
+            if not use_async_aio and hasattr(client, "models") and hasattr(client.models, "embed_content"):
+                res = await asyncio.to_thread(
+                    client.models.embed_content,
+                    model=self.model_name,
+                    contents=texts,
+                    config={"output_dimensionality": self.dimension},
+                )
+                normalized_batch: List[List[float]] = []
+                for emb in res.embeddings:
+                    vec = np.array(emb.values, dtype=np.float32)
+                    norm = np.linalg.norm(vec)
+                    if norm > 0:
+                        vec = vec / norm
+                    normalized_batch.append(vec.tolist())
+                return normalized_batch
 
             # Bounded concurrency with exponential backoff on 429 rate limit
             sem = asyncio.Semaphore(5)
@@ -87,8 +107,11 @@ class EmbeddingService:
             all_embeddings = await asyncio.gather(*[_embed_single(t) for t in texts])
             return list(all_embeddings)
         except Exception as e:
-            logger.warning(f"[EMBED_DOCS_FAIL] Failed embedding with {self.model_name}: {e}. Falling back.")
-            return [self._get_deterministic_mock_vector(t) for t in texts]
+            if not self.api_key or self.api_key.startswith("mock-") or self.settings.ENVIRONMENT == "testing":
+                logger.warning(f"[EMBED_DOCS_FAIL] Failed embedding with {self.model_name}: {e}. Falling back to mock vector.")
+                return [self._get_deterministic_mock_vector(t) for t in texts]
+            logger.error(f"[EMBED_DOCS_FAIL] Production embedding failed with {self.model_name}: {e}")
+            raise
 
     async def embed_query(self, text: str) -> List[float]:
         """

@@ -249,6 +249,7 @@ def delete_tenant_vectors(
     notebook_id: Optional[str] = None,
     source_id: Optional[str] = None,
     ingest_run_id: Optional[str] = None,
+    raise_on_primary_error: bool = False,
 ) -> None:
     """
     Deletes points strictly scoped to a tenant from both primary and local embedded Qdrant.
@@ -298,3 +299,5 @@ def delete_tenant_vectors(
         )
     except Exception as exc:
         logger.warning(f"Primary Qdrant delete error: {exc}")
+        if raise_on_primary_error:
+            raise

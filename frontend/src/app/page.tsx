@@ -81,7 +81,7 @@ export default function Home() {
       window.addEventListener('popstate', handlePopState);
       return () => window.removeEventListener('popstate', handlePopState);
     }
-  }, [setSession, setCurrentView]);
+  }, [setSession, setCurrentView, setOnboardingOpen]);
 
   // Respect currentView selection; if explicitly 'landing', always show landing page regardless of auth status
   const isLandingView =

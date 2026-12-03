@@ -100,7 +100,8 @@ async def google_oauth_login(
     to Google's authorization endpoint.
     """
     settings = get_settings()
-    target_redirect_uri = redirect_uri or "http://localhost:3000/api/auth/callback/google"
+    frontend_base = settings.FRONTEND_URL.rstrip("/")
+    target_redirect_uri = redirect_uri or f"{frontend_base}/api/auth/callback/google"
     params = {
         "client_id": settings.GOOGLE_CLIENT_ID,
         "redirect_uri": target_redirect_uri,
@@ -128,15 +129,17 @@ async def google_oauth_callback(
     Exchanges code for tokens, verifies Google ID token, registers or logs in the user,
     and redirects the browser to the frontend workspace with JWT token.
     """
+    settings = get_settings()
+    frontend_base = settings.FRONTEND_URL.rstrip("/")
+
     if error or not code:
         err_msg = error or "Authorization code was not provided by Google"
         return RedirectResponse(
-            url=f"http://localhost:3000/?auth_error={err_msg}",
+            url=f"{frontend_base}/?auth_error={err_msg}",
             status_code=status.HTTP_302_FOUND,
         )
 
-    settings = get_settings()
-    redirect_uri = "http://localhost:3000/api/auth/callback/google"
+    redirect_uri = f"{frontend_base}/api/auth/callback/google"
 
     token_endpoint = "https://oauth2.googleapis.com/token"
     token_payload = {
@@ -152,13 +155,13 @@ async def google_oauth_callback(
             token_res = await client.post(token_endpoint, data=token_payload)
     except Exception as exc:
         return RedirectResponse(
-            url=f"http://localhost:3000/?auth_error=network_error_{str(exc)}",
+            url=f"{frontend_base}/?auth_error=network_error_{str(exc)}",
             status_code=status.HTTP_302_FOUND,
         )
 
     if token_res.status_code != 200:
         return RedirectResponse(
-            url="http://localhost:3000/?auth_error=token_exchange_failed",
+            url=f"{frontend_base}/?auth_error=token_exchange_failed",
             status_code=status.HTTP_302_FOUND,
         )
 
@@ -166,7 +169,7 @@ async def google_oauth_callback(
     id_token_str = token_json.get("id_token")
     if not id_token_str:
         return RedirectResponse(
-            url="http://localhost:3000/?auth_error=missing_id_token",
+            url=f"{frontend_base}/?auth_error=missing_id_token",
             status_code=status.HTTP_302_FOUND,
         )
 
@@ -174,7 +177,7 @@ async def google_oauth_callback(
         token_info = verify_google_id_token(id_token_str, settings=settings)
     except HTTPException as exc:
         return RedirectResponse(
-            url=f"http://localhost:3000/?auth_error={exc.detail}",
+            url=f"{frontend_base}/?auth_error={exc.detail}",
             status_code=status.HTTP_302_FOUND,
         )
 
@@ -185,7 +188,7 @@ async def google_oauth_callback(
 
     if not email:
         return RedirectResponse(
-            url="http://localhost:3000/?auth_error=google_id_missing_email",
+            url=f"{frontend_base}/?auth_error=google_id_missing_email",
             status_code=status.HTTP_302_FOUND,
         )
 
@@ -198,7 +201,7 @@ async def google_oauth_callback(
     if user:
         if not user.is_active:
             return RedirectResponse(
-                url="http://localhost:3000/?auth_error=Account_pending_deletion",
+                url=f"{frontend_base}/?auth_error=Account_pending_deletion",
                 status_code=status.HTTP_302_FOUND,
             )
         user.name = name
@@ -232,7 +235,7 @@ async def google_oauth_callback(
     if user.avatar_url:
         params["avatar"] = user.avatar_url
 
-    redirect_target = f"http://localhost:3000/?{urlencode(params)}"
+    redirect_target = f"{frontend_base}/?{urlencode(params)}"
     return RedirectResponse(url=redirect_target, status_code=status.HTTP_302_FOUND)
 
 

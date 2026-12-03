@@ -65,15 +65,19 @@ def test_settings() -> Settings:
 
 
 @pytest.fixture(autouse=True)
-def override_test_settings(test_settings: Settings, monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest):
+def override_test_settings(test_settings: Settings, test_session_factory: async_sessionmaker, monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest):
     """Binds application get_settings to test_settings across all modules (except live tests)."""
     if request.node.get_closest_marker("live"):
         return
     monkeypatch.setattr("app.config.get_settings", lambda: test_settings)
     monkeypatch.setattr("app.services.auth_service.get_settings", lambda: test_settings)
     monkeypatch.setattr("app.services.qdrant_service.get_settings", lambda: test_settings)
+    monkeypatch.setattr("app.services.storage_service.get_settings", lambda: test_settings)
     monkeypatch.setattr("app.tasks.cleanup_tasks.get_settings", lambda: test_settings)
     monkeypatch.setattr("app.tasks.cleanup_tasks.settings", test_settings)
+    monkeypatch.setattr("app.tasks.cleanup_tasks.AsyncSessionLocal", test_session_factory)
+    from app.services.storage_service import get_storage_service
+    get_storage_service.cache_clear()
 
 
 # =====================================================================

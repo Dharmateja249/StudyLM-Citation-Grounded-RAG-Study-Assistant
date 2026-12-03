@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { ViewerFocusTarget, RateLimitStatus, ResolvedCitation } from '@/types/api';
+import { clearPdfPageCache } from '@/utils/pdfPageCache';
 
 export interface WorkspaceState {
   // Active Entities
@@ -233,6 +234,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
   setActiveCitations: (citations) => set({ activeCitations: citations }),
 
   reset: () => {
+    clearPdfPageCache();
     safeStorage.removeItem(NOTEBOOK_KEY);
     safeStorage.removeItem(SOURCE_KEY);
     set({

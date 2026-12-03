@@ -387,7 +387,10 @@ class Message(SQLModel, table=True):
         if not self.injected_chunk_ids_json:
             return []
         try:
-            return json.loads(self.injected_chunk_ids_json)
+            parsed = json.loads(self.injected_chunk_ids_json)
+            if not isinstance(parsed, list):
+                return []
+            return [str(x) for x in parsed if x is not None]
         except Exception:
             return []
 
@@ -400,7 +403,10 @@ class Message(SQLModel, table=True):
         if not self.citations_json:
             return []
         try:
-            return json.loads(self.citations_json)
+            parsed = json.loads(self.citations_json)
+            if not isinstance(parsed, list):
+                return []
+            return [c for c in parsed if isinstance(c, dict)]
         except Exception:
             return []
 
@@ -570,7 +576,6 @@ class SourceRead(BaseModel):
 # --- Query API Schemas ---
 
 class QueryRequest(BaseModel):
-    notebook_id: str
     notebook_id: Optional[str] = None
     query: str
     source_ids: Optional[List[str]] = None

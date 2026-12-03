@@ -7,15 +7,15 @@ import { NotebookSelector } from './NotebookSelector';
 import { NotebookModal } from './NotebookModal';
 import { SourceList } from './SourceList';
 import { AccountCredentialsModal } from '@/components/auth/AccountCredentialsModal';
-import { LogOut, Loader2, Sparkles, Plus, Home, KeyRound } from 'lucide-react';
+import { LogOut, Plus, Home, KeyRound, LogIn } from 'lucide-react';
 
 export interface LeftSidebarProps {
   className?: string;
 }
 
 export function LeftSidebar({ className = '' }: LeftSidebarProps) {
-  const { activeNotebookId, setActiveNotebookId, setCurrentView } = useWorkspaceStore();
-  const { user, isAuthenticated, isLoading, loginWithGoogle, logout } = useAuthStore();
+  const { activeNotebookId, setActiveNotebookId, setCurrentView, setSignInModalOpen } = useWorkspaceStore();
+  const { user, isAuthenticated, logout } = useAuthStore();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isAccountCredsOpen, setIsAccountCredsOpen] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
@@ -23,10 +23,6 @@ export function LeftSidebar({ className = '' }: LeftSidebarProps) {
   useEffect(() => {
     setAvatarError(false);
   }, [user?.avatar_url]);
-
-  const handleDevLogin = async () => {
-    await loginWithGoogle('mock_google_token_dev-123_student@studylm.ai_Alex Student');
-  };
 
   return (
     <div
@@ -157,16 +153,12 @@ export function LeftSidebar({ className = '' }: LeftSidebarProps) {
           </div>
         ) : (
           <button
-            onClick={handleDevLogin}
-            disabled={isLoading}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 shadow-sm"
+            type="button"
+            onClick={() => setSignInModalOpen(true)}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors shadow-sm cursor-pointer"
           >
-            {isLoading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Sparkles className="w-4 h-4" />
-            )}
-            Sign In as Dev User
+            <LogIn className="w-4 h-4" />
+            Sign In
           </button>
         )}
       </div>

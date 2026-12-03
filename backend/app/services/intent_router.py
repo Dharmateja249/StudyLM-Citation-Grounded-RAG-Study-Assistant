@@ -251,9 +251,10 @@ class PromptSanitizer:
         page: Optional[int],
         text: str,
         start_seconds: Optional[float] = None,
+        sentences: Optional[List[Any]] = None,
     ) -> str:
         """
-        Formats a grounded source chunk header safely with escaped title quotes and optional page/timestamp metadata.
+        Formats a grounded source chunk header safely with escaped title quotes and optional sentence IDs.
         """
         safe_title = self.escape_title(title)
         meta_parts = [f'alias="{alias}"', f'title="{safe_title}"']
@@ -264,4 +265,20 @@ class PromptSanitizer:
             secs = int(start_seconds % 60)
             meta_parts.append(f'timestamp="{mins:02d}:{secs:02d}"')
         header = " ".join(meta_parts)
-        return f'<{header}>\n{text}\n</source>'
+
+        body = text
+        if sentences:
+            sent_lines = []
+            for s in sentences:
+                if isinstance(s, dict):
+                    sid = s.get("sentence_id", "")
+                    stxt = (s.get("text") or "").strip()
+                else:
+                    sid = getattr(s, "sentence_id", "")
+                    stxt = (getattr(s, "text", "") or "").strip()
+                if sid and stxt:
+                    sent_lines.append(f"[{sid}] {stxt}")
+            if sent_lines:
+                body = "\n".join(sent_lines)
+
+        return f'<{header}>\n{body}\n</source>'

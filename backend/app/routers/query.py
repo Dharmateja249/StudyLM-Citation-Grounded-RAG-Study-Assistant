@@ -27,6 +27,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+import app.config as app_config
 from app.config import get_settings
 from app.database import get_session
 from app.models import (
@@ -287,6 +288,108 @@ async def get_user_rate_limit(
     }
 
 
+def _build_grounded_prompt(
+    sanitized_query: str,
+    context_chunks: List[str],
+    history: List[Dict[str, str]],
+    intent: str,
+    exam_mode: Optional[str],
+) -> str:
+    """Shared prompt builder for both synchronous and streaming grounded query endpoints."""
+    system_instruction = (
+        "You are StudyLM, a clear, friendly, and knowledgeable personal tutor—just like ChatGPT or Gemini.\n\n"
+        "How to Write Your Answers:\n"
+        "1. Plain, Everyday English: Explain concepts clearly in natural, conversational English as if teaching a student one-on-one. "
+        "Use short, readable paragraphs, clear topic headings (e.g. ### Heading), and concise bullet points where they make things easier to scan. "
+        "Never copy-paste robotic textbook fragments or stack dry buzzwords together. Explain what things mean and why they matter.\n"
+        "2. Direct Start: Jump straight into the explanation without stiff intros like 'Based on the provided sources...' or 'Here is an overview...'.\n"
+        "3. Strict Source Grounding (Zero Fabrication): Base EVERY fact, definition, annotation, tool feature, and example strictly on the <source> excerpts provided below. "
+        "Do NOT invent external annotations, APIs, or textbook details that are absent from the excerpts (for example, do not add unmentioned annotations like @BeforeEach unless explicitly stated in the source). "
+        "If the source excerpts only briefly define a topic, clearly explain what is present in the excerpts and note what additional details are not covered rather than guessing.\n"
+        "4. Sentence-Precise Citations Only When Proven: Each source excerpt labels individual sentences as [s0], [s1], [s2], etc. "
+        "Cite the EXACT sentence supporting your statement using [[cite:C1#s3]] (prefer chunk#sentence over bare chunk IDs). "
+        "ONLY cite a sentence when that exact sentence directly states the fact in your claim—never cite unrelated sentences from the same page or attach citations to filler/closing sentences. "
+        "Use at most ONE citation marker at the end of a sentence or bullet point."
+    )
+
+    conv_history_context = ""
+    if history:
+        recent = history[-4:]
+        history_lines = []
+        for h in recent:
+            role_label = "Student" if h.get("role") == "user" else "StudyLM Tutor"
+            history_lines.append(f"{role_label}: {h.get('content', '')[:300]}")
+        if history_lines:
+            conv_history_context = "Recent Conversation History (prior context):\n" + "\n".join(history_lines) + "\n\n"
+
+    if exam_mode == "EXAM_20_MARKS":
+        user_instruction = (
+            f"The student requested an exhaustive, high-scoring 20-MARKS UNIVERSITY EXAM ANSWER.\n"
+            f"Write an in-depth, well-explained answer in clear plain English structured for full marks (20/20) "
+            f"based strictly on the source excerpts below:\n\n"
+            f"1. Clear Title & Comprehensive Definition\n"
+            f"2. Architecture / Workflow Diagram (clean ASCII diagram showing how components connect)\n"
+            f"3. Core Concepts & Technical Deep-Dive (explain each component clearly with subheadings and bullet points)\n"
+            f"4. Step-by-Step Working / Lifecycle\n"
+            f"5. Comparison Table (Markdown table comparing key approaches or tools)\n"
+            f"6. Real-World Applications & Key Advantages\n"
+            f"7. Key Exam Takeaways (concise high-yield revision points)\n\n"
+            f"{conv_history_context}"
+            f"Sources:\n{' '.join(context_chunks)}\n\n"
+            f"Student Question: {sanitized_query}\n\n"
+            f"Place a single inline citation tag (e.g. [[cite:C1]]) cleanly after each key point or paragraph."
+        )
+    elif exam_mode == "EXAM_10_MARKS":
+        user_instruction = (
+            f"The student requested a structured 10-MARKS EXAM ANSWER.\n"
+            f"Write a clear, well-explained answer in plain English organized into:\n"
+            f"1. Definition & Core Idea\n"
+            f"2. Architecture / Flow (with a simple ASCII diagram if helpful)\n"
+            f"3. 4-5 Detailed Key Points / Mechanisms\n"
+            f"4. Advantages & Use Cases\n"
+            f"5. Quick Summary & Takeaways\n\n"
+            f"{conv_history_context}"
+            f"Sources:\n{' '.join(context_chunks)}\n\n"
+            f"Student Question: {sanitized_query}\n\n"
+            f"Place a single inline citation tag (e.g. [[cite:C1]]) cleanly after each key point."
+        )
+    elif exam_mode == "EXAM_5_MARKS":
+        user_instruction = (
+            f"The student requested a 5-MARKS SHORT EXAM ANSWER.\n"
+            f"Write a clear, easy-to-remember answer in plain English with:\n"
+            f"1. Direct Definition & Purpose\n"
+            f"2. 3-4 Key Points or Features\n"
+            f"3. Main Advantage / Takeaway\n\n"
+            f"{conv_history_context}"
+            f"Sources:\n{' '.join(context_chunks)}\n\n"
+            f"Student Question: {sanitized_query}\n\n"
+            f"Place a single inline citation tag (e.g. [[cite:C1]]) cleanly after each key point."
+        )
+    elif intent == "summarize":
+        user_instruction = (
+            f"Summarize this document in clear, plain English just like ChatGPT or Gemini—easy to read, conversational, and genuinely helpful for a student.\n\n"
+            f"Structure it naturally based on the actual topics in the excerpts:\n"
+            f"- Start with a short, plain-English intro (2-3 sentences) explaining what the material is about as a whole.\n"
+            f"- Break down the main topics using clear headings (### Topic Name) and short, well-explained paragraphs or bullets (explain how concepts work in plain words rather than just listing jargon).\n"
+            f"- End with a **Key Takeaways** section highlighting the most important ideas to remember.\n\n"
+            f"{conv_history_context}"
+            f"Sources:\n{' '.join(context_chunks)}\n\n"
+            f"User Request: {sanitized_query}\n\n"
+            f"Place inline citations (e.g. [[cite:C1]], [[cite:C2]]) naturally in between where each section or key point comes from, using at most one citation per sentence/bullet so the text flows smoothly."
+        )
+    else:
+        user_instruction = (
+            f"Answer the student's question clearly in plain, conversational English—like ChatGPT or Gemini explaining a concept clearly—based strictly on the sources below.\n"
+            f"Use short paragraphs, simple explanations, and clean bullet points if helpful. If they ask for more detail or follow up on an earlier message, expand smoothly on the previous topic.\n\n"
+            f"{conv_history_context}"
+            f"Sources:\n{' '.join(context_chunks)}\n\n"
+            f"Question: {sanitized_query}\n\n"
+            f"Provide inline citations (e.g. [[cite:C1]]) smoothly where relevant—at most one citation per point so the answer stays easy to read."
+        )
+
+    return f"{system_instruction}\n\n{user_instruction}"
+
+
 @router.post("/notebooks/{notebook_id}/query", response_model=QueryResponse)
 async def query_notebook(
     notebook_id: str,
@@ -308,7 +411,7 @@ async def query_notebook(
 
     # 2. Notebook Ownership Verification (SEC-01)
     notebook = await session.get(Notebook, notebook_id)
-    if not notebook or notebook.user_id != current_user.id:
+    if not notebook or notebook.user_id != current_user.id or notebook.status == "deleting":
         raise HTTPException(status_code=404, detail="Notebook not found")
 
     raw_query = payload.query.strip()
@@ -458,21 +561,38 @@ async def query_notebook(
             page=p.get("page_number"),
             text=p.get("text", ""),
             start_seconds=p.get("start_seconds"),
+            sentences=p.get("sentences"),
         )
         context_chunks.append(chunk_str)
 
     # 10. Generate Synthesized Grounded Answer & Citations (CIT-01, CIT-02, CIT-03)
     cite_svc = get_citation_service() if (citation_service is None or hasattr(citation_service, "dependency")) else citation_service
+    cur_settings = app_config.get_settings()
 
-    # Build simulated grounded answer with citations referencing top passages
-    # In real generation this calls Gemini; in test harness deterministic synthesis
-    primary_p = top_passages[0]
-    sentences = primary_p.get("sentences", [])
-    first_sent_id = sentences[0]["sentence_id"] if sentences and isinstance(sentences[0], dict) else "s0"
+    raw_answer: Optional[str] = None
+    if cur_settings.GEMINI_API_KEY and not cur_settings.GEMINI_API_KEY.startswith("mock-") and cur_settings.ENVIRONMENT != "testing":
+        try:
+            from google import genai
+            g_client = genai.Client(api_key=cur_settings.GEMINI_API_KEY)
+            prompt = _build_grounded_prompt(sanitized_query, context_chunks, history, intent, exam_mode)
+            for m in [cur_settings.GEMINI_GENERATION_MODEL, "gemini-2.0-flash", "gemini-1.5-flash", "gemini-2.5-flash"]:
+                try:
+                    gen_res = await g_client.aio.models.generate_content(model=m, contents=prompt)
+                    if gen_res and gen_res.text and gen_res.text.strip():
+                        raw_answer = gen_res.text.strip()
+                        break
+                except Exception as model_err:
+                    logger.warning(f"Non-streaming generation with {m} failed: {model_err}")
+        except Exception as gen_exc:
+            logger.warning(f"Live Gemini sync generation failed: {gen_exc}")
 
-    raw_answer = (
-        f"{primary_p.get('text', '')[:160].strip()} [[cite:C1#{first_sent_id}]]."
-    )
+    if not raw_answer:
+        primary_p = top_passages[0]
+        sentences = primary_p.get("sentences", [])
+        first_sent_id = sentences[0]["sentence_id"] if sentences and isinstance(sentences[0], dict) else "s0"
+        raw_answer = (
+            f"{primary_p.get('text', '')[:160].strip()} [[cite:C1#{first_sent_id}]]."
+        )
 
     cleaned_answer, resolved_citations = cite_svc.resolve_citations(
         text=raw_answer,
@@ -508,7 +628,7 @@ async def query_notebook_stream(
 
     # 2. Notebook Ownership Verification (SEC-01)
     notebook = await session.get(Notebook, notebook_id)
-    if not notebook or notebook.user_id != current_user.id:
+    if not notebook or notebook.user_id != current_user.id or notebook.status == "deleting":
         raise HTTPException(status_code=404, detail="Notebook not found")
 
     raw_query = payload.query.strip()
@@ -702,6 +822,7 @@ async def query_notebook_stream(
             page=p.get("page_number"),
             text=p.get("text", ""),
             start_seconds=p.get("start_seconds"),
+            sentences=p.get("sentences"),
         )
         context_chunks.append(chunk_str)
 
@@ -734,102 +855,14 @@ async def query_notebook_stream(
 
     async def token_generator() -> AsyncGenerator[str, None]:
         used_gemini = False
-        if settings.GEMINI_API_KEY and not settings.GEMINI_API_KEY.startswith("mock-") and settings.ENVIRONMENT != "testing":
+        cur_settings = app_config.get_settings()
+        if cur_settings.GEMINI_API_KEY and not cur_settings.GEMINI_API_KEY.startswith("mock-") and cur_settings.ENVIRONMENT != "testing":
             try:
                 from google import genai
-                g_client = genai.Client(api_key=settings.GEMINI_API_KEY)
+                g_client = genai.Client(api_key=cur_settings.GEMINI_API_KEY)
 
-                system_instruction = (
-                    "You are StudyLM, a clear, friendly, and knowledgeable personal tutor—just like ChatGPT or Gemini.\n\n"
-                    "How to Write Your Answers:\n"
-                    "1. Plain, Everyday English: Explain concepts clearly in natural, conversational English as if teaching a student one-on-one. "
-                    "Use short, readable paragraphs, clear topic headings (e.g. ### Heading), and concise bullet points where they make things easier to scan. "
-                    "Never copy-paste robotic textbook fragments or stack dry buzzwords together. Explain what things mean and why they matter.\n"
-                    "2. Direct Start: Jump straight into the explanation without stiff intros like 'Based on the provided sources...' or 'Here is an overview...'.\n"
-                    "3. Strict Source Grounding: Base every fact, definition, number, and example strictly on the source excerpts provided below.\n"
-                    "4. Clean, Natural Citations In Between: Place inline citations using double brackets like [[cite:C1]] or [[cite:C2]] right after the sentence or bullet point they support. "
-                    "Keep citations natural and uncluttered—use at most ONE citation marker (e.g. [[cite:C1]]) at the end of a sentence or key point rather than stacking multiple markers like [[cite:C1]] [[cite:C2]] [[cite:C3]] on the same sentence. "
-                    "Do NOT cite every single sentence in a paragraph if they all come from the same point; cite the relevant excerpt (C1, C2, C3, etc.) smoothly where each new fact or section is introduced."
-                )
-
-                # Format conversational history context for continuous memory
-                conv_history_context = ""
-                if history:
-                    recent = history[-4:]
-                    history_lines = []
-                    for h in recent:
-                        role_label = "Student" if h.get("role") == "user" else "StudyLM Tutor"
-                        history_lines.append(f"{role_label}: {h.get('content', '')[:300]}")
-                    if history_lines:
-                        conv_history_context = "Recent Conversation History (prior context):\n" + "\n".join(history_lines) + "\n\n"
-
-                if exam_mode == "EXAM_20_MARKS":
-                    user_instruction = (
-                        f"The student requested an exhaustive, high-scoring 20-MARKS UNIVERSITY EXAM ANSWER.\n"
-                        f"Write an in-depth, well-explained answer in clear plain English structured for full marks (20/20) "
-                        f"based strictly on the source excerpts below:\n\n"
-                        f"1. Clear Title & Comprehensive Definition\n"
-                        f"2. Architecture / Workflow Diagram (clean ASCII diagram showing how components connect)\n"
-                        f"3. Core Concepts & Technical Deep-Dive (explain each component clearly with subheadings and bullet points)\n"
-                        f"4. Step-by-Step Working / Lifecycle\n"
-                        f"5. Comparison Table (Markdown table comparing key approaches or tools)\n"
-                        f"6. Real-World Applications & Key Advantages\n"
-                        f"7. Key Exam Takeaways (concise high-yield revision points)\n\n"
-                        f"{conv_history_context}"
-                        f"Sources:\n{' '.join(context_chunks)}\n\n"
-                        f"Student Question: {sanitized_query}\n\n"
-                        f"Place a single inline citation tag (e.g. [[cite:C1]]) cleanly after each key point or paragraph."
-                    )
-                elif exam_mode == "EXAM_10_MARKS":
-                    user_instruction = (
-                        f"The student requested a structured 10-MARKS EXAM ANSWER.\n"
-                        f"Write a clear, well-explained answer in plain English organized into:\n"
-                        f"1. Definition & Core Idea\n"
-                        f"2. Architecture / Flow (with a simple ASCII diagram if helpful)\n"
-                        f"3. 4-5 Detailed Key Points / Mechanisms\n"
-                        f"4. Advantages & Use Cases\n"
-                        f"5. Quick Summary & Takeaways\n\n"
-                        f"{conv_history_context}"
-                        f"Sources:\n{' '.join(context_chunks)}\n\n"
-                        f"Student Question: {sanitized_query}\n\n"
-                        f"Place a single inline citation tag (e.g. [[cite:C1]]) cleanly after each key point."
-                    )
-                elif exam_mode == "EXAM_5_MARKS":
-                    user_instruction = (
-                        f"The student requested a 5-MARKS SHORT EXAM ANSWER.\n"
-                        f"Write a clear, easy-to-remember answer in plain English with:\n"
-                        f"1. Direct Definition & Purpose\n"
-                        f"2. 3-4 Key Points or Features\n"
-                        f"3. Main Advantage / Takeaway\n\n"
-                        f"{conv_history_context}"
-                        f"Sources:\n{' '.join(context_chunks)}\n\n"
-                        f"Student Question: {sanitized_query}\n\n"
-                        f"Place a single inline citation tag (e.g. [[cite:C1]]) cleanly after each key point."
-                    )
-                elif intent == "summarize":
-                    user_instruction = (
-                        f"Summarize this document in clear, plain English just like ChatGPT or Gemini—easy to read, conversational, and genuinely helpful for a student.\n\n"
-                        f"Structure it naturally based on the actual topics in the excerpts:\n"
-                        f"- Start with a short, plain-English intro (2-3 sentences) explaining what the material is about as a whole.\n"
-                        f"- Break down the main topics using clear headings (### Topic Name) and short, well-explained paragraphs or bullets (explain how concepts work in plain words rather than just listing jargon).\n"
-                        f"- End with a **Key Takeaways** section highlighting the most important ideas to remember.\n\n"
-                        f"{conv_history_context}"
-                        f"Sources:\n{' '.join(context_chunks)}\n\n"
-                        f"User Request: {sanitized_query}\n\n"
-                        f"Place inline citations (e.g. [[cite:C1]], [[cite:C2]]) naturally in between where each section or key point comes from, using at most one citation per sentence/bullet so the text flows smoothly."
-                    )
-                else:
-                    user_instruction = (
-                        f"Answer the student's question clearly in plain, conversational English—like ChatGPT or Gemini explaining a concept clearly—based strictly on the sources below.\n"
-                        f"Use short paragraphs, simple explanations, and clean bullet points if helpful. If they ask for more detail or follow up on an earlier message, expand smoothly on the previous topic.\n\n"
-                        f"{conv_history_context}"
-                        f"Sources:\n{' '.join(context_chunks)}\n\n"
-                        f"Question: {sanitized_query}\n\n"
-                        f"Provide inline citations (e.g. [[cite:C1]]) smoothly where relevant—at most one citation per point so the answer stays easy to read."
-                    )
-
-                prompt = f"{system_instruction}\n\n{user_instruction}"
-                models_to_try = [settings.GEMINI_GENERATION_MODEL, "gemini-2.0-flash", "gemini-1.5-flash", "gemini-2.5-flash"]
+                prompt = _build_grounded_prompt(sanitized_query, context_chunks, history, intent, exam_mode)
+                models_to_try = [cur_settings.GEMINI_GENERATION_MODEL, "gemini-2.0-flash", "gemini-1.5-flash", "gemini-2.5-flash"]
                 for m in models_to_try:
                     try:
                         stream = await g_client.aio.models.generate_content_stream(
@@ -842,6 +875,9 @@ async def query_notebook_stream(
                                 yield chunk.text
                         break
                     except Exception as model_err:
+                        if used_gemini:
+                            logger.warning(f"Streaming with {m} interrupted mid-response: {model_err}")
+                            break
                         logger.warning(f"Streaming with {m} failed: {model_err}. Falling back...")
             except Exception as stream_err:
                 logger.warning(f"Live Gemini token stream failed: {stream_err}")
@@ -890,10 +926,42 @@ async def summarize_source_endpoint(
     Routes to full-context summary or hierarchical outline based on token limit.
     """
     source = await session.get(Source, source_id)
-    if not source or source.user_id != current_user.id:
+    if not source or source.user_id != current_user.id or source.status == "deleting":
         raise HTTPException(status_code=404, detail="Source not found")
 
-    result = await summary_service.summarize_source(source=source)
+    chunks = None
+    full_text: Optional[str] = None
+    if source.source_type == "pdf" and source.storage_key_or_url:
+        try:
+            import time as _time
+            from app.services.storage_service import get_storage_service
+            from app.services.pdf_service import extract_pdf_pages_sync
+            from app.services.chunking_service import chunk_document_pages
+
+            file_bytes = await get_storage_service().get_file_bytes(source.storage_key_or_url)
+            if file_bytes:
+                pages = extract_pdf_pages_sync(file_bytes)
+                full_text = "\n\n".join(p.text for p in pages if p.text)
+                chunks = chunk_document_pages(
+                    pages=pages,
+                    source_id=source.id,
+                    notebook_id=source.notebook_id,
+                    user_id=source.user_id,
+                    ingest_run_id=source.active_ingest_run_id or "run_summary",
+                    ingested_at=int(_time.time()),
+                    embedding_model=settings.GEMINI_EMBEDDING_MODEL,
+                    source_title=source.title,
+                )
+                if not source.estimated_tokens and full_text:
+                    source.estimated_tokens = len(full_text.split()) * 4 // 3
+        except Exception as extract_err:
+            logger.warning(f"Failed extracting source {source.id} content for summary: {extract_err}")
+
+    result = await summary_service.summarize_source(
+        source=source,
+        chunks=chunks,
+        full_text=full_text,
+    )
     source.summary = result["summary"]
     source.summary_status = "ready"
     session.add(source)

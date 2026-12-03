@@ -35,6 +35,11 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "StudyLM Backend"
     ENVIRONMENT: str = "development"  # "development" | "testing" | "production"
     DEBUG: bool = False
+    FRONTEND_URL: str = "http://localhost:3000"
+    ALLOWED_ORIGINS: List[str] = [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ]
 
     # ---------------------------------------------------------
     # Security & Auth Subsystem
