@@ -1,0 +1,1935 @@
+{
+  "evidence_check": {
+    "metrics": {
+      "recall_at_5": 1.0,
+      "citation_precision": 0.9333,
+      "correct_citations": 70,
+      "issued": 75,
+      "unknown_refused": 76,
+      "answerable_refused": 9,
+      "p95_ms": 51.91
+    },
+    "rows": [
+      {
+        "question": "What does the cornea do to light?",
+        "expected": 1,
+        "cited": 1,
+        "top5": [
+          1,
+          3,
+          29,
+          9,
+          6
+        ]
+      },
+      {
+        "question": "Which transparent eye structure helps focus incoming rays?",
+        "expected": 1,
+        "cited": 1,
+        "top5": [
+          1,
+          19,
+          18,
+          10,
+          14
+        ]
+      },
+      {
+        "question": "How thick is the cornea in humans?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          1,
+          3,
+          6,
+          9,
+          2
+        ]
+      },
+      {
+        "question": "What causes hearing loss?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          7,
+          6,
+          9,
+          2,
+          10
+        ]
+      },
+      {
+        "question": "How does the diaphragm move during inhalation?",
+        "expected": 2,
+        "cited": 2,
+        "top5": [
+          2,
+          4,
+          9,
+          5,
+          6
+        ]
+      },
+      {
+        "question": "Which muscle increases chest volume as we breathe in?",
+        "expected": 2,
+        "cited": null,
+        "top5": [
+          29,
+          2,
+          5,
+          3,
+          9
+        ]
+      },
+      {
+        "question": "How many breaths per minute does an adult take?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          2,
+          4,
+          6,
+          9,
+          7
+        ]
+      },
+      {
+        "question": "What produces bile?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          4,
+          7,
+          6,
+          20,
+          37
+        ]
+      },
+      {
+        "question": "How does insulin affect blood sugar?",
+        "expected": 3,
+        "cited": 3,
+        "top5": [
+          3,
+          4,
+          6,
+          8,
+          32
+        ]
+      },
+      {
+        "question": "What hormone helps muscles absorb glucose?",
+        "expected": 3,
+        "cited": null,
+        "top5": [
+          9,
+          3,
+          5,
+          6,
+          4
+        ]
+      },
+      {
+        "question": "Who first isolated insulin?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          3,
+          4,
+          22,
+          8,
+          6
+        ]
+      },
+      {
+        "question": "Where is DNA stored?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          15,
+          21,
+          22,
+          7,
+          28
+        ]
+      },
+      {
+        "question": "How do red blood cells carry oxygen?",
+        "expected": 4,
+        "cited": 4,
+        "top5": [
+          4,
+          3,
+          6,
+          8,
+          7
+        ]
+      },
+      {
+        "question": "What protein binds oxygen in circulating red cells?",
+        "expected": 4,
+        "cited": 4,
+        "top5": [
+          4,
+          3,
+          6,
+          5,
+          2
+        ]
+      },
+      {
+        "question": "What is the lifespan of a red blood cell?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          4,
+          6,
+          8,
+          3,
+          10
+        ]
+      },
+      {
+        "question": "Why do people dream?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          1,
+          7,
+          29,
+          28,
+          9
+        ]
+      },
+      {
+        "question": "What do tendons connect?",
+        "expected": 5,
+        "cited": 5,
+        "top5": [
+          5,
+          9,
+          27,
+          26,
+          2
+        ]
+      },
+      {
+        "question": "How is a muscle's pull transferred to the skeleton?",
+        "expected": 5,
+        "cited": 5,
+        "top5": [
+          5,
+          3,
+          27,
+          9,
+          2
+        ]
+      },
+      {
+        "question": "How many tendons are in a hand?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          5,
+          26,
+          9,
+          27,
+          1
+        ]
+      },
+      {
+        "question": "Which gland regulates sleep?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          3,
+          9,
+          7,
+          2,
+          6
+        ]
+      },
+      {
+        "question": "What do kidneys filter?",
+        "expected": 6,
+        "cited": 6,
+        "top5": [
+          6,
+          15,
+          2,
+          4,
+          3
+        ]
+      },
+      {
+        "question": "Which organs remove blood waste and control fluid levels?",
+        "expected": 6,
+        "cited": 6,
+        "top5": [
+          6,
+          4,
+          3,
+          8,
+          2
+        ]
+      },
+      {
+        "question": "What percentage of blood flows through the kidneys?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          6,
+          4,
+          8,
+          3,
+          2
+        ]
+      },
+      {
+        "question": "What causes tooth decay?",
+        "expected": null,
+        "cited": 10,
+        "top5": [
+          10,
+          35,
+          13,
+          8,
+          7
+        ]
+      },
+      {
+        "question": "How does the cochlea process sound?",
+        "expected": 7,
+        "cited": 7,
+        "top5": [
+          7,
+          2,
+          25,
+          12,
+          22
+        ]
+      },
+      {
+        "question": "Which inner ear structure turns vibrations into nerve impulses?",
+        "expected": 7,
+        "cited": 7,
+        "top5": [
+          7,
+          9,
+          5,
+          2,
+          21
+        ]
+      },
+      {
+        "question": "Which year was the cochlear implant invented?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          7,
+          10,
+          1,
+          25,
+          8
+        ]
+      },
+      {
+        "question": "What protects the spinal cord?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          9,
+          10,
+          5,
+          7,
+          2
+        ]
+      },
+      {
+        "question": "How do platelets limit bleeding?",
+        "expected": 8,
+        "cited": 8,
+        "top5": [
+          8,
+          10,
+          4,
+          17,
+          35
+        ]
+      },
+      {
+        "question": "What seals a small tear in a blood vessel initially?",
+        "expected": 8,
+        "cited": 8,
+        "top5": [
+          8,
+          4,
+          6,
+          10,
+          2
+        ]
+      },
+      {
+        "question": "How many platelets did my test detect?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          8,
+          10,
+          4,
+          6,
+          5
+        ]
+      },
+      {
+        "question": "What controls body temperature?",
+        "expected": null,
+        "cited": 30,
+        "top5": [
+          30,
+          29,
+          9,
+          6,
+          3
+        ]
+      },
+      {
+        "question": "Which function does the cerebellum perform?",
+        "expected": 9,
+        "cited": 9,
+        "top5": [
+          9,
+          7,
+          1,
+          26,
+          2
+        ]
+      },
+      {
+        "question": "What brain region helps us stay balanced while moving?",
+        "expected": 9,
+        "cited": 9,
+        "top5": [
+          9,
+          13,
+          2,
+          28,
+          26
+        ]
+      },
+      {
+        "question": "How much does the cerebellum weigh?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          9,
+          7,
+          26,
+          5,
+          36
+        ]
+      },
+      {
+        "question": "Why does hair turn gray?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          7,
+          1,
+          4,
+          6,
+          18
+        ]
+      },
+      {
+        "question": "What does enamel protect?",
+        "expected": 10,
+        "cited": 10,
+        "top5": [
+          10,
+          15,
+          8,
+          18,
+          17
+        ]
+      },
+      {
+        "question": "Which tough outer layer covers the tooth crown?",
+        "expected": 10,
+        "cited": 10,
+        "top5": [
+          10,
+          18,
+          8,
+          17,
+          29
+        ]
+      },
+      {
+        "question": "What percentage of enamel is mineral?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          10,
+          15,
+          37,
+          34,
+          31
+        ]
+      },
+      {
+        "question": "What causes a fever?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          30,
+          12,
+          23,
+          21,
+          29
+        ]
+      },
+      {
+        "question": "What change occurs during evaporation?",
+        "expected": 11,
+        "cited": 11,
+        "top5": [
+          11,
+          12,
+          29,
+          15,
+          14
+        ]
+      },
+      {
+        "question": "Which process uses energy to turn liquid into gas?",
+        "expected": 11,
+        "cited": 11,
+        "top5": [
+          11,
+          20,
+          12,
+          22,
+          28
+        ]
+      },
+      {
+        "question": "How much water evaporated from our reservoir yesterday?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          18,
+          11,
+          12,
+          6,
+          15
+        ]
+      },
+      {
+        "question": "Which mountain is tallest?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          14,
+          13,
+          26,
+          16,
+          17
+        ]
+      },
+      {
+        "question": "What happens to heat during condensation?",
+        "expected": 12,
+        "cited": 12,
+        "top5": [
+          12,
+          29,
+          2,
+          11,
+          30
+        ]
+      },
+      {
+        "question": "Which change forms liquid drops from vapor?",
+        "expected": 12,
+        "cited": 11,
+        "top5": [
+          11,
+          12,
+          37,
+          14,
+          29
+        ]
+      },
+      {
+        "question": "What is the current dew point in Delhi?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          26,
+          24,
+          32,
+          15,
+          16
+        ]
+      },
+      {
+        "question": "What causes earthquakes?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          23,
+          17,
+          13,
+          15,
+          5
+        ]
+      },
+      {
+        "question": "How do glaciers shape valleys?",
+        "expected": 13,
+        "cited": 13,
+        "top5": [
+          13,
+          17,
+          15,
+          16,
+          12
+        ]
+      },
+      {
+        "question": "What does flowing ice do to underlying rock?",
+        "expected": 13,
+        "cited": 13,
+        "top5": [
+          13,
+          15,
+          17,
+          29,
+          12
+        ]
+      },
+      {
+        "question": "How many glaciers remain in Iceland?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          13,
+          17,
+          15,
+          26,
+          12
+        ]
+      },
+      {
+        "question": "Why do magnets attract?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          28,
+          22,
+          25,
+          5,
+          24
+        ]
+      },
+      {
+        "question": "Where does a rain shadow form?",
+        "expected": 14,
+        "cited": 14,
+        "top5": [
+          14,
+          12,
+          11,
+          17,
+          18
+        ]
+      },
+      {
+        "question": "Why can land behind a mountain range be dry?",
+        "expected": 14,
+        "cited": 14,
+        "top5": [
+          14,
+          17,
+          13,
+          12,
+          15
+        ]
+      },
+      {
+        "question": "What is the annual rainfall in the Atacama?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          14,
+          19,
+          16,
+          12,
+          15
+        ]
+      },
+      {
+        "question": "What causes ocean tides?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          13,
+          17,
+          18,
+          26,
+          16
+        ]
+      },
+      {
+        "question": "Where does an aquifer store water?",
+        "expected": 15,
+        "cited": 15,
+        "top5": [
+          15,
+          11,
+          12,
+          6,
+          16
+        ]
+      },
+      {
+        "question": "What underground formation holds water in porous material?",
+        "expected": 15,
+        "cited": null,
+        "top5": [
+          11,
+          12,
+          6,
+          15,
+          17
+        ]
+      },
+      {
+        "question": "What is the depth of our aquifer?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          15,
+          6,
+          13,
+          16,
+          4
+        ]
+      },
+      {
+        "question": "What is the salinity of seawater?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          15,
+          6,
+          18,
+          37,
+          16
+        ]
+      },
+      {
+        "question": "How does a river delta grow?",
+        "expected": 16,
+        "cited": 16,
+        "top5": [
+          16,
+          15,
+          13,
+          6,
+          17
+        ]
+      },
+      {
+        "question": "What builds up where a river enters a lake?",
+        "expected": 16,
+        "cited": 16,
+        "top5": [
+          16,
+          15,
+          13,
+          6,
+          17
+        ]
+      },
+      {
+        "question": "What year did the Nile delta form?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          16,
+          8,
+          13,
+          15,
+          12
+        ]
+      },
+      {
+        "question": "How are diamonds classified?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          10,
+          39,
+          17,
+          23,
+          15
+        ]
+      },
+      {
+        "question": "Does weathering transport rock fragments?",
+        "expected": 17,
+        "cited": 17,
+        "top5": [
+          17,
+          13,
+          15,
+          14,
+          29
+        ]
+      },
+      {
+        "question": "Which process breaks stone apart in place?",
+        "expected": 17,
+        "cited": 17,
+        "top5": [
+          17,
+          13,
+          23,
+          15,
+          12
+        ]
+      },
+      {
+        "question": "How long does granite take to weather?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          17,
+          13,
+          15,
+          14,
+          12
+        ]
+      },
+      {
+        "question": "What makes lava red?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          4,
+          12,
+          23,
+          11,
+          29
+        ]
+      },
+      {
+        "question": "What does the ozone layer absorb?",
+        "expected": 18,
+        "cited": 18,
+        "top5": [
+          18,
+          11,
+          29,
+          4,
+          14
+        ]
+      },
+      {
+        "question": "What shields Earth from much of the sun's UV light?",
+        "expected": 18,
+        "cited": 18,
+        "top5": [
+          18,
+          1,
+          14,
+          17,
+          11
+        ]
+      },
+      {
+        "question": "Who first identified ozone?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          18,
+          11,
+          4,
+          12,
+          29
+        ]
+      },
+      {
+        "question": "Where is the deepest trench?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          13,
+          17,
+          15,
+          23,
+          14
+        ]
+      },
+      {
+        "question": "How does the cyclone eye compare with the eyewall?",
+        "expected": 19,
+        "cited": 19,
+        "top5": [
+          19,
+          1,
+          14,
+          10,
+          29
+        ]
+      },
+      {
+        "question": "Where is the calmer region of a hurricane?",
+        "expected": 19,
+        "cited": null,
+        "top5": [
+          14,
+          19,
+          26,
+          16,
+          13
+        ]
+      },
+      {
+        "question": "What was the wind speed of our last cyclone?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          28,
+          19,
+          14,
+          17,
+          18
+        ]
+      },
+      {
+        "question": "Which metal conducts best?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          23,
+          10,
+          21,
+          24,
+          17
+        ]
+      },
+      {
+        "question": "What organisms drive composting?",
+        "expected": 20,
+        "cited": 20,
+        "top5": [
+          20,
+          6,
+          4,
+          15,
+          28
+        ]
+      },
+      {
+        "question": "How can food waste become a soil additive?",
+        "expected": 20,
+        "cited": null,
+        "top5": [
+          6,
+          20,
+          15,
+          17,
+          11
+        ]
+      },
+      {
+        "question": "How many days does composting take?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          20,
+          36,
+          35,
+          4,
+          6
+        ]
+      },
+      {
+        "question": "What is the mass of Saturn?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          17,
+          31,
+          9,
+          10,
+          27
+        ]
+      },
+      {
+        "question": "Where does a capacitor store energy?",
+        "expected": 21,
+        "cited": 21,
+        "top5": [
+          21,
+          11,
+          28,
+          22,
+          36
+        ]
+      },
+      {
+        "question": "Which component holds energy in an electric field?",
+        "expected": 21,
+        "cited": 21,
+        "top5": [
+          21,
+          22,
+          28,
+          11,
+          24
+        ]
+      },
+      {
+        "question": "What is the voltage rating of my capacitor?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          21,
+          25,
+          38,
+          23,
+          39
+        ]
+      },
+      {
+        "question": "What is photosynthesis?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          18,
+          4,
+          22,
+          20,
+          7
+        ]
+      },
+      {
+        "question": "How does an inductor store energy?",
+        "expected": 22,
+        "cited": 22,
+        "top5": [
+          22,
+          11,
+          21,
+          28,
+          25
+        ]
+      },
+      {
+        "question": "Which circuit element uses a magnetic field for energy storage?",
+        "expected": 22,
+        "cited": 22,
+        "top5": [
+          22,
+          23,
+          21,
+          25,
+          28
+        ]
+      },
+      {
+        "question": "How many turns are on this inductor?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          22,
+          25,
+          24,
+          23,
+          26
+        ]
+      },
+      {
+        "question": "Why does ice float?",
+        "expected": null,
+        "cited": 13,
+        "top5": [
+          13,
+          12,
+          29,
+          11,
+          17
+        ]
+      },
+      {
+        "question": "Why does a fuse melt?",
+        "expected": 23,
+        "cited": 23,
+        "top5": [
+          23,
+          24,
+          17,
+          29,
+          8
+        ]
+      },
+      {
+        "question": "Which protective device breaks a circuit by melting?",
+        "expected": 23,
+        "cited": null,
+        "top5": [
+          17,
+          10,
+          23,
+          24,
+          8
+        ]
+      },
+      {
+        "question": "What current rating does our fuse have?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          23,
+          24,
+          22,
+          32,
+          25
+        ]
+      },
+      {
+        "question": "Who painted the Mona Lisa?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          10,
+          26,
+          29,
+          18,
+          1
+        ]
+      },
+      {
+        "question": "How does a diode control current direction?",
+        "expected": 24,
+        "cited": 24,
+        "top5": [
+          24,
+          22,
+          23,
+          27,
+          25
+        ]
+      },
+      {
+        "question": "What electronic device restricts reverse current flow?",
+        "expected": 24,
+        "cited": 24,
+        "top5": [
+          24,
+          22,
+          23,
+          25,
+          21
+        ]
+      },
+      {
+        "question": "Which year was the diode invented?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          24,
+          23,
+          22,
+          21,
+          36
+        ]
+      },
+      {
+        "question": "What causes a rainbow?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          18,
+          14,
+          12,
+          23,
+          11
+        ]
+      },
+      {
+        "question": "How does a transformer change voltage?",
+        "expected": 25,
+        "cited": 25,
+        "top5": [
+          25,
+          24,
+          22,
+          21,
+          7
+        ]
+      },
+      {
+        "question": "Which device uses linked coils to modify AC voltage?",
+        "expected": 25,
+        "cited": 25,
+        "top5": [
+          25,
+          22,
+          24,
+          30,
+          21
+        ]
+      },
+      {
+        "question": "What is the efficiency of this transformer?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          25,
+          22,
+          24,
+          32,
+          36
+        ]
+      },
+      {
+        "question": "What is the capital of Kenya?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          21,
+          4,
+          15,
+          10,
+          19
+        ]
+      },
+      {
+        "question": "What is the pivot of a lever called?",
+        "expected": 26,
+        "cited": 26,
+        "top5": [
+          26,
+          27,
+          9,
+          5,
+          28
+        ]
+      },
+      {
+        "question": "Around what point does a rigid lever rotate?",
+        "expected": 26,
+        "cited": 26,
+        "top5": [
+          26,
+          27,
+          30,
+          9,
+          28
+        ]
+      },
+      {
+        "question": "How long is our lever arm?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          26,
+          9,
+          5,
+          27,
+          6
+        ]
+      },
+      {
+        "question": "How is cotton cultivated?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          20,
+          16,
+          27,
+          5,
+          38
+        ]
+      },
+      {
+        "question": "What does a pulley change?",
+        "expected": 27,
+        "cited": 27,
+        "top5": [
+          27,
+          5,
+          26,
+          30,
+          22
+        ]
+      },
+      {
+        "question": "Which device redirects a pull using a rope and wheel?",
+        "expected": 27,
+        "cited": 27,
+        "top5": [
+          27,
+          5,
+          26,
+          30,
+          28
+        ]
+      },
+      {
+        "question": "How much did the pulley cost?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          27,
+          36,
+          31,
+          5,
+          26
+        ]
+      },
+      {
+        "question": "Who wrote Hamlet?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          13,
+          40,
+          31,
+          15,
+          10
+        ]
+      },
+      {
+        "question": "Why use a flywheel?",
+        "expected": 28,
+        "cited": 28,
+        "top5": [
+          28,
+          9,
+          27,
+          26,
+          24
+        ]
+      },
+      {
+        "question": "What spinning part reduces sudden speed variations?",
+        "expected": 28,
+        "cited": 28,
+        "top5": [
+          28,
+          9,
+          27,
+          26,
+          25
+        ]
+      },
+      {
+        "question": "What is the maximum speed of the flywheel?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          28,
+          27,
+          9,
+          26,
+          35
+        ]
+      },
+      {
+        "question": "How are clouds classified?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          14,
+          12,
+          18,
+          17,
+          11
+        ]
+      },
+      {
+        "question": "How does a heat sink cool a component?",
+        "expected": 29,
+        "cited": 29,
+        "top5": [
+          29,
+          12,
+          23,
+          30,
+          22
+        ]
+      },
+      {
+        "question": "Why add exposed fins to a hot electronic part?",
+        "expected": 29,
+        "cited": null,
+        "top5": [
+          29,
+          23,
+          1,
+          24,
+          30
+        ]
+      },
+      {
+        "question": "What material is our heat sink made of?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          29,
+          12,
+          10,
+          11,
+          23
+        ]
+      },
+      {
+        "question": "Which country exports coffee?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          38,
+          16,
+          21,
+          4,
+          40
+        ]
+      },
+      {
+        "question": "What controls a thermostat's switching?",
+        "expected": 30,
+        "cited": 30,
+        "top5": [
+          30,
+          25,
+          29,
+          27,
+          22
+        ]
+      },
+      {
+        "question": "Which controller compares room temperature with a target?",
+        "expected": 30,
+        "cited": 30,
+        "top5": [
+          30,
+          29,
+          11,
+          22,
+          19
+        ]
+      },
+      {
+        "question": "Which thermostat brand did we install?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          30,
+          29,
+          12,
+          27,
+          25
+        ]
+      },
+      {
+        "question": "Why do stars twinkle?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          1,
+          28,
+          19,
+          12,
+          14
+        ]
+      },
+      {
+        "question": "What is opportunity cost?",
+        "expected": 31,
+        "cited": 31,
+        "top5": [
+          31,
+          36,
+          39,
+          40,
+          37
+        ]
+      },
+      {
+        "question": "What value is lost by declining the next best choice?",
+        "expected": 31,
+        "cited": 31,
+        "top5": [
+          31,
+          33,
+          36,
+          37,
+          40
+        ]
+      },
+      {
+        "question": "Who first coined opportunity cost?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          31,
+          36,
+          39,
+          40,
+          33
+        ]
+      },
+      {
+        "question": "What does a compass indicate?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          9,
+          1,
+          26,
+          27,
+          28
+        ]
+      },
+      {
+        "question": "How does inflation affect buying power?",
+        "expected": 32,
+        "cited": 32,
+        "top5": [
+          32,
+          39,
+          35,
+          38,
+          36
+        ]
+      },
+      {
+        "question": "Why does the same money buy less as prices rise?",
+        "expected": 32,
+        "cited": 32,
+        "top5": [
+          32,
+          39,
+          40,
+          36,
+          31
+        ]
+      },
+      {
+        "question": "What percentage was inflation in France last year?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          32,
+          35,
+          37,
+          34,
+          38
+        ]
+      },
+      {
+        "question": "How does an eclipse occur?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          18,
+          14,
+          17,
+          11,
+          12
+        ]
+      },
+      {
+        "question": "What risk does diversification reduce?",
+        "expected": 33,
+        "cited": 33,
+        "top5": [
+          33,
+          37,
+          36,
+          40,
+          32
+        ]
+      },
+      {
+        "question": "Why spread money across different investments?",
+        "expected": 33,
+        "cited": 33,
+        "top5": [
+          33,
+          37,
+          36,
+          32,
+          24
+        ]
+      },
+      {
+        "question": "How many stocks are in my portfolio?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          33,
+          40,
+          34,
+          24,
+          37
+        ]
+      },
+      {
+        "question": "How does sound travel?",
+        "expected": null,
+        "cited": 7,
+        "top5": [
+          7,
+          2,
+          4,
+          28,
+          24
+        ]
+      },
+      {
+        "question": "What does compound interest accrue on?",
+        "expected": 34,
+        "cited": 34,
+        "top5": [
+          34,
+          35,
+          36,
+          32,
+          24
+        ]
+      },
+      {
+        "question": "How can earlier interest earn additional returns?",
+        "expected": 34,
+        "cited": 34,
+        "top5": [
+          34,
+          32,
+          35,
+          33,
+          24
+        ]
+      },
+      {
+        "question": "What rate does our bank offer on deposits?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          34,
+          39,
+          32,
+          31,
+          37
+        ]
+      },
+      {
+        "question": "Which animal lives longest?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          4,
+          13,
+          17,
+          28,
+          16
+        ]
+      },
+      {
+        "question": "When does a budget deficit occur?",
+        "expected": 35,
+        "cited": 35,
+        "top5": [
+          35,
+          32,
+          36,
+          34,
+          15
+        ]
+      },
+      {
+        "question": "What is it called when expenses exceed receipts?",
+        "expected": 35,
+        "cited": 35,
+        "top5": [
+          35,
+          23,
+          40,
+          36,
+          39
+        ]
+      },
+      {
+        "question": "What was the budget deficit of Japan in 2020?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          35,
+          32,
+          36,
+          38,
+          34
+        ]
+      },
+      {
+        "question": "How deep is Lake Baikal?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          16,
+          13,
+          15,
+          6,
+          17
+        ]
+      },
+      {
+        "question": "What does depreciation allocate?",
+        "expected": 36,
+        "cited": 36,
+        "top5": [
+          36,
+          35,
+          33,
+          34,
+          32
+        ]
+      },
+      {
+        "question": "How is equipment expense spread over years of use?",
+        "expected": 36,
+        "cited": null,
+        "top5": [
+          35,
+          36,
+          33,
+          32,
+          38
+        ]
+      },
+      {
+        "question": "What is the depreciation rate for our truck?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          36,
+          32,
+          39,
+          38,
+          35
+        ]
+      },
+      {
+        "question": "What is a lunar month?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          14,
+          26,
+          17,
+          10,
+          9
+        ]
+      },
+      {
+        "question": "What does liquidity measure?",
+        "expected": 37,
+        "cited": 37,
+        "top5": [
+          37,
+          11,
+          12,
+          15,
+          24
+        ]
+      },
+      {
+        "question": "Which property reflects ease of selling an asset for cash?",
+        "expected": 37,
+        "cited": 37,
+        "top5": [
+          37,
+          36,
+          34,
+          33,
+          39
+        ]
+      },
+      {
+        "question": "Which asset in my account is most liquid?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          37,
+          12,
+          11,
+          36,
+          33
+        ]
+      },
+      {
+        "question": "How fast is a cheetah?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          28,
+          26,
+          16,
+          19,
+          9
+        ]
+      },
+      {
+        "question": "What goods are subject to a tariff?",
+        "expected": 38,
+        "cited": 38,
+        "top5": [
+          38,
+          39,
+          40,
+          32,
+          36
+        ]
+      },
+      {
+        "question": "What is a tax on products brought into a country called?",
+        "expected": 38,
+        "cited": 38,
+        "top5": [
+          38,
+          20,
+          36,
+          39,
+          40
+        ]
+      },
+      {
+        "question": "What is the tariff on imported steel today?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          38,
+          32,
+          39,
+          40,
+          23
+        ]
+      },
+      {
+        "question": "Which language is spoken in Brazil?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          16,
+          38,
+          7,
+          9,
+          35
+        ]
+      },
+      {
+        "question": "What does a price ceiling limit?",
+        "expected": 39,
+        "cited": 39,
+        "top5": [
+          39,
+          32,
+          40,
+          31,
+          35
+        ]
+      },
+      {
+        "question": "What policy caps the amount a seller may ask?",
+        "expected": 39,
+        "cited": null,
+        "top5": [
+          40,
+          39,
+          32,
+          38,
+          37
+        ]
+      },
+      {
+        "question": "What year was the first price ceiling imposed?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          39,
+          38,
+          32,
+          40,
+          31
+        ]
+      },
+      {
+        "question": "What is the length of the Amazon?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          39,
+          16,
+          38,
+          21,
+          9
+        ]
+      },
+      {
+        "question": "What defines a monopoly?",
+        "expected": 40,
+        "cited": 40,
+        "top5": [
+          40,
+          39,
+          38,
+          37,
+          36
+        ]
+      },
+      {
+        "question": "What market structure has one supplier and no comparable alternatives?",
+        "expected": 40,
+        "cited": 40,
+        "top5": [
+          40,
+          31,
+          33,
+          39,
+          32
+        ]
+      },
+      {
+        "question": "Which company currently holds a monopoly in my city?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          40,
+          39,
+          33,
+          31,
+          38
+        ]
+      },
+      {
+        "question": "What are the phases of the moon?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          13,
+          12,
+          17,
+          26,
+          28
+        ]
+      }
+    ]
+  }
+}

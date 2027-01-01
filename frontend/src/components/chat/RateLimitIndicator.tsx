@@ -129,7 +129,7 @@ export function RateLimitIndicator({ className = '' }: RateLimitIndicatorProps) 
   return (
     <div
       data-testid="rate-limit-counter"
-      className={`flex items-center justify-between px-3 py-1.5 text-xs text-muted-foreground border-b border-border/40 ${className}`}
+      className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs text-muted-foreground bg-muted/60 ${className}`}
     >
       <span>Queries this hour</span>
       <span className="font-mono font-medium text-foreground">

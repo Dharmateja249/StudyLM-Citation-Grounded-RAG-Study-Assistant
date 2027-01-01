@@ -490,3 +490,81 @@ async def test_streaming_sentence_buffer_validation():
     # Final event
     done_event = [e for e in emitted_events if e.get("type") == "done"][0]
     assert done_event["total_citations"] == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("raw,accepted", [
+    ("Flush to a remote SSD for 700 euros [[cite:C1#s0]]. Always secure.", True),
+    ("The answer is unknown.", False),
+    ("Use a remote SSD [[cite:C1#s99]].", False),
+    ("x" * 8200 + "[[cite:C1#s0]]", False),
+])
+async def test_short_fact_json_and_stream(raw, accepted):
+    from app.services.answer_service import resolve_fact, fact_events, NO_SUPPORT
+    quote = "Flush the commit record to durable storage."
+    query = "Where must the commit record be flushed?"
+    chunks = [create_sample_chunk_payload("tx", text=quote)]
+    resolver = CitationService()
+    answer, refs = resolve_fact(query, raw, resolver, chunks)
+    assert answer == (quote + " [[cite:1]]" if accepted else NO_SUPPORT)
+    assert len(refs) == int(accepted)
+
+    async def fragments():
+        for i in range(0, len(raw), 3):
+            yield raw[i:i+3]
+
+    first, last = [event async for event in fact_events(query, fragments(), resolver, chunks)]
+    assert first.get("text", first.get("message")) == answer
+    assert first.get("citations", []) == [ref.model_dump() for ref in refs]
+    assert last == {"type": "done", "total_citations": len(refs)}
+
+
+def test_lookup_scope_and_unrelated_quote():
+    from app.services.answer_service import is_fact_lookup, resolve_fact
+    q = "Where must the commit record be flushed?"
+    assert is_fact_lookup(q, "question", None)
+    assert not is_fact_lookup(q, "summarize", None)
+    assert not is_fact_lookup(q, "question", "EXAM_20_MARKS")
+    assert not is_fact_lookup(q + " Explain why.", "question", None)
+    _, refs = resolve_fact(q, "Newton [[cite:C1#s0]]", CitationService(), [create_sample_chunk_payload("physics")])
+    assert not refs
+
+
+def test_compound_identifiers_outrank_separate_components():
+    scorer = BM25Scorer()
+    scores = scorer.score_documents("AX12-Bold", ["AX12-Light Bold", "AX12-Bold Light"])
+    assert scores[1] > scores[0]
+
+
+def test_passive_location_requires_matching_object_and_verb():
+    from app.services.rerank_service import supports_query
+    passage = {"text": "Flush the commit record to durable storage."}
+    assert supports_query("Where must the commit record be flushed?", passage, .4)
+    assert not supports_query("Where must the payroll record be flushed?", passage, .4)
+    assert not supports_query("Where must the commit record be printed?", passage, .4)
+
+
+@pytest.mark.parametrize("question,quote,expected", [
+    ("What is the invoice amount in euros?", "Invoice amount is $120.", False),
+    ("What is the invoice amount in euros?", "Invoice amount is €120.", True),
+    ("What was the exact turnout at the conference?", "The conference was held in 2022.", False),
+    ("How many seats were sold at the conference?", "The conference was held in 2022.", False),
+    ("How many seats were sold at the conference?", "The conference sold 50 seats.", True),
+])
+def test_lookup_attribute_and_currency(question, quote, expected):
+    from app.services.answer_service import resolve_fact, is_fact_lookup
+    assert is_fact_lookup(question, "question", None)
+    _, refs = resolve_fact(question, "Answer [[cite:C1#s0]]", CitationService(),
+                           [create_sample_chunk_payload("test", text=quote)])
+    assert bool(refs) == expected
+
+
+def test_named_actor_needs_evidence_of_the_action():
+    from app.services.answer_service import resolve_fact, is_fact_lookup
+    query = "Which company published the report?"
+    assert is_fact_lookup(query, "question", None)
+    for quote, expected in [("The company reviewed the report.", False),
+                            ("Acme published the report.", True)]:
+        _, refs = resolve_fact(query, "Acme [[cite:C1#s0]]", CitationService(),
+                               [create_sample_chunk_payload("news", text=quote)])
+        assert bool(refs) == expected

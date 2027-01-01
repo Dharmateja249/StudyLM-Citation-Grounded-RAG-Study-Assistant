@@ -1,4 +1,4 @@
-"""
+r"""
 Milestone 3 Ingestion Pipeline & Verification Suite (ING-01..ING-19)
 File: backend/tests/test_ingestion.py
 
@@ -33,7 +33,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List
 from unittest.mock import AsyncMock, patch
 
-import fitz  # PyMuPDF
+import pymupdf as fitz  # PyMuPDF
 import pytest
 import procrastinate
 from qdrant_client import QdrantClient
@@ -559,7 +559,7 @@ async def test_ing_12_reaper_skips_in_flight_and_recent_points(mock_qdrant, db_s
 # ==============================================================================
 @pytest.mark.asyncio
 async def test_ing_13_pysbd_sentence_splitting_and_bullet_segmentation():
-    """
+    r"""
     ING-13: Multiline bullet pre-splitting on regex (?m)^(\s*)([•*]|\d+\.|-)\s+
     without false splits on inline hyphens ("state-of-the-art"), multiplication ("5 * 10"),
     decimals ("3.14"), or abbreviations ("Dr.", "Prof.").

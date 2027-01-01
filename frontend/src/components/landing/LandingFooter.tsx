@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandMark } from '../BrandMark';
 import React from 'react';
 
 export function LandingFooter() {
@@ -13,15 +14,10 @@ export function LandingFooter() {
         {/* Brand & Status */}
         <div className="flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
           <a href="#" className="flex items-center gap-2.5 text-lg font-bold text-[#F3F4F6]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#8B83FF] shadow-[0_0_8px_#8B83FF]" />
+            <BrandMark />
             <span>StudyLM</span>
           </a>
 
-          {/* Status Indicator */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#191C23] border border-[#30343E] text-xs text-[#A1A6B3]">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>All systems operational</span>
-          </div>
         </div>
 
         {/* Navigation Links */}
@@ -39,7 +35,7 @@ export function LandingFooter() {
             FAQ
           </a>
           <a
-            href="https://github.com"
+            href="https://github.com/Dharmateja249/StudyLM-Citation-Grounded-RAG-Study-Assistant"
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-[#F3F4F6] transition-colors"
@@ -47,7 +43,7 @@ export function LandingFooter() {
             GitHub
           </a>
           <a
-            href="#"
+            href="https://github.com/Dharmateja249/StudyLM-Citation-Grounded-RAG-Study-Assistant#run-locally"
             className="hover:text-[#F3F4F6] transition-colors"
           >
             Documentation

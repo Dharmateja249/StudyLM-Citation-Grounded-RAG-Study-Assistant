@@ -32,6 +32,15 @@ class Settings(BaseSettings):
     # ---------------------------------------------------------
     # Application & Environment
     # ---------------------------------------------------------
+    def check_startup(self) -> None:
+        if self.ENVIRONMENT.casefold() != "production":
+            return
+        if self.DEBUG:
+            raise RuntimeError("Disable DEBUG before production startup")
+        if (self.SECRET_KEY == type(self).model_fields["SECRET_KEY"].default
+                or len(self.SECRET_KEY.strip().encode()) < 32):
+            raise RuntimeError("Set a unique production SECRET_KEY of at least 32 bytes")
+
     PROJECT_NAME: str = "StudyLM Backend"
     ENVIRONMENT: str = "development"  # "development" | "testing" | "production"
     DEBUG: bool = False

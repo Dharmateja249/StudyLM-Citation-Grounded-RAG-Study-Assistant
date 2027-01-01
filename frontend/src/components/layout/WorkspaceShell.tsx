@@ -3,7 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
 import { Menu, MessageSquare, X } from 'lucide-react';
-import { useWorkspaceStore } from '@/stores/workspaceStore';
+import { useAuthStore } from '@/stores/authStore';
+import { navigateTo, useWorkspaceStore } from '@/stores/workspaceStore';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useSessionResume } from '@/hooks/useSessionResume';
 import { LeftSidebar } from '@/components/sidebar/LeftSidebar';
@@ -58,6 +59,7 @@ export interface RightChatSlotProps {
 }
 
 export function RightChatSlot({ children, isCollapsed }: RightChatSlotProps) {
+  const notebookId = useWorkspaceStore(s => s.activeNotebookId);
   return (
     <aside
       role="region"
@@ -67,7 +69,7 @@ export function RightChatSlot({ children, isCollapsed }: RightChatSlotProps) {
         isCollapsed ? 'hidden' : 'w-full'
       }`}
     >
-      {children ?? <ChatContainer />}
+      {children ?? <ChatContainer key={notebookId} />}
     </aside>
   );
 }
@@ -86,11 +88,13 @@ export function WorkspaceShell({ leftSidebar, centerViewer, rightChat }: Workspa
     rightPanelSize,
     setPanelSizes,
     activeFocusTarget,
+    currentView,
   } = useWorkspaceStore();
 
+  const signedIn = useAuthStore(s => s.isAuthenticated);
   const [isMobile, setIsMobile] = useState<boolean>(false);
   const [mobileDrawer, setMobileDrawer] = useState<'none' | 'left' | 'right'>('none');
-  const [mobileTab, setMobileTab] = useState<MobileTab>('inspector');
+  const [mobileTab, setMobileTab] = useState<MobileTab>(signedIn && currentView === 'workspace' ? 'sources' : 'inspector');
 
   // Automatic Session Resumption
   useSessionResume();
@@ -134,7 +138,7 @@ export function WorkspaceShell({ leftSidebar, centerViewer, rightChat }: Workspa
     return (
       <div
         data-testid="workspace-mobile-layout"
-        className="h-screen w-screen flex flex-col overflow-hidden bg-background text-foreground pb-14"
+        className="workspace-shell h-screen w-screen flex flex-col overflow-hidden bg-background text-foreground pb-14"
       >
         {/* Mobile Header Bar */}
         <header className="flex items-center justify-between px-3 py-2 border-b border-border bg-card shrink-0">
@@ -143,19 +147,21 @@ export function WorkspaceShell({ leftSidebar, centerViewer, rightChat }: Workspa
             data-testid="mobile-toggle-left"
             aria-label="Toggle Sources Drawer"
             onClick={() => setMobileDrawer((prev) => (prev === 'left' ? 'none' : 'left'))}
-            className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground transition-colors"
+            className="p-2.5 rounded-lg hover:bg-muted text-muted-foreground transition-colors"
           >
             <Menu className="w-5 h-5" />
           </button>
 
-          <span className="text-xs font-semibold tracking-tight">StudyLM Workspace</span>
+          <button type="button" className="library-link" onClick={() => navigateTo(signedIn ? 'notebooks' : 'landing')}>
+            {signedIn ? 'My notebooks' : 'StudyLM home'}
+          </button>
 
           <button
             type="button"
             data-testid="mobile-toggle-right"
             aria-label="Toggle Chat Drawer"
             onClick={() => setMobileDrawer((prev) => (prev === 'right' ? 'none' : 'right'))}
-            className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground transition-colors"
+            className="p-2.5 rounded-lg hover:bg-muted text-muted-foreground transition-colors"
           >
             <MessageSquare className="w-5 h-5" />
           </button>
@@ -193,7 +199,7 @@ export function WorkspaceShell({ leftSidebar, centerViewer, rightChat }: Workspa
                   <button
                     type="button"
                     onClick={() => setMobileDrawer('none')}
-                    className="p-1 rounded hover:bg-muted"
+                    aria-label="Close drawer" className="p-2 rounded hover:bg-muted"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -203,7 +209,7 @@ export function WorkspaceShell({ leftSidebar, centerViewer, rightChat }: Workspa
                 </div>
               </div>
               <div
-                className="flex-1"
+                className="flex-1" data-testid="drawer-backdrop"
                 onClick={() => setMobileDrawer('none')}
                 aria-hidden="true"
               />
@@ -217,7 +223,7 @@ export function WorkspaceShell({ leftSidebar, centerViewer, rightChat }: Workspa
               className="absolute inset-0 z-50 bg-background/80 backdrop-blur-sm flex justify-end"
             >
               <div
-                className="flex-1"
+                className="flex-1" data-testid="drawer-backdrop"
                 onClick={() => setMobileDrawer('none')}
                 aria-hidden="true"
               />
@@ -227,7 +233,7 @@ export function WorkspaceShell({ leftSidebar, centerViewer, rightChat }: Workspa
                   <button
                     type="button"
                     onClick={() => setMobileDrawer('none')}
-                    className="p-1 rounded hover:bg-muted"
+                    aria-label="Close drawer" className="p-2 rounded hover:bg-muted"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -250,7 +256,7 @@ export function WorkspaceShell({ leftSidebar, centerViewer, rightChat }: Workspa
   return (
     <div
       data-testid="workspace-desktop-layout"
-      className="h-screen w-screen flex flex-col overflow-hidden bg-background text-foreground"
+      className="workspace-shell h-screen w-screen flex flex-col overflow-hidden bg-background text-foreground"
     >
       <div className="flex-1 overflow-hidden">
         <PanelGroup
@@ -277,7 +283,7 @@ export function WorkspaceShell({ leftSidebar, centerViewer, rightChat }: Workspa
 
           <PanelResizeHandle
             data-testid="resize-handle-left"
-            className="w-1.5 bg-border hover:bg-primary/50 transition-colors cursor-col-resize"
+            className="w-1.5 bg-background hover:bg-primary/50 transition-colors cursor-col-resize"
           />
 
           {/* Center Chat Pane */}
@@ -289,7 +295,7 @@ export function WorkspaceShell({ leftSidebar, centerViewer, rightChat }: Workspa
 
           <PanelResizeHandle
             data-testid="resize-handle-right"
-            className="w-1.5 bg-border hover:bg-primary/50 transition-colors cursor-col-resize"
+            className="w-1.5 bg-background hover:bg-primary/50 transition-colors cursor-col-resize"
           />
 
           {/* Right Citations & Viewer Inspector Pane */}

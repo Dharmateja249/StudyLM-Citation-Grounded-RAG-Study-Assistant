@@ -42,14 +42,33 @@ export function NotebookModal({ isOpen, onClose, onCreated }: NotebookModalProps
       role="dialog"
       aria-modal="true"
       aria-labelledby="new-notebook-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
       data-testid="new-notebook-modal"
+      onKeyDown={event => {
+        if (event.key === 'Escape' && !isSubmitting) {
+          event.stopPropagation();
+          onClose();
+        }
+        if (event.key === 'Tab') {
+          const controls = event.currentTarget.querySelectorAll<HTMLElement>('button:enabled, input:enabled');
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last?.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first?.focus();
+          }
+        }
+      }}
     >
-      <div className="relative w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-xl animate-in fade-in zoom-in-95">
+      <div className="relative w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-xl animate-in fade-in zoom-in-95">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close dialog"
+          disabled={isSubmitting}
           className="absolute right-4 top-4 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
         >
           <X className="h-4 w-4" />
@@ -57,7 +76,7 @@ export function NotebookModal({ isOpen, onClose, onCreated }: NotebookModalProps
 
         <div className="flex items-center gap-2 mb-4 text-foreground">
           <BookOpen className="h-5 w-5 text-primary" />
-          <h3 id="new-notebook-title" className="text-base font-semibold">
+          <h3 id="new-notebook-title" className="text-xl font-semibold">
             Create New Notebook
           </h3>
         </div>
@@ -94,14 +113,14 @@ export function NotebookModal({ isOpen, onClose, onCreated }: NotebookModalProps
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+              className="rounded-md border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               data-testid="create-notebook-submit-btn"
             >
               {isSubmitting ? (

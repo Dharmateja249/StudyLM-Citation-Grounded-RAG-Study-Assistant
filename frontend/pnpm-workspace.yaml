@@ -3,3 +3,14 @@ allowBuilds:
   msw: true
   sharp: true
   unrs-resolver: true
+
+overrides:
+  postcss@8: ^8.5.23
+  semver@7: ^7.8.6
+  semver@6: ^6.3.2
+  sharp: ^0.35.5
+  cross-spawn@7: ^7.1.1
+  ws@8: ^8.23.4
+  js-yaml@4: ^4.3.3
+  postcss-selector-parser@6: ^6.1.6
+  minimatch@10: ^11.0.8

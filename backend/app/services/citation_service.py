@@ -132,7 +132,8 @@ class CitationService:
 
             # Build deep link
             if source_type == "youtube":
-                deep_link = f"https://youtube.com/watch?v={source_id}&t={start_seconds or 0}s"
+                video_id = chunk_data.get("video_id") or source_id
+                deep_link = f"https://youtube.com/watch?v={video_id}&t={int(start_seconds or 0)}s"
             else:
                 deep_link = f"/sources/{source_id}/view#page={page_number or 1}"
 
@@ -142,7 +143,7 @@ class CitationService:
                 sent_key = f"{alias}#{sent.sentence_id}"
                 sent_link = deep_link
                 if source_type == "youtube" and sent.start_seconds is not None:
-                    sent_link = f"https://youtube.com/watch?v={source_id}&t={int(sent.start_seconds)}s"
+                    sent_link = f"https://youtube.com/watch?v={video_id}&t={int(sent.start_seconds)}s"
 
                 sent_info = {
                     "source_id": source_id,

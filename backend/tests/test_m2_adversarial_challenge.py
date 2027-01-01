@@ -622,7 +622,7 @@ async def test_challenge_ingestion_purges_points_on_failure(
     storage_key = f"users/{user_a.id}/notebooks/{user_a_notebook.id}/{source_id}/fail_doc.pdf"
 
     # Minimal valid PDF
-    import fitz
+    import pymupdf as fitz
     doc = fitz.open()
     page = doc.new_page()
     page.insert_text(fitz.Point(50, 72), "Text that gets embedded before failure")

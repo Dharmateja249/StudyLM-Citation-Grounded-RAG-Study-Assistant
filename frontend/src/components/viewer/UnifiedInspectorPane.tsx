@@ -160,10 +160,10 @@ export function UnifiedInspectorPane({
         className="border-b border-border bg-card shrink-0 transition-all"
       >
         {/* Feed Header */}
-        <div className="flex items-center justify-between px-4 py-2 border-b border-border/60">
+        <div className="flex items-center justify-between px-4 min-h-14 py-2 border-b border-border/60">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[#8B83FF]" />
-            <span className="text-xs font-semibold text-foreground tracking-tight">
+            <span className="text-sm font-semibold text-foreground tracking-tight">
               Verified Citations
             </span>
             <span
@@ -194,7 +194,7 @@ export function UnifiedInspectorPane({
         {isFeedExpanded && (
           <div
             data-testid="citations-card-feed"
-            className="p-3 max-h-52 overflow-y-auto space-y-2 bg-[#111318]/50"
+            className="p-3 max-h-[30dvh] overflow-y-auto space-y-3 bg-background/50"
           >
             {feedCitations.length === 0 ? (
               <div

@@ -145,12 +145,17 @@ export function useSessionResume(): SessionResumeState {
         }
 
         const resolvedNotebookId = targetNotebook.id;
+        // Changing notebooks clears source storage. Validate the saved ID against
+        // the resolved notebook before restoring it, even on a cold start.
+        const savedSource = cachedNotebookId === resolvedNotebookId
+          ? safeStorage.getItem(SOURCE_KEY) || useWorkspaceStore.getState().activeSourceId
+          : null;
         setActiveNotebookId(resolvedNotebookId);
         safeStorage.setItem(NOTEBOOK_KEY, resolvedNotebookId);
 
         // D. Fetch Sources for the Resolved Notebook
         const sources = await apiClient.getSources(resolvedNotebookId);
-        if (isCancelled) return;
+        if (isCancelled || useWorkspaceStore.getState().activeNotebookId !== resolvedNotebookId) return;
 
         const readySources = sources.filter(
           (s) => s.status !== 'deleting' && s.status !== 'error'
@@ -158,7 +163,7 @@ export function useSessionResume(): SessionResumeState {
 
         // E. Resolve Target Source
         const currentActiveSrcId = useWorkspaceStore.getState().activeSourceId;
-        const cachedSourceId = safeStorage.getItem(SOURCE_KEY) || currentActiveSrcId;
+        const cachedSourceId = currentActiveSrcId || savedSource;
         let targetSource = readySources.find((s) => s.id === cachedSourceId);
 
         if (!targetSource && readySources.length > 0) {

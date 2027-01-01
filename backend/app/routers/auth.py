@@ -6,6 +6,7 @@ Auth Router:
 """
 
 import logging
+import secrets
 import re
 import time
 import uuid
@@ -13,7 +14,7 @@ from datetime import datetime, timezone
 from typing import Optional
 from urllib.parse import urlencode
 from pydantic import BaseModel, EmailStr
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import Response, Request, APIRouter, Depends, HTTPException, status
 from fastapi.responses import RedirectResponse
 import httpx
 from sqlmodel import select, update
@@ -21,6 +22,7 @@ from sqlalchemy import func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
+from app.tasks.dispatch import stage_job
 from app.database import get_session
 from app.models import User, Notebook, Source
 from app.services.auth_service import (
@@ -101,17 +103,25 @@ async def google_oauth_login(
     """
     settings = get_settings()
     frontend_base = settings.FRONTEND_URL.rstrip("/")
-    target_redirect_uri = redirect_uri or f"{frontend_base}/api/auth/callback/google"
+    target_redirect_uri = f"{frontend_base}/api/auth/callback/google"
+    if redirect_uri and redirect_uri != target_redirect_uri:
+        raise HTTPException(400, "Unexpected redirect URI")
+    state = secrets.token_urlsafe(32)
     params = {
         "client_id": settings.GOOGLE_CLIENT_ID,
         "redirect_uri": target_redirect_uri,
         "response_type": "code",
+        "state": state,
         "scope": "openid email profile",
         "access_type": "offline",
         "prompt": "select_account",
     }
     google_auth_url = f"https://accounts.google.com/o/oauth2/v2/auth?{urlencode(params)}"
-    return RedirectResponse(url=google_auth_url, status_code=status.HTTP_302_FOUND)
+    response = RedirectResponse(url=google_auth_url, status_code=302)
+    response.set_cookie("studylm_oauth_state", state, max_age=600, httponly=True,
+                        secure=settings.ENVIRONMENT == "production", samesite="lax")
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @router.get("/auth/callback/google")
@@ -120,6 +130,8 @@ async def google_oauth_login(
 @router.get("/v1/auth/google/callback")
 @router.get("/api/v1/auth/google/callback")
 async def google_oauth_callback(
+    request: Request,
+    state: Optional[str] = None,
     code: Optional[str] = None,
     error: Optional[str] = None,
     session: AsyncSession = Depends(get_session),
@@ -132,12 +144,11 @@ async def google_oauth_callback(
     settings = get_settings()
     frontend_base = settings.FRONTEND_URL.rstrip("/")
 
+    expected = request.cookies.get("studylm_oauth_state")
+    if not state or not expected or not secrets.compare_digest(state.encode(), expected.encode()):
+        raise HTTPException(400, "Invalid OAuth state")
     if error or not code:
-        err_msg = error or "Authorization code was not provided by Google"
-        return RedirectResponse(
-            url=f"{frontend_base}/?auth_error={err_msg}",
-            status_code=status.HTTP_302_FOUND,
-        )
+        return RedirectResponse(f"{frontend_base}/?auth_error=cancelled", status_code=302)
 
     redirect_uri = f"{frontend_base}/api/auth/callback/google"
 
@@ -153,9 +164,9 @@ async def google_oauth_callback(
     try:
         async with httpx.AsyncClient(timeout=15.0) as client:
             token_res = await client.post(token_endpoint, data=token_payload)
-    except Exception as exc:
+    except httpx.HTTPError:
         return RedirectResponse(
-            url=f"{frontend_base}/?auth_error=network_error_{str(exc)}",
+            url=f"{frontend_base}/?auth_error=network_error",
             status_code=status.HTTP_302_FOUND,
         )
 
@@ -175,9 +186,9 @@ async def google_oauth_callback(
 
     try:
         token_info = verify_google_id_token(id_token_str, settings=settings)
-    except HTTPException as exc:
+    except HTTPException:
         return RedirectResponse(
-            url=f"{frontend_base}/?auth_error={exc.detail}",
+            url=f"{frontend_base}/?auth_error=invalid_identity",
             status_code=status.HTTP_302_FOUND,
         )
 
@@ -226,17 +237,23 @@ async def google_oauth_callback(
 
     access_token = create_access_token(data={"sub": user.id, "email": user.email})
 
-    params = {
-        "token": access_token,
-        "user_id": user.id,
-        "email": user.email,
-        "name": user.name,
-    }
-    if user.avatar_url:
-        params["avatar"] = user.avatar_url
+    response = RedirectResponse(f"{frontend_base}/?oauth=complete", status_code=302)
+    response.delete_cookie("studylm_oauth_state")
+    response.set_cookie("studylm_session", access_token, httponly=True, samesite="strict",
+                        secure=settings.ENVIRONMENT == "production",
+                        max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
 
-    redirect_target = f"{frontend_base}/?{urlencode(params)}"
-    return RedirectResponse(url=redirect_target, status_code=status.HTTP_302_FOUND)
+
+@router.post("/auth/logout")
+async def logout(request: Request):
+    if request.headers.get("authorization") != "Bearer cookie-session":
+        raise HTTPException(403, "Expected session header")
+    response = Response(status_code=204)
+    response.delete_cookie("studylm_session")
+    return response
 
 
 @router.post("/auth/google", response_model=TokenResponse)
@@ -485,11 +502,15 @@ async def delete_my_account(
         .values(status="deleting")
     )
 
+    pending = []
+    for notebook in active_notebooks:
+        if not await stage_job(session, "cleanup_notebook_task", notebook.id):
+            pending.append(notebook)
     await session.commit()
 
     # 4. Enqueue background cascading sweeper task for each active notebook (STOR-07 / Feature 54)
     now_epoch = time.time()
-    for nb in active_notebooks:
+    for nb in pending:
         try:
             from app.tasks.cleanup_tasks import defer_cleanup_notebook
             await defer_cleanup_notebook(

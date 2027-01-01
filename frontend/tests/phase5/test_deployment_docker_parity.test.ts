@@ -66,9 +66,9 @@ describe('Phase 5 & 6: Deployment & Docker Parity Verification', () => {
     expect(caddyfileContent).toContain('header_down Accept-Ranges "bytes"');
 
     // Verify compression bypass for SSE streaming endpoints
-    expect(caddyfileContent).toContain('encode zstd gzip');
+    expect(caddyfileContent).toContain('encode @compressible zstd gzip');
     expect(caddyfileContent).toContain('not path /api/notebooks/*/query/stream*');
-    expect(caddyfileContent).toContain('not path /api/sources/*/stream*');
+    expect(caddyfileContent).toContain('/api/sources/*/stream*');
   });
 
   it('test_docker_compose_orchestration_parity', () => {

@@ -3,7 +3,7 @@ StudyLM Durable Ingestion Pipeline & Background Ingestion Tasks.
 File: backend/app/tasks/ingestion_tasks.py
 
 Implements:
-- ING-01..05: PDF parsing, normalized bboxes, multiline aggregation, OCR fallback, corrupt handling.
+- ING-01..05: PDF parsing, normalized bboxes, multiline aggregation, text availability, corrupt handling.
 - ING-06..07, ING-19: YouTube parsing, caption interpolation, disabled caption guard, 2-tier educational barrier.
 - ING-08: Stalled worker recovery compatibility.
 - ING-09: Transient error retry handling (max_attempts=3).
@@ -53,6 +53,18 @@ settings = get_settings()
 
 
 from app.services.embedding_service import get_embedding_service, EmbeddingService
+
+
+class NoSearchableTextError(Exception):
+    error_code = "ERR_NO_TEXT"
+
+
+class IngestionRetryStrategy(procrastinate.RetryStrategy):
+    def get_retry_decision(self, *, exception: BaseException, job):
+        # The stored file cannot change between retries.
+        if isinstance(exception, (CorruptPDFError, NoSearchableTextError)):
+            return None
+        return super().get_retry_decision(exception=exception, job=job)
 
 
 def get_default_embedding_service() -> EmbeddingService:
@@ -251,7 +263,7 @@ async def process_youtube_source_ingestion(
 @app.task(
     name="ingest_source_task",
     queue="sources",
-    retry=procrastinate.RetryStrategy(
+    retry=IngestionRetryStrategy(
         max_attempts=3,
         wait=5,  # 5-second initial backoff
     ),
@@ -330,25 +342,29 @@ async def ingest_source_task(
                 source_title=source.title,
             )
 
-            # Embed & Upsert Vectors
-            if chunks:
-                chunk_texts = [c.text for c in chunks]
-                embeddings = await emb_svc.embed_documents(chunk_texts)
-                points = []
-                for chunk, vec in zip(chunks, embeddings):
-                    pt_id = generate_qdrant_point_id(run_id, chunk.chunk_id)
-                    points.append(
-                        qmodels.PointStruct(
-                            id=pt_id,
-                            vector=vec,
-                            payload=chunk.model_dump(),
-                        )
-                    )
-                qdrant_service.upsert_chunk_points(
-                    client=q_client,
-                    collection_name=settings.QDRANT_COLLECTION_NAME,
-                    points=points,
+            if not chunks:
+                raise NoSearchableTextError(
+                    "No searchable text found. Upload a PDF with selectable text "
+                    "or run OCR on the document first."
                 )
+
+            chunk_texts = [c.text for c in chunks]
+            embeddings = await emb_svc.embed_documents(chunk_texts)
+            points = []
+            for chunk, vec in zip(chunks, embeddings, strict=True):
+                pt_id = generate_qdrant_point_id(run_id, chunk.chunk_id)
+                points.append(
+                    qmodels.PointStruct(
+                        id=pt_id,
+                        vector=vec,
+                        payload=chunk.model_dump(),
+                    )
+                )
+            qdrant_service.upsert_chunk_points(
+                client=q_client,
+                collection_name=settings.QDRANT_COLLECTION_NAME,
+                points=points,
+            )
 
             # Step 4: Atomic Blue-Green Switch
             estimated_tokens = sum(max(1, len((p.text or "").split()) * 4 // 3) for p in pages)
@@ -413,7 +429,7 @@ async def ingest_source_task(
                 logger.error(f"Failed to purge points for failed run {run_id}: {clean_err}")
 
             await sess.rollback()
-            is_fatal = isinstance(exc, (CorruptPDFError, YouTubeNonEducationalContentError, YouTubeTranscriptUnavailableError))
+            is_fatal = isinstance(exc, (CorruptPDFError, NoSearchableTextError, YouTubeNonEducationalContentError, YouTubeTranscriptUnavailableError))
             if context and hasattr(context, "job") and context.job:
                 current_attempt = getattr(context.job, "attempts", 1) + 1
                 should_mark_error = is_fatal or current_attempt >= 3

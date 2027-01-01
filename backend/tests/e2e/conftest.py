@@ -15,7 +15,7 @@ import io
 from typing import Any, AsyncGenerator, Callable, Dict, List, Optional
 from unittest.mock import patch, MagicMock
 
-import fitz  # PyMuPDF
+import pymupdf as fitz  # PyMuPDF
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient, Response
@@ -46,6 +46,14 @@ def bind_e2e_infrastructure(
     Guarantees that both FastAPI request dependency injection and background task
     workers share the identical in-memory storage, Qdrant database, and SQLite database session.
     """
+    # Offline videos use fixture titles in place of YouTube's network oEmbed response.
+    from app.services.youtube_service import YouTubeService
+
+    async def fixture_metadata(self, video_id, title=None):
+        return {"id": video_id, "title": title, "description": "", "tags": []}
+
+    monkeypatch.setattr(YouTubeService, "get_video_metadata", fixture_metadata)
+
     # Ensure storage helper compatibility
     if not hasattr(mock_storage, "file_metadata"):
         mock_storage.file_metadata = {}
@@ -85,6 +93,8 @@ async def drain_queue(procrastinate_app):
         await procrastinate_app.run_worker_async(
             queues=target_queues,
             wait=False,
+            # A single drain has no waiting worker to receive later notifications.
+            listen_notify=False,
             install_signal_handlers=False,
         )
 

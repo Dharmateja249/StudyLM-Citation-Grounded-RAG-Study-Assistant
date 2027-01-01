@@ -111,6 +111,10 @@ export class ApiClient {
 
     // Handle Success
     if (response.ok) {
+      if (endpoint.endsWith('/study')) {
+        const count = response.headers.get('X-Study-Query-Count');
+        if (count) useWorkspaceStore.getState().setRateLimitStatus({ queryCount: Number(count) });
+      }
       if (response.status === 204) {
         return {} as T;
       }
@@ -294,6 +298,20 @@ export class ApiClient {
   }
 
   // --- Query ---
+  async review(id: string, source_ids: string[], card: StudyItem, remembered: boolean) {
+    return this.request<StudyItem[]>(`/notebooks/${id}/review`, {
+      method: 'POST',
+      body: JSON.stringify({source_ids, review_id: card.review_id, reviews: card.reviews, remembered}),
+    });
+  }
+
+  async study(id: string, mode: StudyMode, source_ids: string[]) {
+    const items = await this.request<StudyItem[]>(`/notebooks/${id}/study`, {
+      method: "POST", body: JSON.stringify({ mode, source_ids }),
+    });
+
+    return items;
+  }
   async queryNotebook(notebookId: string, data: QueryRequest): Promise<QueryResponse> {
     const res = await this.request<QueryResponse>(`/notebooks/${notebookId}/query`, {
       method: 'POST',
@@ -307,4 +325,10 @@ export class ApiClient {
   }
 }
 
+export type StudyMode = "quiz" | "flashcards" | "compare";
+export interface StudyItem {
+  due?: number; interval?: number; reviews?: number; review_id?: string;
+  question: string; choices: string[]; answer: string; explanation: string;
+  references: {title: string; page: number | null; seconds: number | null; quote: string}[];
+}
 export const apiClient = new ApiClient();

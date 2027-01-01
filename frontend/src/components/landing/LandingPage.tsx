@@ -42,8 +42,9 @@ export function LandingPage({
   return (
     <div
       data-testid="landing-page"
-      className="min-h-screen bg-[#191C23] text-[#F3F4F6] flex flex-col selection:bg-[#8B83FF]/30 selection:text-[#F3F4F6]"
+      className="marketing min-h-screen bg-[#191C23] text-[#F3F4F6] flex flex-col selection:bg-[#8B83FF]/30 selection:text-[#F3F4F6]"
     >
+      <a className="skip-content" href="#main-content">Skip to content</a>
       {/* Authenticated Top Banner */}
       {displayAuthBanner && (
         <aside
@@ -91,7 +92,7 @@ export function LandingPage({
       />
 
       {/* Main Content: 7 Sections */}
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1">
         <HeroSection
           onGetStarted={onGetStarted || effectiveSignInClick}
           onExploreDemo={onExploreDemo}

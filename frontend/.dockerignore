@@ -9,3 +9,9 @@ dist
 coverage
 *.tsbuildinfo
 .turbo
+
+.env*
+**/.env*
+*.pem
+*.key
+*.zip

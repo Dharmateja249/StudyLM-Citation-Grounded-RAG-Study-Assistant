@@ -14,7 +14,7 @@ Tests:
 import io
 import re
 import pytest
-import fitz  # PyMuPDF
+import pymupdf as fitz  # PyMuPDF
 
 from app.models import ChunkPayload, SentenceSpan
 from app.services.pdf_service import (

@@ -33,7 +33,7 @@ describe('Phase 4: YouTube Deep-Seek & Auto-Player Integration', () => {
 
     // Mock window.YT API
     window.YT = {
-      Player: vi.fn().mockImplementation((elementId, options) => {
+      Player: vi.fn().mockImplementation(function (elementId, options) {
         const playerInstance = {
           seekTo: mockSeekTo,
           playVideo: mockPlayVideo,

@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandMark } from '../BrandMark';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { X, BookOpen, Plus, ArrowRight, UploadCloud, Video, Loader2, KeyRound, Lock, User as UserIcon, Check, Eye, EyeOff } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
@@ -303,7 +304,7 @@ export function LoginOnboardingModal({
         {step === 'set_credentials' && (
           <div>
             <div className="flex items-center gap-2.5 mb-4">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#8B83FF] shadow-[0_0_8px_#8B83FF]" />
+              <BrandMark />
               <span className="text-xs font-semibold tracking-wider text-[#8B83FF] uppercase flex items-center gap-1.5">
                 <KeyRound className="w-3.5 h-3.5" />
                 <span>Account Setup</span>
@@ -453,7 +454,7 @@ export function LoginOnboardingModal({
         {step === 'existing' && (
           <div>
             <div className="flex items-center gap-2.5 mb-4">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#8B83FF] shadow-[0_0_8px_#8B83FF]" />
+              <BrandMark />
               <span className="text-xs font-semibold tracking-wider text-[#8B83FF] uppercase">
                 Recent Session
               </span>
@@ -516,7 +517,7 @@ export function LoginOnboardingModal({
         {step === 'create_title' && (
           <div>
             <div className="flex items-center gap-2.5 mb-4">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#8B83FF] shadow-[0_0_8px_#8B83FF]" />
+              <BrandMark />
               <span className="text-xs font-semibold tracking-wider text-[#8B83FF] uppercase">
                 Step 1 of 2
               </span>
@@ -595,7 +596,7 @@ export function LoginOnboardingModal({
         {step === 'upload_sources' && (
           <div>
             <div className="flex items-center gap-2.5 mb-4">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#8B83FF] shadow-[0_0_8px_#8B83FF]" />
+              <BrandMark />
               <span className="text-xs font-semibold tracking-wider text-[#8B83FF] uppercase">
                 Step 2 of 2
               </span>

@@ -40,9 +40,11 @@ for (const envPath of envFiles) {
 }
 
 const nextConfig: NextConfig = {
+  outputFileTracingRoot: __dirname,
   // Standalone output enabled for Linux Docker production builds
   output: process.env.STANDALONE === 'true' ? 'standalone' : undefined,
   reactStrictMode: true,
+  devIndicators: false,
   images: {
     remotePatterns: [
       {

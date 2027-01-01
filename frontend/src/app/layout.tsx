@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
+import '@fontsource-variable/manrope';
 import './globals.css';
+import './study.css';
 
 export const metadata: Metadata = {
+  icons: { icon: "/studylm.svg" },
   title: 'StudyLM - Grounded Multi-Source Study Workspace',
   description: 'AI-assisted research, study, and citation-backed knowledge synthesis',
 };

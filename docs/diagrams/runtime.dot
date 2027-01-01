@@ -1,0 +1,19 @@
+digraph runtime {
+ graph [rankdir=LR bgcolor="#101322" pad=0.32 nodesep=0.34 ranksep=0.48]
+ node [shape=box style="rounded,filled" color="#494e70" fillcolor="#20243b" fontname="DejaVu Sans" fontcolor="#f5f5ff" fontsize=13 margin="0.18,0.13"]
+ edge [color="#969ecc" arrowsize=0.65]
+ gateway [label="Caddy\nBrowser requests" fillcolor="#41386b"]
+ ui [label="Next.js\nReact + Zustand"]
+ api [label="FastAPI\nREST + SSE" fillcolor="#41386b"]
+ pg [label="PostgreSQL\nRecords + job queue" fillcolor="#18474a"]
+ worker [label="Procrastinate\nIngestion + cleanup"]
+ objects [label="S3 storage\nPDF files" fillcolor="#18474a"]
+ vectors [label="Qdrant\nSearchable passages" fillcolor="#18474a"]
+ ai [label="Gemini\nEmbeddings + answers" fillcolor="#41386b"]
+ gateway -> {ui api}
+ api -> {pg objects vectors ai}
+ pg -> worker
+ worker -> {objects vectors ai}
+ {rank=same; ui api}
+ {rank=same; vectors objects ai}
+}

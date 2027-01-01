@@ -21,7 +21,7 @@ from typing import List
 import pytest
 from fastapi import HTTPException
 from httpx import AsyncClient
-from jose import jwt
+import jwt
 from qdrant_client import QdrantClient, models
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import select

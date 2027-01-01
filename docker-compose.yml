@@ -4,7 +4,7 @@ services:
     container_name: studylm-postgres
     environment:
       POSTGRES_USER: studylm_user
-      POSTGRES_PASSWORD: studylm_secure_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a URL-safe POSTGRES_PASSWORD}
       POSTGRES_DB: studylm_db
     ports:
       - "5432:5432"
@@ -25,7 +25,15 @@ services:
     volumes:
       - qdrant_data:/qdrant/storage
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:6333/healthz"]
+      # The Debian slim Qdrant runner has Bash but does not install curl.
+      test:
+        - CMD
+        - bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/6333
+          printf 'GET /healthz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          head -n 1 <&3 | grep -qE '^HTTP/[0-9.]+ 200 '
       interval: 5s
       timeout: 5s
       retries: 5
@@ -35,11 +43,22 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: studylm-backend
-    environment:
-      DATABASE_URL: postgresql+asyncpg://studylm_user:studylm_secure_password@postgres:5432/studylm_db
-      QDRANT_HOST: qdrant
-      QDRANT_PORT: 6333
-      JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-key-for-development-32chars}
+    environment: &backend_env
+      DATABASE_URL: postgresql+psycopg://studylm_user:${POSTGRES_PASSWORD:?Set a URL-safe POSTGRES_PASSWORD}@postgres:5432/studylm_db
+      QDRANT_URL: http://qdrant:6333
+      SECRET_KEY: ${SECRET_KEY:?Set a random SECRET_KEY}
+      ENVIRONMENT: production
+      STUDYLM_REQUEST_LOG: "1"
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_GENERATION_MODEL: ${GEMINI_GENERATION_MODEL:-gemini-3.5-flash-lite}
+      R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:-}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      R2_BUCKET_NAME: ${R2_BUCKET_NAME:-studylm-sources}
+      R2_ENDPOINT_URL: ${R2_ENDPOINT_URL:-}
     depends_on:
       postgres:
         condition: service_healthy
@@ -53,42 +72,57 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: studylm-worker
-    command: ["procrastinate", "--app=app.tasks.worker.app", "worker"]
-    environment:
-      DATABASE_URL: postgresql+asyncpg://studylm_user:studylm_secure_password@postgres:5432/studylm_db
-      QDRANT_HOST: qdrant
-      QDRANT_PORT: 6333
+    command: ["python", "-m", "procrastinate", "--app=app.tasks.worker.app", "worker"]
+    environment: *backend_env
+    # The image's HTTP healthcheck only applies to the API process.
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import psycopg
+          from app.config import get_settings
+          with psycopg.connect(get_settings().effective_procrastinate_database_url, connect_timeout=3) as db:
+              db.execute("SELECT 1 FROM procrastinate_jobs LIMIT 0")
+      interval: 15s
+      timeout: 8s
+      retries: 3
     depends_on:
       postgres:
         condition: service_healthy
       backend:
-        condition: service_started
+        condition: service_healthy
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        BACKEND_URL: http://backend:8000
     container_name: studylm-frontend
-    environment:
-      NEXT_PUBLIC_API_URL: http://backend:8000
     depends_on:
       backend:
-        condition: service_started
+        condition: service_healthy
     ports:
       - "3000:3000"
 
   caddy:
     image: caddy:2-alpine
     container_name: studylm-caddy
+    environment:
+      # Keep internal requests off any proxy inherited from the Docker client.
+      NO_PROXY: backend,frontend,localhost,127.0.0.1
+      no_proxy: backend,frontend,localhost,127.0.0.1
     ports:
       - "80:80"
     volumes:
       - ./frontend/docker/Caddyfile:/etc/caddy/Caddyfile:ro
     depends_on:
       frontend:
-        condition: service_started
+        condition: service_healthy
       backend:
-        condition: service_started
+        condition: service_healthy
 
 volumes:
   pgdata:

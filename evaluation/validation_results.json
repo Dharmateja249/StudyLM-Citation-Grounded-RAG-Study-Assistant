@@ -1,0 +1,1841 @@
+{
+  "dense": {
+    "metrics": {
+      "recall_at_5": 1.0,
+      "citation_precision": 0.8,
+      "correct_citations": 36,
+      "issued": 45,
+      "unknown_refused": 1,
+      "answerable_refused": 4,
+      "p95_ms": 6.79
+    },
+    "rows": [
+      {
+        "question": "What breaks a deadlock cycle?",
+        "expected": 1,
+        "cited": 1,
+        "top5": [
+          1,
+          12,
+          6,
+          4,
+          13
+        ]
+      },
+      {
+        "question": "How can the database release transactions waiting on each other forever?",
+        "expected": 1,
+        "cited": 1,
+        "top5": [
+          1,
+          13,
+          3,
+          2,
+          6
+        ]
+      },
+      {
+        "question": "What changes survive a rollback to a savepoint?",
+        "expected": 2,
+        "cited": 2,
+        "top5": [
+          2,
+          3,
+          1,
+          6,
+          11
+        ]
+      },
+      {
+        "question": "How can I undo just the last part of a transaction?",
+        "expected": 2,
+        "cited": null,
+        "top5": [
+          2,
+          6,
+          1,
+          16,
+          3
+        ]
+      },
+      {
+        "question": "Why might a read replica show stale data?",
+        "expected": 3,
+        "cited": 3,
+        "top5": [
+          3,
+          13,
+          6,
+          18,
+          1
+        ]
+      },
+      {
+        "question": "Why can a secondary database miss a write that just succeeded?",
+        "expected": 3,
+        "cited": 3,
+        "top5": [
+          3,
+          5,
+          2,
+          1,
+          13
+        ]
+      },
+      {
+        "question": "What determines the machine that stores a sharded row?",
+        "expected": 4,
+        "cited": 4,
+        "top5": [
+          4,
+          6,
+          2,
+          3,
+          15
+        ]
+      },
+      {
+        "question": "How are records routed when a table is split across servers?",
+        "expected": 4,
+        "cited": null,
+        "top5": [
+          4,
+          3,
+          16,
+          6,
+          11
+        ]
+      },
+      {
+        "question": "What prevents orphaned child records?",
+        "expected": 5,
+        "cited": 5,
+        "top5": [
+          5,
+          3,
+          1,
+          20,
+          12
+        ]
+      },
+      {
+        "question": "Which database rule stops a child row from referencing a missing parent?",
+        "expected": 5,
+        "cited": 5,
+        "top5": [
+          5,
+          19,
+          3,
+          1,
+          2
+        ]
+      },
+      {
+        "question": "Why use a unique tie breaker for cursor pagination?",
+        "expected": 6,
+        "cited": 6,
+        "top5": [
+          6,
+          16,
+          2,
+          1,
+          4
+        ]
+      },
+      {
+        "question": "How can a list keep equally sorted results in a consistent order between pages?",
+        "expected": 6,
+        "cited": 6,
+        "top5": [
+          6,
+          2,
+          16,
+          14,
+          3
+        ]
+      },
+      {
+        "question": "What does authentication verify?",
+        "expected": 7,
+        "cited": 7,
+        "top5": [
+          7,
+          8,
+          10,
+          11,
+          9
+        ]
+      },
+      {
+        "question": "What can someone use to prove they control an account?",
+        "expected": 7,
+        "cited": 7,
+        "top5": [
+          7,
+          8,
+          3,
+          10,
+          2
+        ]
+      },
+      {
+        "question": "What does authorization check?",
+        "expected": 8,
+        "cited": 8,
+        "top5": [
+          8,
+          7,
+          10,
+          12,
+          11
+        ]
+      },
+      {
+        "question": "How can several permissions be assigned together to a user?",
+        "expected": 8,
+        "cited": 8,
+        "top5": [
+          8,
+          7,
+          4,
+          17,
+          11
+        ]
+      },
+      {
+        "question": "What does HttpOnly prevent?",
+        "expected": 9,
+        "cited": 9,
+        "top5": [
+          9,
+          10,
+          13,
+          11,
+          8
+        ]
+      },
+      {
+        "question": "How can a browser transmit a cookie but hide it from JavaScript?",
+        "expected": 9,
+        "cited": 9,
+        "top5": [
+          9,
+          10,
+          7,
+          11,
+          3
+        ]
+      },
+      {
+        "question": "Which HTTP method does a CORS preflight use?",
+        "expected": 10,
+        "cited": 10,
+        "top5": [
+          10,
+          11,
+          9,
+          14,
+          8
+        ]
+      },
+      {
+        "question": "How does a browser check permitted headers before contacting another origin?",
+        "expected": 10,
+        "cited": 10,
+        "top5": [
+          10,
+          9,
+          8,
+          11,
+          16
+        ]
+      },
+      {
+        "question": "How do webhook receivers detect duplicate events?",
+        "expected": 11,
+        "cited": 11,
+        "top5": [
+          11,
+          3,
+          6,
+          1,
+          2
+        ]
+      },
+      {
+        "question": "What can a callback consumer compare to recognize a repeated delivery?",
+        "expected": 11,
+        "cited": null,
+        "top5": [
+          11,
+          2,
+          3,
+          10,
+          14
+        ]
+      },
+      {
+        "question": "What happens in a half-open circuit breaker?",
+        "expected": 12,
+        "cited": 12,
+        "top5": [
+          12,
+          1,
+          16,
+          17,
+          13
+        ]
+      },
+      {
+        "question": "When can a client send trial calls after repeated service failures?",
+        "expected": 12,
+        "cited": 12,
+        "top5": [
+          12,
+          13,
+          1,
+          20,
+          3
+        ]
+      },
+      {
+        "question": "What does a read timeout limit?",
+        "expected": 13,
+        "cited": 13,
+        "top5": [
+          13,
+          3,
+          17,
+          12,
+          1
+        ]
+      },
+      {
+        "question": "Which deadline covers setting up a network connection?",
+        "expected": 13,
+        "cited": 13,
+        "top5": [
+          13,
+          12,
+          1,
+          10,
+          11
+        ]
+      },
+      {
+        "question": "Why can batching increase waiting time?",
+        "expected": 14,
+        "cited": 14,
+        "top5": [
+          14,
+          13,
+          17,
+          3,
+          1
+        ]
+      },
+      {
+        "question": "How can several model inputs share the overhead of a single request?",
+        "expected": 14,
+        "cited": 14,
+        "top5": [
+          14,
+          17,
+          15,
+          13,
+          11
+        ]
+      },
+      {
+        "question": "What tradeoff does quantization make?",
+        "expected": 15,
+        "cited": 15,
+        "top5": [
+          15,
+          17,
+          18,
+          13,
+          20
+        ]
+      },
+      {
+        "question": "How can lowering the bit width of weights affect memory consumption?",
+        "expected": 15,
+        "cited": 15,
+        "top5": [
+          15,
+          18,
+          17,
+          14,
+          13
+        ]
+      },
+      {
+        "question": "What does chunk overlap preserve?",
+        "expected": 16,
+        "cited": 16,
+        "top5": [
+          16,
+          4,
+          17,
+          1,
+          14
+        ]
+      },
+      {
+        "question": "Why duplicate a little text between adjacent document segments?",
+        "expected": 16,
+        "cited": 16,
+        "top5": [
+          16,
+          6,
+          3,
+          2,
+          1
+        ]
+      },
+      {
+        "question": "What does a context window bound?",
+        "expected": 17,
+        "cited": 17,
+        "top5": [
+          17,
+          16,
+          13,
+          15,
+          14
+        ]
+      },
+      {
+        "question": "Why can a very long prompt shorten a model's response?",
+        "expected": 17,
+        "cited": 17,
+        "top5": [
+          17,
+          14,
+          13,
+          20,
+          16
+        ]
+      },
+      {
+        "question": "How does lower temperature affect sampling?",
+        "expected": 18,
+        "cited": 18,
+        "top5": [
+          18,
+          15,
+          20,
+          14,
+          3
+        ]
+      },
+      {
+        "question": "Which setting makes likely next tokens more dominant during generation?",
+        "expected": 18,
+        "cited": 18,
+        "top5": [
+          18,
+          17,
+          2,
+          6,
+          15
+        ]
+      },
+      {
+        "question": "How is reciprocal rank calculated?",
+        "expected": 19,
+        "cited": 19,
+        "top5": [
+          19,
+          4,
+          6,
+          20,
+          18
+        ]
+      },
+      {
+        "question": "Which metric rewards placing the first useful result near the top?",
+        "expected": 19,
+        "cited": null,
+        "top5": [
+          19,
+          2,
+          18,
+          6,
+          11
+        ]
+      },
+      {
+        "question": "How is coverage defined for a system that can abstain?",
+        "expected": 20,
+        "cited": 20,
+        "top5": [
+          20,
+          12,
+          13,
+          17,
+          1
+        ]
+      },
+      {
+        "question": "What is the term for withholding an answer when support is missing?",
+        "expected": 20,
+        "cited": 20,
+        "top5": [
+          20,
+          1,
+          19,
+          5,
+          8
+        ]
+      },
+      {
+        "question": "How many deadlocks occurred in our database last week?",
+        "expected": null,
+        "cited": 1,
+        "top5": [
+          1,
+          6,
+          4,
+          12,
+          3
+        ]
+      },
+      {
+        "question": "What is the maximum number of savepoints in PostgreSQL?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          2,
+          17,
+          6,
+          4,
+          13
+        ]
+      },
+      {
+        "question": "Which shard currently stores customer 42?",
+        "expected": null,
+        "cited": 4,
+        "top5": [
+          4,
+          11,
+          3,
+          2,
+          18
+        ]
+      },
+      {
+        "question": "What URL did we register for production webhook deliveries?",
+        "expected": null,
+        "cited": 11,
+        "top5": [
+          11,
+          10,
+          9,
+          2,
+          4
+        ]
+      },
+      {
+        "question": "Which browser first implemented HttpOnly cookies?",
+        "expected": null,
+        "cited": 9,
+        "top5": [
+          9,
+          10,
+          11,
+          18,
+          2
+        ]
+      },
+      {
+        "question": "What is the exact context window of our deployed model?",
+        "expected": null,
+        "cited": 17,
+        "top5": [
+          17,
+          16,
+          11,
+          14,
+          20
+        ]
+      },
+      {
+        "question": "What temperature was used to generate the previous answer?",
+        "expected": null,
+        "cited": 18,
+        "top5": [
+          18,
+          20,
+          10,
+          3,
+          2
+        ]
+      },
+      {
+        "question": "How much did the inference batch cost in dollars?",
+        "expected": null,
+        "cited": 14,
+        "top5": [
+          14,
+          17,
+          18,
+          20,
+          15
+        ]
+      },
+      {
+        "question": "Which year did the first CORS specification appear?",
+        "expected": null,
+        "cited": 10,
+        "top5": [
+          10,
+          9,
+          11,
+          18,
+          19
+        ]
+      },
+      {
+        "question": "How many rows does the largest read replica contain?",
+        "expected": null,
+        "cited": 3,
+        "top5": [
+          3,
+          4,
+          6,
+          17,
+          14
+        ]
+      }
+    ]
+  },
+  "hybrid": {
+    "metrics": {
+      "recall_at_5": 1.0,
+      "citation_precision": 0.72,
+      "correct_citations": 36,
+      "issued": 50,
+      "unknown_refused": 0,
+      "answerable_refused": 0,
+      "p95_ms": 51.52
+    },
+    "rows": [
+      {
+        "question": "What breaks a deadlock cycle?",
+        "expected": 1,
+        "cited": 1,
+        "top5": [
+          1,
+          12,
+          6,
+          4,
+          13
+        ]
+      },
+      {
+        "question": "How can the database release transactions waiting on each other forever?",
+        "expected": 1,
+        "cited": 1,
+        "top5": [
+          1,
+          4,
+          3,
+          13,
+          2
+        ]
+      },
+      {
+        "question": "What changes survive a rollback to a savepoint?",
+        "expected": 2,
+        "cited": 2,
+        "top5": [
+          2,
+          3,
+          1,
+          6,
+          11
+        ]
+      },
+      {
+        "question": "How can I undo just the last part of a transaction?",
+        "expected": 2,
+        "cited": 2,
+        "top5": [
+          2,
+          6,
+          1,
+          16,
+          3
+        ]
+      },
+      {
+        "question": "Why might a read replica show stale data?",
+        "expected": 3,
+        "cited": 13,
+        "top5": [
+          13,
+          3,
+          6,
+          18,
+          1
+        ]
+      },
+      {
+        "question": "Why can a secondary database miss a write that just succeeded?",
+        "expected": 3,
+        "cited": 3,
+        "top5": [
+          3,
+          5,
+          2,
+          1,
+          13
+        ]
+      },
+      {
+        "question": "What determines the machine that stores a sharded row?",
+        "expected": 4,
+        "cited": 4,
+        "top5": [
+          4,
+          6,
+          2,
+          3,
+          15
+        ]
+      },
+      {
+        "question": "How are records routed when a table is split across servers?",
+        "expected": 4,
+        "cited": 5,
+        "top5": [
+          5,
+          16,
+          4,
+          1,
+          3
+        ]
+      },
+      {
+        "question": "What prevents orphaned child records?",
+        "expected": 5,
+        "cited": 5,
+        "top5": [
+          5,
+          3,
+          1,
+          20,
+          12
+        ]
+      },
+      {
+        "question": "Which database rule stops a child row from referencing a missing parent?",
+        "expected": 5,
+        "cited": 4,
+        "top5": [
+          4,
+          5,
+          3,
+          19,
+          1
+        ]
+      },
+      {
+        "question": "Why use a unique tie breaker for cursor pagination?",
+        "expected": 6,
+        "cited": 6,
+        "top5": [
+          6,
+          15,
+          16,
+          2,
+          1
+        ]
+      },
+      {
+        "question": "How can a list keep equally sorted results in a consistent order between pages?",
+        "expected": 6,
+        "cited": 6,
+        "top5": [
+          6,
+          2,
+          16,
+          14,
+          3
+        ]
+      },
+      {
+        "question": "What does authentication verify?",
+        "expected": 7,
+        "cited": 7,
+        "top5": [
+          7,
+          8,
+          10,
+          11,
+          9
+        ]
+      },
+      {
+        "question": "What can someone use to prove they control an account?",
+        "expected": 7,
+        "cited": 7,
+        "top5": [
+          7,
+          8,
+          3,
+          10,
+          2
+        ]
+      },
+      {
+        "question": "What does authorization check?",
+        "expected": 8,
+        "cited": 8,
+        "top5": [
+          8,
+          10,
+          7,
+          12,
+          11
+        ]
+      },
+      {
+        "question": "How can several permissions be assigned together to a user?",
+        "expected": 8,
+        "cited": 8,
+        "top5": [
+          8,
+          17,
+          14,
+          7,
+          4
+        ]
+      },
+      {
+        "question": "What does HttpOnly prevent?",
+        "expected": 9,
+        "cited": 9,
+        "top5": [
+          9,
+          10,
+          13,
+          11,
+          8
+        ]
+      },
+      {
+        "question": "How can a browser transmit a cookie but hide it from JavaScript?",
+        "expected": 9,
+        "cited": 9,
+        "top5": [
+          9,
+          10,
+          7,
+          11,
+          3
+        ]
+      },
+      {
+        "question": "Which HTTP method does a CORS preflight use?",
+        "expected": 10,
+        "cited": 10,
+        "top5": [
+          10,
+          15,
+          11,
+          9,
+          14
+        ]
+      },
+      {
+        "question": "How does a browser check permitted headers before contacting another origin?",
+        "expected": 10,
+        "cited": 10,
+        "top5": [
+          10,
+          9,
+          8,
+          11,
+          16
+        ]
+      },
+      {
+        "question": "How do webhook receivers detect duplicate events?",
+        "expected": 11,
+        "cited": 11,
+        "top5": [
+          11,
+          3,
+          6,
+          1,
+          2
+        ]
+      },
+      {
+        "question": "What can a callback consumer compare to recognize a repeated delivery?",
+        "expected": 11,
+        "cited": 11,
+        "top5": [
+          11,
+          12,
+          2,
+          3,
+          10
+        ]
+      },
+      {
+        "question": "What happens in a half-open circuit breaker?",
+        "expected": 12,
+        "cited": 12,
+        "top5": [
+          12,
+          14,
+          1,
+          16,
+          17
+        ]
+      },
+      {
+        "question": "When can a client send trial calls after repeated service failures?",
+        "expected": 12,
+        "cited": 12,
+        "top5": [
+          12,
+          1,
+          20,
+          13,
+          3
+        ]
+      },
+      {
+        "question": "What does a read timeout limit?",
+        "expected": 13,
+        "cited": 13,
+        "top5": [
+          13,
+          3,
+          17,
+          12,
+          1
+        ]
+      },
+      {
+        "question": "Which deadline covers setting up a network connection?",
+        "expected": 13,
+        "cited": 13,
+        "top5": [
+          13,
+          4,
+          12,
+          1,
+          10
+        ]
+      },
+      {
+        "question": "Why can batching increase waiting time?",
+        "expected": 14,
+        "cited": 1,
+        "top5": [
+          1,
+          14,
+          13,
+          17,
+          3
+        ]
+      },
+      {
+        "question": "How can several model inputs share the overhead of a single request?",
+        "expected": 14,
+        "cited": 14,
+        "top5": [
+          14,
+          17,
+          10,
+          15,
+          13
+        ]
+      },
+      {
+        "question": "What tradeoff does quantization make?",
+        "expected": 15,
+        "cited": 15,
+        "top5": [
+          15,
+          17,
+          18,
+          13,
+          20
+        ]
+      },
+      {
+        "question": "How can lowering the bit width of weights affect memory consumption?",
+        "expected": 15,
+        "cited": 15,
+        "top5": [
+          15,
+          18,
+          17,
+          14,
+          13
+        ]
+      },
+      {
+        "question": "What does chunk overlap preserve?",
+        "expected": 16,
+        "cited": 16,
+        "top5": [
+          16,
+          4,
+          17,
+          1,
+          14
+        ]
+      },
+      {
+        "question": "Why duplicate a little text between adjacent document segments?",
+        "expected": 16,
+        "cited": 16,
+        "top5": [
+          16,
+          11,
+          6,
+          3,
+          2
+        ]
+      },
+      {
+        "question": "What does a context window bound?",
+        "expected": 17,
+        "cited": 17,
+        "top5": [
+          17,
+          16,
+          13,
+          15,
+          14
+        ]
+      },
+      {
+        "question": "Why can a very long prompt shorten a model's response?",
+        "expected": 17,
+        "cited": 17,
+        "top5": [
+          17,
+          15,
+          14,
+          13,
+          20
+        ]
+      },
+      {
+        "question": "How does lower temperature affect sampling?",
+        "expected": 18,
+        "cited": 18,
+        "top5": [
+          18,
+          15,
+          20,
+          14,
+          3
+        ]
+      },
+      {
+        "question": "Which setting makes likely next tokens more dominant during generation?",
+        "expected": 18,
+        "cited": 18,
+        "top5": [
+          18,
+          17,
+          2,
+          6,
+          15
+        ]
+      },
+      {
+        "question": "How is reciprocal rank calculated?",
+        "expected": 19,
+        "cited": 19,
+        "top5": [
+          19,
+          4,
+          6,
+          20,
+          18
+        ]
+      },
+      {
+        "question": "Which metric rewards placing the first useful result near the top?",
+        "expected": 19,
+        "cited": 19,
+        "top5": [
+          19,
+          4,
+          14,
+          2,
+          18
+        ]
+      },
+      {
+        "question": "How is coverage defined for a system that can abstain?",
+        "expected": 20,
+        "cited": 20,
+        "top5": [
+          20,
+          12,
+          13,
+          17,
+          1
+        ]
+      },
+      {
+        "question": "What is the term for withholding an answer when support is missing?",
+        "expected": 20,
+        "cited": 20,
+        "top5": [
+          20,
+          1,
+          19,
+          5,
+          8
+        ]
+      },
+      {
+        "question": "How many deadlocks occurred in our database last week?",
+        "expected": null,
+        "cited": 3,
+        "top5": [
+          3,
+          6,
+          1,
+          4,
+          12
+        ]
+      },
+      {
+        "question": "What is the maximum number of savepoints in PostgreSQL?",
+        "expected": null,
+        "cited": 17,
+        "top5": [
+          17,
+          2,
+          6,
+          4,
+          13
+        ]
+      },
+      {
+        "question": "Which shard currently stores customer 42?",
+        "expected": null,
+        "cited": 4,
+        "top5": [
+          4,
+          11,
+          3,
+          2,
+          18
+        ]
+      },
+      {
+        "question": "What URL did we register for production webhook deliveries?",
+        "expected": null,
+        "cited": 11,
+        "top5": [
+          11,
+          10,
+          9,
+          2,
+          4
+        ]
+      },
+      {
+        "question": "Which browser first implemented HttpOnly cookies?",
+        "expected": null,
+        "cited": 9,
+        "top5": [
+          9,
+          10,
+          11,
+          18,
+          2
+        ]
+      },
+      {
+        "question": "What is the exact context window of our deployed model?",
+        "expected": null,
+        "cited": 17,
+        "top5": [
+          17,
+          16,
+          11,
+          14,
+          20
+        ]
+      },
+      {
+        "question": "What temperature was used to generate the previous answer?",
+        "expected": null,
+        "cited": 18,
+        "top5": [
+          18,
+          20,
+          17,
+          10,
+          3
+        ]
+      },
+      {
+        "question": "How much did the inference batch cost in dollars?",
+        "expected": null,
+        "cited": 14,
+        "top5": [
+          14,
+          15,
+          17,
+          18,
+          20
+        ]
+      },
+      {
+        "question": "Which year did the first CORS specification appear?",
+        "expected": null,
+        "cited": 10,
+        "top5": [
+          10,
+          19,
+          9,
+          11,
+          18
+        ]
+      },
+      {
+        "question": "How many rows does the largest read replica contain?",
+        "expected": null,
+        "cited": 3,
+        "top5": [
+          3,
+          4,
+          13,
+          6,
+          17
+        ]
+      }
+    ]
+  },
+  "evidence_check": {
+    "metrics": {
+      "recall_at_5": 1.0,
+      "citation_precision": 1.0,
+      "correct_citations": 33,
+      "issued": 33,
+      "unknown_refused": 10,
+      "answerable_refused": 7,
+      "p95_ms": 52.94
+    },
+    "rows": [
+      {
+        "question": "What breaks a deadlock cycle?",
+        "expected": 1,
+        "cited": 1,
+        "top5": [
+          1,
+          12,
+          6,
+          4,
+          13
+        ]
+      },
+      {
+        "question": "How can the database release transactions waiting on each other forever?",
+        "expected": 1,
+        "cited": 1,
+        "top5": [
+          1,
+          4,
+          3,
+          13,
+          2
+        ]
+      },
+      {
+        "question": "What changes survive a rollback to a savepoint?",
+        "expected": 2,
+        "cited": 2,
+        "top5": [
+          2,
+          3,
+          1,
+          6,
+          11
+        ]
+      },
+      {
+        "question": "How can I undo just the last part of a transaction?",
+        "expected": 2,
+        "cited": null,
+        "top5": [
+          2,
+          6,
+          1,
+          16,
+          3
+        ]
+      },
+      {
+        "question": "Why might a read replica show stale data?",
+        "expected": 3,
+        "cited": null,
+        "top5": [
+          13,
+          3,
+          6,
+          18,
+          1
+        ]
+      },
+      {
+        "question": "Why can a secondary database miss a write that just succeeded?",
+        "expected": 3,
+        "cited": 3,
+        "top5": [
+          3,
+          5,
+          2,
+          1,
+          13
+        ]
+      },
+      {
+        "question": "What determines the machine that stores a sharded row?",
+        "expected": 4,
+        "cited": 4,
+        "top5": [
+          4,
+          6,
+          2,
+          3,
+          15
+        ]
+      },
+      {
+        "question": "How are records routed when a table is split across servers?",
+        "expected": 4,
+        "cited": null,
+        "top5": [
+          5,
+          16,
+          4,
+          1,
+          3
+        ]
+      },
+      {
+        "question": "What prevents orphaned child records?",
+        "expected": 5,
+        "cited": 5,
+        "top5": [
+          5,
+          3,
+          1,
+          20,
+          12
+        ]
+      },
+      {
+        "question": "Which database rule stops a child row from referencing a missing parent?",
+        "expected": 5,
+        "cited": null,
+        "top5": [
+          4,
+          5,
+          3,
+          19,
+          1
+        ]
+      },
+      {
+        "question": "Why use a unique tie breaker for cursor pagination?",
+        "expected": 6,
+        "cited": 6,
+        "top5": [
+          6,
+          15,
+          16,
+          2,
+          1
+        ]
+      },
+      {
+        "question": "How can a list keep equally sorted results in a consistent order between pages?",
+        "expected": 6,
+        "cited": 6,
+        "top5": [
+          6,
+          2,
+          16,
+          14,
+          3
+        ]
+      },
+      {
+        "question": "What does authentication verify?",
+        "expected": 7,
+        "cited": 7,
+        "top5": [
+          7,
+          8,
+          10,
+          11,
+          9
+        ]
+      },
+      {
+        "question": "What can someone use to prove they control an account?",
+        "expected": 7,
+        "cited": 7,
+        "top5": [
+          7,
+          8,
+          3,
+          10,
+          2
+        ]
+      },
+      {
+        "question": "What does authorization check?",
+        "expected": 8,
+        "cited": 8,
+        "top5": [
+          8,
+          10,
+          7,
+          12,
+          11
+        ]
+      },
+      {
+        "question": "How can several permissions be assigned together to a user?",
+        "expected": 8,
+        "cited": 8,
+        "top5": [
+          8,
+          17,
+          14,
+          7,
+          4
+        ]
+      },
+      {
+        "question": "What does HttpOnly prevent?",
+        "expected": 9,
+        "cited": 9,
+        "top5": [
+          9,
+          10,
+          13,
+          11,
+          8
+        ]
+      },
+      {
+        "question": "How can a browser transmit a cookie but hide it from JavaScript?",
+        "expected": 9,
+        "cited": 9,
+        "top5": [
+          9,
+          10,
+          7,
+          11,
+          3
+        ]
+      },
+      {
+        "question": "Which HTTP method does a CORS preflight use?",
+        "expected": 10,
+        "cited": 10,
+        "top5": [
+          10,
+          15,
+          11,
+          9,
+          14
+        ]
+      },
+      {
+        "question": "How does a browser check permitted headers before contacting another origin?",
+        "expected": 10,
+        "cited": 10,
+        "top5": [
+          10,
+          9,
+          8,
+          11,
+          16
+        ]
+      },
+      {
+        "question": "How do webhook receivers detect duplicate events?",
+        "expected": 11,
+        "cited": 11,
+        "top5": [
+          11,
+          3,
+          6,
+          1,
+          2
+        ]
+      },
+      {
+        "question": "What can a callback consumer compare to recognize a repeated delivery?",
+        "expected": 11,
+        "cited": null,
+        "top5": [
+          11,
+          12,
+          2,
+          3,
+          10
+        ]
+      },
+      {
+        "question": "What happens in a half-open circuit breaker?",
+        "expected": 12,
+        "cited": 12,
+        "top5": [
+          12,
+          14,
+          1,
+          16,
+          17
+        ]
+      },
+      {
+        "question": "When can a client send trial calls after repeated service failures?",
+        "expected": 12,
+        "cited": 12,
+        "top5": [
+          12,
+          1,
+          20,
+          13,
+          3
+        ]
+      },
+      {
+        "question": "What does a read timeout limit?",
+        "expected": 13,
+        "cited": 13,
+        "top5": [
+          13,
+          3,
+          17,
+          12,
+          1
+        ]
+      },
+      {
+        "question": "Which deadline covers setting up a network connection?",
+        "expected": 13,
+        "cited": 13,
+        "top5": [
+          13,
+          4,
+          12,
+          1,
+          10
+        ]
+      },
+      {
+        "question": "Why can batching increase waiting time?",
+        "expected": 14,
+        "cited": null,
+        "top5": [
+          1,
+          14,
+          13,
+          17,
+          3
+        ]
+      },
+      {
+        "question": "How can several model inputs share the overhead of a single request?",
+        "expected": 14,
+        "cited": 14,
+        "top5": [
+          14,
+          17,
+          10,
+          15,
+          13
+        ]
+      },
+      {
+        "question": "What tradeoff does quantization make?",
+        "expected": 15,
+        "cited": 15,
+        "top5": [
+          15,
+          17,
+          18,
+          13,
+          20
+        ]
+      },
+      {
+        "question": "How can lowering the bit width of weights affect memory consumption?",
+        "expected": 15,
+        "cited": 15,
+        "top5": [
+          15,
+          18,
+          17,
+          14,
+          13
+        ]
+      },
+      {
+        "question": "What does chunk overlap preserve?",
+        "expected": 16,
+        "cited": 16,
+        "top5": [
+          16,
+          4,
+          17,
+          1,
+          14
+        ]
+      },
+      {
+        "question": "Why duplicate a little text between adjacent document segments?",
+        "expected": 16,
+        "cited": 16,
+        "top5": [
+          16,
+          11,
+          6,
+          3,
+          2
+        ]
+      },
+      {
+        "question": "What does a context window bound?",
+        "expected": 17,
+        "cited": 17,
+        "top5": [
+          17,
+          16,
+          13,
+          15,
+          14
+        ]
+      },
+      {
+        "question": "Why can a very long prompt shorten a model's response?",
+        "expected": 17,
+        "cited": 17,
+        "top5": [
+          17,
+          15,
+          14,
+          13,
+          20
+        ]
+      },
+      {
+        "question": "How does lower temperature affect sampling?",
+        "expected": 18,
+        "cited": 18,
+        "top5": [
+          18,
+          15,
+          20,
+          14,
+          3
+        ]
+      },
+      {
+        "question": "Which setting makes likely next tokens more dominant during generation?",
+        "expected": 18,
+        "cited": 18,
+        "top5": [
+          18,
+          17,
+          2,
+          6,
+          15
+        ]
+      },
+      {
+        "question": "How is reciprocal rank calculated?",
+        "expected": 19,
+        "cited": 19,
+        "top5": [
+          19,
+          4,
+          6,
+          20,
+          18
+        ]
+      },
+      {
+        "question": "Which metric rewards placing the first useful result near the top?",
+        "expected": 19,
+        "cited": null,
+        "top5": [
+          19,
+          4,
+          14,
+          2,
+          18
+        ]
+      },
+      {
+        "question": "How is coverage defined for a system that can abstain?",
+        "expected": 20,
+        "cited": 20,
+        "top5": [
+          20,
+          12,
+          13,
+          17,
+          1
+        ]
+      },
+      {
+        "question": "What is the term for withholding an answer when support is missing?",
+        "expected": 20,
+        "cited": 20,
+        "top5": [
+          20,
+          1,
+          19,
+          5,
+          8
+        ]
+      },
+      {
+        "question": "How many deadlocks occurred in our database last week?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          3,
+          6,
+          1,
+          4,
+          12
+        ]
+      },
+      {
+        "question": "What is the maximum number of savepoints in PostgreSQL?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          17,
+          2,
+          6,
+          4,
+          13
+        ]
+      },
+      {
+        "question": "Which shard currently stores customer 42?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          4,
+          11,
+          3,
+          2,
+          18
+        ]
+      },
+      {
+        "question": "What URL did we register for production webhook deliveries?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          11,
+          10,
+          9,
+          2,
+          4
+        ]
+      },
+      {
+        "question": "Which browser first implemented HttpOnly cookies?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          9,
+          10,
+          11,
+          18,
+          2
+        ]
+      },
+      {
+        "question": "What is the exact context window of our deployed model?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          17,
+          16,
+          11,
+          14,
+          20
+        ]
+      },
+      {
+        "question": "What temperature was used to generate the previous answer?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          18,
+          20,
+          17,
+          10,
+          3
+        ]
+      },
+      {
+        "question": "How much did the inference batch cost in dollars?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          14,
+          15,
+          17,
+          18,
+          20
+        ]
+      },
+      {
+        "question": "Which year did the first CORS specification appear?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          10,
+          19,
+          9,
+          11,
+          18
+        ]
+      },
+      {
+        "question": "How many rows does the largest read replica contain?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          3,
+          4,
+          13,
+          6,
+          17
+        ]
+      }
+    ]
+  }
+}

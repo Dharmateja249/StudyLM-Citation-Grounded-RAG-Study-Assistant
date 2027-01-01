@@ -12,11 +12,13 @@
  * - Scroll to the newly submitted prompt once so streaming answers start in view without jumping to the bottom
  */
 
+import { scrollBehavior } from '@/lib/scrollBehavior';
 import React, { useEffect, useRef } from 'react';
 import { ChatMessageRead, ResolvedCitation } from '@/types/api';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
+import { BrandMark } from '../BrandMark';
 import { GroundedMarkdown } from './GroundedMarkdown';
-import { User, Bot, AlertCircle, Loader2, Sparkles } from 'lucide-react';
+import { User, AlertCircle, Loader2, Sparkles } from 'lucide-react';
 
 const STARTER_CHIPS = [
   {
@@ -72,7 +74,7 @@ export function ChatMessageList({
     if (lastMsg?.role === 'user' && lastMsg.id !== lastScrolledUserIdRef.current) {
       lastScrolledUserIdRef.current = lastMsg.id;
       if (lastUserMsgRef.current && typeof lastUserMsgRef.current.scrollIntoView === 'function') {
-        lastUserMsgRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        lastUserMsgRef.current.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
       }
     }
   }, [messages]);
@@ -80,17 +82,16 @@ export function ChatMessageList({
   return (
     <div
       data-testid="chat-message-list"
-      className={`flex-1 overflow-y-auto p-4 space-y-4 ${className}`}
+      className={`flex-1 overflow-y-auto px-4 sm:px-7 py-6 space-y-7 ${className}`}
     >
       {messages.length === 0 && !isStreaming && (
-        <div className="flex flex-col items-center justify-center h-full text-center p-6 text-muted-foreground">
-          <Bot className="w-10 h-10 mb-3 text-muted-foreground/60" />
-          <h3 className="font-semibold text-foreground text-sm mb-1">
-            Grounded Conversational Workspace
+        <div className="flex flex-col items-center justify-center min-h-full text-center p-3 text-muted-foreground">
+          <div className="mb-4"><BrandMark size={48} /></div>
+          <h3 className="font-semibold text-foreground text-2xl tracking-tight mb-2">
+            What are you studying?
           </h3>
-          <p className="text-xs max-w-sm mb-4">
-            Ask any question about your uploaded PDF documents or YouTube lectures. Every answer is
-            strictly grounded with verifiable citations.
+          <p className="text-sm leading-relaxed max-w-sm mb-6">
+            Add a PDF or YouTube lecture to your notebook. Ask a question, then open a citation to check the original passage.
           </p>
 
           {/* Clickable Starter Prompt Chips */}
@@ -128,7 +129,7 @@ export function ChatMessageList({
           >
             {!isUser && (
               <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 text-primary">
-                <Bot className="w-4 h-4" />
+                <BrandMark size={19} />
               </div>
             )}
 
@@ -145,14 +146,14 @@ export function ChatMessageList({
               }}
               className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${
                 isUser
-                  ? 'bg-primary text-primary-foreground rounded-tr-sm'
-                  : 'bg-muted/60 text-foreground border border-border/50 rounded-tl-sm hover:border-primary/40 transition-colors cursor-pointer'
+                  ? 'bg-[#343152] text-foreground rounded-tr-sm'
+                  : 'min-w-0 !px-0 !py-0 leading-7 text-foreground break-words cursor-pointer'
               }`}
             >
               {isUser ? (
                 <p className="whitespace-pre-wrap">{msg.content}</p>
               ) : (
-                <GroundedMarkdown content={msg.content} citations={msg.citations} />
+                <><div className="font-semibold text-primary mb-2">StudyLM</div><GroundedMarkdown content={msg.content} citations={msg.citations} /></>
               )}
             </div>
 
@@ -172,7 +173,7 @@ export function ChatMessageList({
           className="flex gap-3 justify-start"
         >
           <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 text-primary animate-pulse">
-            <Bot className="w-4 h-4" />
+            <BrandMark size={19} />
           </div>
 
           <div className="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm bg-muted/60 text-foreground border border-border/50 rounded-tl-sm">

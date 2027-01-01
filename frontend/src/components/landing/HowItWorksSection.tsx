@@ -21,7 +21,7 @@ export function HowItWorksSection() {
           From source material to a clearer answer.
         </h2>
         <p className="text-base sm:text-lg text-[#A1A6B3]">
-          A simple workflow that keeps the original evidence close.
+          A citation is a starting point. Read the passage in context and decide for yourself.
         </p>
       </div>
 

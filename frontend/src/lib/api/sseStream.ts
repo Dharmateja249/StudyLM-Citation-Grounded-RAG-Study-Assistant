@@ -10,7 +10,7 @@
  * - useSSEStream React hook
  */
 
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { ResolvedCitation } from '@/types/api';
 import { useAuthStore } from '@/stores/authStore';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
@@ -322,6 +322,9 @@ export function useSSEStream() {
   const [error, setError] = useState<string | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
 
+  // A notebook change unmounts its chat. Do not let the old stream update the new one.
+  useEffect(() => () => abortControllerRef.current?.abort(), []);
+
   const abortStream = useCallback(() => {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
@@ -382,6 +385,7 @@ export function useSSEStream() {
           { sourceIds, signal: controller.signal }
         );
 
+        if (controller.signal.aborted) return null;
         return {
           text: fullText,
           citations: Array.from(citationsMap.values()),
