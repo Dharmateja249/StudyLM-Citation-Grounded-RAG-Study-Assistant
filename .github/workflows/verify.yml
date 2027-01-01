@@ -65,9 +65,49 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check GitHub dependency review availability
+        id: graph
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          status=$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/dependency-graph/compare/$BASE...$HEAD_SHA")
+          case "$status" in
+            200) echo "available=true" >> "$GITHUB_OUTPUT" ;;
+            403|404)
+              echo "::warning::GitHub dependency graph unavailable ($status). Auditing resolved Python and JavaScript dependencies."
+              echo "available=false" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::Dependency review probe returned $status"; exit 1 ;;
+          esac
       - uses: actions/dependency-review-action@v4
+        if: steps.graph.outputs.available == 'true'
         with:
           fail-on-severity: high
+      - uses: actions/setup-python@v5
+        if: steps.graph.outputs.available == 'false'
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        if: steps.graph.outputs.available == 'false'
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        if: steps.graph.outputs.available == 'false'
+        with:
+          version: 11.25.0
+      - name: Audit root and frontend lockfiles
+        if: steps.graph.outputs.available == 'false'
+        run: |
+          npm audit --audit-level=high
+          pnpm --dir frontend audit --audit-level high
+      - name: Audit backend and verification dependencies
+        if: steps.graph.outputs.available == 'false'
+        run: |
+          python -m pip install pip-audit==2.10.1
+          pip-audit --strict --cache-dir "$RUNNER_TEMP/pip-audit" -r verification/requirements.txt
   release-stack:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
