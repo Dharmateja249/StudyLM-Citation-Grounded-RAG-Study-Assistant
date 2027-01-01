@@ -19,6 +19,7 @@
 
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { transferableAbortController } from 'node:util';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { ViewerContainer } from '@/components/viewer/ViewerContainer';
 import { PdfViewer } from '@/components/viewer/PdfViewer';
@@ -72,7 +73,7 @@ describe('Empirical Challenger Suite: Phase 4 Multimodal Deep-Link Inspector', (
     mockDestroy = vi.fn();
 
     window.YT = {
-      Player: vi.fn().mockImplementation((_elementId, options) => {
+      Player: vi.fn().mockImplementation(function (_elementId, options) {
         const playerInstance = {
           seekTo: mockSeekTo,
           playVideo: mockPlayVideo,
@@ -505,6 +506,12 @@ describe('Empirical Challenger Suite: Phase 4 Multimodal Deep-Link Inspector', (
   // Dimension 4: HTTP 206 Range Stream Handling & Error Resilience
   // =========================================================================
   describe('Dimension 4: HTTP 206 Range Stream Handling & Error Resilience', () => {
+    // Node fetch rejects jsdom signals before MSW can deliver the test response.
+    beforeEach(() => {
+      vi.stubGlobal("AbortController", function () { return transferableAbortController(); });
+    });
+    afterEach(() => { vi.unstubAllGlobals(); });
+
     it('4.1 Authenticated HTTP 206 range request includes Range: bytes=0- and Bearer token headers', async () => {
       const fetchSpy = vi.spyOn(global, 'fetch');
       const pdfSource = mockSources[0];

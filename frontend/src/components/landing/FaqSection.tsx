@@ -12,27 +12,27 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'How does StudyLM use my sources?',
     answer:
-      'StudyLM indexes your uploaded materials—PDFs, lecture notes, reference books, and YouTube lecture links—to create vector embeddings for precise semantic retrieval. When you ask a question, it retrieves only relevant excerpts, ensuring every claim is backed by verbatim evidence from your materials.',
+      'StudyLM indexes your uploaded materials so it can find passages related to a question. Choose which sources to include before you ask.',
   },
   {
     question: 'How is this different from standard chat AI?',
     answer:
-      'Standard chat AIs rely on pre-trained weights and frequently hallucinate plausible-sounding facts. StudyLM strictly grounds its responses in your actual uploaded notes, books, and lectures, providing exact page-level coordinate highlights and auto-seeking video timestamps so you can verify every single statement.',
+      'A general chat assistant can answer from its training data. StudyLM searches the sources you select and shows the passages it used alongside the answer.',
   },
   {
     question: 'How do citations work?',
     answer:
-      'When StudyLM answers, it embeds interactive citation chips like [1], [2], [3] directly inline. Clicking a citation highlights the source document in the viewer, scrolls to the exact sentence bounding box on the PDF page, or seeks the video lecture to the exact timestamp of the quote.',
+      'When StudyLM answers, it embeds interactive citation chips like [1] beside the text. Select one to open the relevant PDF page or jump to a timestamp in a lecture.',
   },
   {
     question: 'Can I compare multiple sources at once?',
     answer:
-      'Yes. You can upload multiple PDFs and YouTube lectures into a single notebook and select all or a subset of them for your query. StudyLM synthesizes information across multiple documents, citing each distinct source with individual numbered references.',
+      'Yes. Add PDFs and YouTube lectures to one notebook and select the sources you want to compare. Ask where they agree or how their explanations differ.',
   },
   {
     question: 'How do I know the answers are accurate?',
     answer:
-      'Because every answer is accompanied by verified quote cards and bounding box highlights in the original document viewer. If your materials do not contain sufficient evidence to answer a question, StudyLM issues a calibrated refusal rather than guessing.',
+      'Check the cited passage in context. AI can misinterpret a source, even when the quotation is correct. If StudyLM cannot find enough evidence, it may decline to answer.',
   },
 ];
 

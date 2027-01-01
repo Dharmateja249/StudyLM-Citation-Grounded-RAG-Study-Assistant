@@ -613,7 +613,7 @@ describe('Adversarial Challenger: Phase 5 Layout, Shortcuts & State Stress', () 
       expect(leftDrawer).toBeInTheDocument();
 
       // Click backdrop overlay (aria-hidden element)
-      const backdrop = leftDrawer.querySelector('[aria-hidden="true"]');
+      const backdrop = leftDrawer.querySelector('[data-testid="drawer-backdrop"]');
       expect(backdrop).not.toBeNull();
       fireEvent.click(backdrop!);
 

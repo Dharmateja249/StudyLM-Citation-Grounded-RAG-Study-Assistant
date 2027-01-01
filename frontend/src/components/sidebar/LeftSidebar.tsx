@@ -1,7 +1,8 @@
 'use client';
 
+import { BrandMark } from '../BrandMark';
 import React, { useState, useEffect } from 'react';
-import { useWorkspaceStore } from '@/stores/workspaceStore';
+import { navigateTo, useWorkspaceStore } from '@/stores/workspaceStore';
 import { useAuthStore } from '@/stores/authStore';
 import { NotebookSelector } from './NotebookSelector';
 import { NotebookModal } from './NotebookModal';
@@ -30,7 +31,7 @@ export function LeftSidebar({ className = '' }: LeftSidebarProps) {
       data-testid="left-sidebar"
     >
       {/* Top Header: StudyLM Logo Button & Notebook Selector */}
-      <div className="p-3 flex flex-col gap-3 shrink-0" data-testid="sidebar-header">
+      <div className="px-4 py-3 flex flex-col gap-4 shrink-0" data-testid="sidebar-header">
         <div className="flex items-center justify-between">
           <button
             type="button"
@@ -41,29 +42,19 @@ export function LeftSidebar({ className = '' }: LeftSidebarProps) {
               }
             }}
             data-testid="sidebar-logo-btn"
-            className="flex items-center gap-2 text-sm font-bold text-foreground hover:opacity-80 transition-opacity cursor-pointer group"
+            className="flex items-center gap-2 text-lg font-bold text-foreground hover:opacity-80 transition-opacity cursor-pointer group"
             title="Return to Homepage"
           >
-            <span className="w-2.5 h-2.5 rounded-full bg-[#8B83FF] shadow-[0_0_8px_#8B83FF] group-hover:scale-110 transition-transform" />
+            <BrandMark />
             <span>StudyLM</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setCurrentView('landing');
-              if (typeof window !== 'undefined') {
-                window.history.pushState({}, '', '/?view=landing');
-              }
-            }}
-            data-testid="sidebar-home-btn"
-            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-all cursor-pointer border border-border/50 shadow-sm"
-            title="Return to Homepage"
-            aria-label="Return to Homepage"
-          >
-            <Home className="w-3.5 h-3.5 text-[#8B83FF]" />
-            <span>Home</span>
-          </button>
+          {isAuthenticated && (
+            <button type="button" onClick={() => navigateTo('notebooks')}
+              className="library-link" data-testid="sidebar-notebooks" aria-label="My notebooks">
+              <Home size={16} /> Library
+            </button>
+          )}
         </div>
         <NotebookSelector />
       </div>
@@ -88,7 +79,7 @@ export function LeftSidebar({ className = '' }: LeftSidebarProps) {
       <div className="p-3 border-t border-border bg-card shrink-0" data-testid="sidebar-bottom-bar">
         <button
           type="button"
-          onClick={() => setIsCreateModalOpen(true)}
+          onClick={() => isAuthenticated ? setIsCreateModalOpen(true) : setSignInModalOpen(true)}
           data-testid="sidebar-create-notebook-btn"
           className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-[#8B83FF] hover:bg-[#7A72F0] text-[#111318] font-semibold text-xs tracking-wide shadow-md transition-all cursor-pointer hover:shadow-lg active:scale-[0.99]"
         >

@@ -1,0 +1,10 @@
+Who discovered penicillin?
+What is the capital of Peru?
+When was the first satellite launched?
+Which planet has the most moons?
+What is the speed of sound in water?
+What is the population of Tokyo?
+Which company invented the B-tree?
+How many connections does our production cluster allow?
+What exact latency did our server record yesterday?
+What was the cost of our last model inference?

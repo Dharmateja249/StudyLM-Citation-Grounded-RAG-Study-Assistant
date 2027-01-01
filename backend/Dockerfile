@@ -23,7 +23,7 @@ WORKDIR /app
 
 # Install curl for container healthcheck probe
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    curl \
+    curl tesseract-ocr tesseract-ocr-eng \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy installed Python packages and binaries from builder stage
@@ -41,6 +41,6 @@ EXPOSE 8000
 
 # Container Healthcheck probe
 HEALTHCHECK --interval=10s --timeout=5s --retries=3 \
-  CMD curl -f http://localhost:8000/health || curl -f http://localhost:8000/api/health || exit 1
+  CMD curl -f http://localhost:8000/ready || exit 1
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

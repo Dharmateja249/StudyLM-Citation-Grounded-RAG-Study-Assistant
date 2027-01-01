@@ -55,6 +55,10 @@ class YouTubeError(Exception):
     pass
 
 
+class YouTubeMetadataUnavailableError(YouTubeError):
+    error_code = "ERR_YT_METADATA_UNAVAILABLE"
+
+
 class YouTubeTranscriptUnavailableError(YouTubeError):
     """Raised when YouTube captions are disabled, unavailable, or missing."""
     def __init__(self, message: str = "No English transcript or subtitles available for this YouTube video."):
@@ -85,7 +89,8 @@ class YouTubeService:
         self.moderator = moderation_service or get_moderation_service(gemini_client=gemini_client)
         self.segmenter = pysbd.Segmenter(language="en", clean=False)
 
-    def extract_video_id(self, url: str) -> str:
+    @staticmethod
+    def extract_video_id(url: str) -> str:
         """
         Extract 11-character video ID from diverse YouTube URL patterns.
         Strictly enforces:
@@ -160,9 +165,9 @@ class YouTubeService:
         """
         Retrieves authentic video title, description, and author.
         Fetches official YouTube title via public oEmbed endpoint.
-        Falls back to provided title or sensible defaults.
+        Require provider metadata before moderation, even if a title was supplied.
         """
-        resolved_title = title if (title and not title.startswith("YouTube Video")) else None
+        resolved_title = None
         channel_name = ""
         description = ""
 
@@ -181,7 +186,11 @@ class YouTubeService:
         except Exception as e:
             logger.info(f"oEmbed metadata fetch failed for {video_id}: {e}")
 
-        final_title = resolved_title or title or f"YouTube Video {video_id}"
+        if not resolved_title:
+            raise YouTubeMetadataUnavailableError(
+                "Could not retrieve video metadata from YouTube. Check the link and try again later."
+            )
+        final_title = resolved_title
         description = f"Video by {channel_name}: {final_title}" if channel_name else f"Video {final_title}"
 
         return {

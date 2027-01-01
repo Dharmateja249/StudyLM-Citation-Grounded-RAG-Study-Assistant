@@ -6,19 +6,20 @@ ENV NODE_ENV=production
 # 1. Dependency installation stage
 FROM base AS deps
 RUN apk add --no-cache libc6-compat
-COPY package.json pnpm-lock.yaml* ./
-RUN npm install -g pnpm && pnpm install --frozen-lockfile --prod=false
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN npm install -g pnpm@11.25.0 && pnpm install --frozen-lockfile --prod=false
 
 # 2. Builder stage
 FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+ARG BACKEND_URL
 ENV STANDALONE=true
 ENV NEXT_TELEMETRY_DISABLED=1
 # Ensure public directory exists so subsequent COPY does not fail
 RUN mkdir -p /app/public
-RUN npm install -g pnpm && pnpm build
+RUN npm install -g pnpm@11.25.0 && pnpm build
 
 # 3. Production runner stage
 FROM node:22-alpine AS runner

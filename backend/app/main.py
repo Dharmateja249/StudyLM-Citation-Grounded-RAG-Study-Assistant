@@ -21,7 +21,11 @@ from fastapi import FastAPI, APIRouter
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.database import init_db, close_db
+from app import telemetry
+from app.database import init_db, close_db, engine, IS_SQLITE
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+import time
 from app.routers import auth, notebooks, sources, query
 from app.tasks.worker import app as procrastinate_app, run_worker
 
@@ -35,6 +39,7 @@ worker_task: Optional[asyncio.Task] = None
 async def lifespan(app: FastAPI):
     """Application lifespan context manager for startup and shutdown hooks."""
     global worker_task
+    settings.check_startup()
     # 1. Startup: initialize database tables if not created
     await init_db()
 
@@ -42,7 +47,9 @@ async def lifespan(app: FastAPI):
     async with procrastinate_app.open_async():
         if settings.ENVIRONMENT != "testing":
             async def _supervised_worker():
+                delay = 1
                 while True:
+                    started = time.monotonic()
                     try:
                         logger.info("Starting Procrastinate background worker...")
                         await run_worker()
@@ -50,8 +57,11 @@ async def lifespan(app: FastAPI):
                         logger.info("Procrastinate worker cancelled cleanly.")
                         break
                     except Exception as exc:
-                        logger.warning(f"Procrastinate worker exited: {exc}. Restarting in 2 seconds...")
-                        await asyncio.sleep(2)
+                        logger.warning("Worker failed (%s)", type(exc).__name__)
+                    # A worker that returns early must also back off.
+                    delay = 2 if time.monotonic() - started > 60 else min(30, delay * 2)
+                    logger.warning("Restarting worker in %s seconds", delay)
+                    await asyncio.sleep(delay)
 
             worker_task = asyncio.create_task(_supervised_worker())
             logger.info("Supervised Procrastinate background worker initiated successfully")
@@ -79,6 +89,8 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+telemetry.configure(app)
+
 # CORS Middleware configuration
 app.add_middleware(
     CORSMiddleware,
@@ -105,6 +117,21 @@ app.include_router(query.router)
 
 # Register Universal /api Router
 app.include_router(api_router)
+
+
+@app.get("/ready", tags=["system"])
+async def readiness():
+    """Check database and queue schema availability without taking a job."""
+    try:
+        async with asyncio.timeout(2):
+            async with engine.connect() as connection:
+                await connection.execute(text("SELECT active_ingest_run_id FROM source LIMIT 0"))
+                await connection.execute(text("SELECT version, cards FROM reviewdeck LIMIT 0"))
+                if not IS_SQLITE:
+                    await connection.execute(text("SELECT id FROM procrastinate_jobs LIMIT 0"))
+    except Exception:
+        return JSONResponse({"status": "unavailable"}, status_code=503, headers={"Cache-Control": "no-store"})
+    return JSONResponse({"status": "ready"}, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/health", tags=["system"])

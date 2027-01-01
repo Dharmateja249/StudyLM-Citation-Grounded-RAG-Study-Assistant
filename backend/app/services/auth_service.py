@@ -6,8 +6,8 @@ and the get_current_user FastAPI dependency enforcing is_active checks.
 
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Dict, Any
-from jose import jwt, JWTError
-from fastapi import Depends, HTTPException, status
+import jwt
+from fastapi import Request, Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlmodel import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -80,6 +80,8 @@ def verify_google_id_token(
             request,
             audience=settings.GOOGLE_CLIENT_ID
         )
+        if not settings.GOOGLE_CLIENT_ID or id_info.get("email_verified") is not True:
+            raise HTTPException(401, "Google identity is not verified")
         if not id_info.get("sub"):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
@@ -90,7 +92,7 @@ def verify_google_id_token(
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=f"Invalid Google ID token: {str(exc)}",
+            detail="Invalid Google ID token",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
@@ -149,7 +151,7 @@ def decode_access_token(token: str) -> Dict[str, Any]:
             detail="Token has expired",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    except JWTError:
+    except jwt.InvalidTokenError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Could not validate credentials",
@@ -158,6 +160,7 @@ def decode_access_token(token: str) -> Dict[str, Any]:
 
 
 async def get_current_user(
+    request: Request,
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(security_bearer),
     session: AsyncSession = Depends(get_session)
 ) -> User:
@@ -176,6 +179,12 @@ async def get_current_user(
         )
 
     token = credentials.credentials
+    # Explicit non-simple header plus SameSite prevents ambient cookie auth on forms.
+    if token == "cookie-session":
+        origin = request.headers.get("origin")
+        if origin and origin.rstrip("/") != get_settings().FRONTEND_URL.rstrip("/"):
+            raise HTTPException(403, "Unexpected origin")
+        token = request.cookies.get("studylm_session", "")
     payload = decode_access_token(token)
     user_id: Optional[str] = payload.get("sub")
     if not user_id:

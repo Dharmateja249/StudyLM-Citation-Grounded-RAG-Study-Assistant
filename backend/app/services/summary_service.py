@@ -100,15 +100,15 @@ class SummaryService:
                                 "summary": res.text.strip(),
                             }
                     except Exception as model_err:
-                        logger.warning(f"Summary generation with {model_name} failed: {model_err}")
+                        logger.warning("Summary attempt failed (%s)", type(model_err).__name__)
             except Exception as exc:
-                logger.warning(f"Gemini summarization failed, falling back to extractive summary: {exc}")
+                logger.warning("Summary generation failed (%s)", type(exc).__name__)
 
         if strategy == "full_context":
             logger.info(f"[SUMMARY_FULL_CONTEXT] Source {source.id} ({tokens} tokens) <= {self.token_limit}")
             summary_text = (
                 f"### Executive Summary: {source.title}\n\n"
-                f"Comprehensive overview generated via full-context single-pass synthesis."
+                f"Generation unavailable. Showing a source excerpt."
             )
             if full_text:
                 summary_text += f"\n\nKey Concepts:\n- {full_text[:300]}..."
@@ -118,7 +118,7 @@ class SummaryService:
                 f"### Hierarchical Outline Roadmap: {source.title}\n\n"
                 f"Document exceeds 80k tokens ({tokens} tokens). Hierarchical outline sampled across chapters:\n\n"
                 + "\n".join(f"- {s[:150]}..." for s in sampled_sections[:10])
-                + "\n\n### Concluding Synthesis\nDetailed chapter-by-chapter roadmap synthesized."
+                + "\n\n### Concluding Synthesis\nGeneration unavailable. These are sampled excerpts."
             )
 
         return {

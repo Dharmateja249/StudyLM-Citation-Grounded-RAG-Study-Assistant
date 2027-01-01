@@ -130,31 +130,22 @@ describe('Challenger Adversarial Stress-Test: In-Place Gateway & Auth Banner', (
       render(<Home />);
       expect(screen.getByTestId('landing-page')).toBeInTheDocument();
 
-      // 2. User clicks "Get Started" which invokes handleSignIn() -> sets session & setViewOverride('workspace')
-      const getStartedBtn = screen.getByTestId('navbar-get-started-btn');
-      act(() => {
-        fireEvent.click(getStartedBtn);
-      });
-
-      // User is now authenticated and in workspace
-      expect(useAuthStore.getState().isAuthenticated).toBe(true);
-      expect(screen.getByTestId('workspace-desktop-layout')).toBeInTheDocument();
-
-      // 3. User logs out externally via useAuthStore.logout()
-      act(() => {
-        useAuthStore.getState().logout();
-      });
-
-      // Check current state after logout:
-      // When handleSignIn set viewOverride='workspace', let's observe what Home renders:
-      // Note: viewOverride remains 'workspace', so Home renders WorkspaceShell unless viewOverride is reset.
-      const isWorkspaceStillRendered = screen.queryByTestId('workspace-desktop-layout') !== null;
-      const isLandingRendered = screen.queryByTestId('landing-page') !== null;
-
-      // Document this specific state machine behavior
+      fireEvent.click(screen.getByTestId('navbar-get-started-btn'));
+      expect(screen.getByTestId('signin-modal')).toBeInTheDocument();
       expect(useAuthStore.getState().isAuthenticated).toBe(false);
-      // Both states cannot be rendered at the same time
-      expect(isWorkspaceStillRendered !== isLandingRendered).toBe(true);
+      act(() => {
+        useWorkspaceStore.getState().setSignInModalOpen(false);
+        useAuthStore.getState().setSession('test-session', {
+          id: 'student', name: 'Student', email: 'student@example.com',
+          is_active: true, created_at: new Date().toISOString(),
+        });
+        useWorkspaceStore.getState().setCurrentView('notebooks');
+      });
+      expect(screen.getByTestId('notebook-dashboard')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+      expect(useAuthStore.getState().isAuthenticated).toBe(false);
+      expect(screen.getByTestId('landing-page')).toBeInTheDocument();
+      expect(screen.queryByTestId('notebook-dashboard')).not.toBeInTheDocument();
     });
   });
 

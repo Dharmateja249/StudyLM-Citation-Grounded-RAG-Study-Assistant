@@ -1,0 +1,1841 @@
+{
+  "dense": {
+    "metrics": {
+      "recall_at_5": 1.0,
+      "citation_precision": 0.9487,
+      "correct_citations": 37,
+      "issued": 39,
+      "unknown_refused": 9,
+      "answerable_refused": 2,
+      "p95_ms": 6.85
+    },
+    "rows": [
+      {
+        "question": "What does a rollback discard?",
+        "expected": 1,
+        "cited": 1,
+        "top5": [
+          1,
+          4,
+          11,
+          12,
+          9
+        ]
+      },
+      {
+        "question": "How can I undo a set of uncommitted database writes?",
+        "expected": 1,
+        "cited": 1,
+        "top5": [
+          1,
+          4,
+          3,
+          2,
+          12
+        ]
+      },
+      {
+        "question": "What does atomicity guarantee?",
+        "expected": 2,
+        "cited": 2,
+        "top5": [
+          2,
+          3,
+          10,
+          9,
+          11
+        ]
+      },
+      {
+        "question": "Which property prevents a partially applied transaction?",
+        "expected": 2,
+        "cited": 2,
+        "top5": [
+          2,
+          1,
+          3,
+          9,
+          11
+        ]
+      },
+      {
+        "question": "What does serializable isolation mean?",
+        "expected": 3,
+        "cited": 3,
+        "top5": [
+          3,
+          1,
+          2,
+          4,
+          9
+        ]
+      },
+      {
+        "question": "Which level makes concurrent transactions appear to run one at a time?",
+        "expected": 3,
+        "cited": 3,
+        "top5": [
+          3,
+          2,
+          1,
+          13,
+          7
+        ]
+      },
+      {
+        "question": "What does durability mean?",
+        "expected": 4,
+        "cited": 4,
+        "top5": [
+          4,
+          11,
+          8,
+          1,
+          2
+        ]
+      },
+      {
+        "question": "How does a database record updates before writing pages?",
+        "expected": 4,
+        "cited": 4,
+        "top5": [
+          4,
+          1,
+          11,
+          2,
+          7
+        ]
+      },
+      {
+        "question": "Which index supports range scans?",
+        "expected": 5,
+        "cited": 5,
+        "top5": [
+          5,
+          19,
+          18,
+          6,
+          16
+        ]
+      },
+      {
+        "question": "What is the write cost of keeping B-tree keys ordered?",
+        "expected": 5,
+        "cited": 5,
+        "top5": [
+          5,
+          1,
+          18,
+          4,
+          11
+        ]
+      },
+      {
+        "question": "What does EXPLAIN ANALYZE report?",
+        "expected": 6,
+        "cited": 6,
+        "top5": [
+          6,
+          20,
+          15,
+          16,
+          4
+        ]
+      },
+      {
+        "question": "How do I compare predicted and actual row counts?",
+        "expected": 6,
+        "cited": 6,
+        "top5": [
+          6,
+          15,
+          19,
+          16,
+          13
+        ]
+      },
+      {
+        "question": "What happens when a connection pool is full?",
+        "expected": 7,
+        "cited": 7,
+        "top5": [
+          7,
+          8,
+          13,
+          10,
+          2
+        ]
+      },
+      {
+        "question": "Why might a database request wait before executing SQL?",
+        "expected": 7,
+        "cited": 7,
+        "top5": [
+          7,
+          13,
+          14,
+          8,
+          3
+        ]
+      },
+      {
+        "question": "What does a durable job queue store?",
+        "expected": 8,
+        "cited": 8,
+        "top5": [
+          8,
+          4,
+          1,
+          5,
+          11
+        ]
+      },
+      {
+        "question": "How can unfinished background work survive a restart?",
+        "expected": 8,
+        "cited": null,
+        "top5": [
+          8,
+          4,
+          11,
+          2,
+          10
+        ]
+      },
+      {
+        "question": "What is an idempotency key for?",
+        "expected": 9,
+        "cited": 9,
+        "top5": [
+          9,
+          5,
+          3,
+          8,
+          1
+        ]
+      },
+      {
+        "question": "How can a retried payment avoid charging twice?",
+        "expected": 9,
+        "cited": null,
+        "top5": [
+          9,
+          10,
+          1,
+          3,
+          2
+        ]
+      },
+      {
+        "question": "What does exponential backoff change?",
+        "expected": 10,
+        "cited": 10,
+        "top5": [
+          10,
+          1,
+          11,
+          13,
+          4
+        ]
+      },
+      {
+        "question": "How can clients avoid retrying at exactly the same time?",
+        "expected": 10,
+        "cited": 10,
+        "top5": [
+          10,
+          9,
+          7,
+          11,
+          2
+        ]
+      },
+      {
+        "question": "What is a cache hit?",
+        "expected": 11,
+        "cited": 11,
+        "top5": [
+          11,
+          10,
+          13,
+          4,
+          8
+        ]
+      },
+      {
+        "question": "Which setting limits how long a cached value stays valid?",
+        "expected": 11,
+        "cited": 11,
+        "top5": [
+          11,
+          10,
+          4,
+          7,
+          2
+        ]
+      },
+      {
+        "question": "How does least recently used eviction work?",
+        "expected": 12,
+        "cited": 12,
+        "top5": [
+          12,
+          11,
+          2,
+          3,
+          1
+        ]
+      },
+      {
+        "question": "Which item does an LRU cache discard first?",
+        "expected": 12,
+        "cited": 11,
+        "top5": [
+          11,
+          5,
+          1,
+          12,
+          4
+        ]
+      },
+      {
+        "question": "How is throughput measured?",
+        "expected": 13,
+        "cited": 13,
+        "top5": [
+          13,
+          14,
+          16,
+          6,
+          10
+        ]
+      },
+      {
+        "question": "Which metric counts requests finished every second?",
+        "expected": 13,
+        "cited": 13,
+        "top5": [
+          13,
+          14,
+          6,
+          11,
+          7
+        ]
+      },
+      {
+        "question": "What does 95th percentile latency mean?",
+        "expected": 14,
+        "cited": 14,
+        "top5": [
+          14,
+          13,
+          16,
+          10,
+          11
+        ]
+      },
+      {
+        "question": "Why use p95 instead of only mean response time?",
+        "expected": 14,
+        "cited": 14,
+        "top5": [
+          14,
+          10,
+          13,
+          16,
+          6
+        ]
+      },
+      {
+        "question": "What is recall at five?",
+        "expected": 15,
+        "cited": 15,
+        "top5": [
+          15,
+          11,
+          9,
+          16,
+          8
+        ]
+      },
+      {
+        "question": "How can we measure the share of relevant documents retrieved in the top five?",
+        "expected": 15,
+        "cited": 15,
+        "top5": [
+          15,
+          16,
+          18,
+          19,
+          5
+        ]
+      },
+      {
+        "question": "How is precision calculated?",
+        "expected": 16,
+        "cited": 16,
+        "top5": [
+          16,
+          13,
+          14,
+          15,
+          6
+        ]
+      },
+      {
+        "question": "Which metric falls when more irrelevant results are returned?",
+        "expected": 16,
+        "cited": 16,
+        "top5": [
+          16,
+          15,
+          14,
+          18,
+          20
+        ]
+      },
+      {
+        "question": "What does cosine similarity compare?",
+        "expected": 17,
+        "cited": 17,
+        "top5": [
+          17,
+          16,
+          5,
+          13,
+          18
+        ]
+      },
+      {
+        "question": "How is text represented in dense retrieval?",
+        "expected": 17,
+        "cited": 17,
+        "top5": [
+          17,
+          5,
+          18,
+          15,
+          16
+        ]
+      },
+      {
+        "question": "How does BM25 score matches?",
+        "expected": 18,
+        "cited": 18,
+        "top5": [
+          18,
+          19,
+          5,
+          15,
+          13
+        ]
+      },
+      {
+        "question": "Which keyword ranking method accounts for document length?",
+        "expected": 18,
+        "cited": 18,
+        "top5": [
+          18,
+          16,
+          19,
+          15,
+          5
+        ]
+      },
+      {
+        "question": "How does a cross-encoder rerank candidates?",
+        "expected": 19,
+        "cited": 19,
+        "top5": [
+          19,
+          17,
+          9,
+          18,
+          5
+        ]
+      },
+      {
+        "question": "Why run joint query and passage scoring only on a shortlist?",
+        "expected": 19,
+        "cited": 19,
+        "top5": [
+          19,
+          6,
+          15,
+          18,
+          5
+        ]
+      },
+      {
+        "question": "When should a grounded assistant refuse?",
+        "expected": 20,
+        "cited": 20,
+        "top5": [
+          20,
+          8,
+          9,
+          12,
+          1
+        ]
+      },
+      {
+        "question": "What connects an answer to its supporting evidence?",
+        "expected": 20,
+        "cited": 20,
+        "top5": [
+          20,
+          15,
+          9,
+          17,
+          16
+        ]
+      },
+      {
+        "question": "Who discovered penicillin?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          20,
+          5,
+          16,
+          8,
+          6
+        ]
+      },
+      {
+        "question": "What is the capital of Peru?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          8,
+          14,
+          6,
+          13,
+          3
+        ]
+      },
+      {
+        "question": "When was the first satellite launched?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          12,
+          5,
+          10,
+          13,
+          11
+        ]
+      },
+      {
+        "question": "Which planet has the most moons?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          19,
+          12,
+          5,
+          13,
+          14
+        ]
+      },
+      {
+        "question": "What is the speed of sound in water?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          13,
+          14,
+          10,
+          17,
+          16
+        ]
+      },
+      {
+        "question": "What is the population of Tokyo?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          6,
+          13,
+          8,
+          14,
+          5
+        ]
+      },
+      {
+        "question": "Which company invented the B-tree?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          5,
+          8,
+          4,
+          13,
+          1
+        ]
+      },
+      {
+        "question": "How many connections does our production cluster allow?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          7,
+          13,
+          3,
+          14,
+          1
+        ]
+      },
+      {
+        "question": "What exact latency did our server record yesterday?",
+        "expected": null,
+        "cited": 14,
+        "top5": [
+          14,
+          13,
+          10,
+          4,
+          16
+        ]
+      },
+      {
+        "question": "What was the cost of our last model inference?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          6,
+          20,
+          13,
+          10,
+          19
+        ]
+      }
+    ]
+  },
+  "hybrid": {
+    "metrics": {
+      "recall_at_5": 1.0,
+      "citation_precision": 0.8222,
+      "correct_citations": 37,
+      "issued": 45,
+      "unknown_refused": 4,
+      "answerable_refused": 1,
+      "p95_ms": 47.96
+    },
+    "rows": [
+      {
+        "question": "What does a rollback discard?",
+        "expected": 1,
+        "cited": 1,
+        "top5": [
+          1,
+          4,
+          11,
+          12,
+          9
+        ]
+      },
+      {
+        "question": "How can I undo a set of uncommitted database writes?",
+        "expected": 1,
+        "cited": 1,
+        "top5": [
+          1,
+          4,
+          7,
+          3,
+          2
+        ]
+      },
+      {
+        "question": "What does atomicity guarantee?",
+        "expected": 2,
+        "cited": 2,
+        "top5": [
+          2,
+          3,
+          10,
+          9,
+          11
+        ]
+      },
+      {
+        "question": "Which property prevents a partially applied transaction?",
+        "expected": 2,
+        "cited": 2,
+        "top5": [
+          2,
+          1,
+          3,
+          9,
+          11
+        ]
+      },
+      {
+        "question": "What does serializable isolation mean?",
+        "expected": 3,
+        "cited": 3,
+        "top5": [
+          3,
+          1,
+          2,
+          4,
+          9
+        ]
+      },
+      {
+        "question": "Which level makes concurrent transactions appear to run one at a time?",
+        "expected": 3,
+        "cited": 3,
+        "top5": [
+          3,
+          13,
+          10,
+          14,
+          2
+        ]
+      },
+      {
+        "question": "What does durability mean?",
+        "expected": 4,
+        "cited": 4,
+        "top5": [
+          4,
+          11,
+          8,
+          1,
+          2
+        ]
+      },
+      {
+        "question": "How does a database record updates before writing pages?",
+        "expected": 4,
+        "cited": 4,
+        "top5": [
+          4,
+          1,
+          11,
+          7,
+          2
+        ]
+      },
+      {
+        "question": "Which index supports range scans?",
+        "expected": 5,
+        "cited": 5,
+        "top5": [
+          5,
+          14,
+          19,
+          18,
+          6
+        ]
+      },
+      {
+        "question": "What is the write cost of keeping B-tree keys ordered?",
+        "expected": 5,
+        "cited": 5,
+        "top5": [
+          5,
+          4,
+          19,
+          1,
+          18
+        ]
+      },
+      {
+        "question": "What does EXPLAIN ANALYZE report?",
+        "expected": 6,
+        "cited": 6,
+        "top5": [
+          6,
+          20,
+          15,
+          16,
+          4
+        ]
+      },
+      {
+        "question": "How do I compare predicted and actual row counts?",
+        "expected": 6,
+        "cited": 6,
+        "top5": [
+          6,
+          13,
+          15,
+          19,
+          16
+        ]
+      },
+      {
+        "question": "What happens when a connection pool is full?",
+        "expected": 7,
+        "cited": 7,
+        "top5": [
+          7,
+          8,
+          13,
+          10,
+          2
+        ]
+      },
+      {
+        "question": "Why might a database request wait before executing SQL?",
+        "expected": 7,
+        "cited": 7,
+        "top5": [
+          7,
+          1,
+          9,
+          13,
+          14
+        ]
+      },
+      {
+        "question": "What does a durable job queue store?",
+        "expected": 8,
+        "cited": 8,
+        "top5": [
+          8,
+          4,
+          1,
+          5,
+          11
+        ]
+      },
+      {
+        "question": "How can unfinished background work survive a restart?",
+        "expected": 8,
+        "cited": 8,
+        "top5": [
+          8,
+          4,
+          11,
+          2,
+          10
+        ]
+      },
+      {
+        "question": "What is an idempotency key for?",
+        "expected": 9,
+        "cited": 9,
+        "top5": [
+          9,
+          5,
+          3,
+          8,
+          1
+        ]
+      },
+      {
+        "question": "How can a retried payment avoid charging twice?",
+        "expected": 9,
+        "cited": null,
+        "top5": [
+          9,
+          10,
+          1,
+          3,
+          2
+        ]
+      },
+      {
+        "question": "What does exponential backoff change?",
+        "expected": 10,
+        "cited": 10,
+        "top5": [
+          10,
+          1,
+          11,
+          13,
+          4
+        ]
+      },
+      {
+        "question": "How can clients avoid retrying at exactly the same time?",
+        "expected": 10,
+        "cited": 10,
+        "top5": [
+          10,
+          13,
+          11,
+          9,
+          7
+        ]
+      },
+      {
+        "question": "What is a cache hit?",
+        "expected": 11,
+        "cited": 11,
+        "top5": [
+          11,
+          10,
+          13,
+          4,
+          8
+        ]
+      },
+      {
+        "question": "Which setting limits how long a cached value stays valid?",
+        "expected": 11,
+        "cited": 11,
+        "top5": [
+          11,
+          14,
+          10,
+          4,
+          7
+        ]
+      },
+      {
+        "question": "How does least recently used eviction work?",
+        "expected": 12,
+        "cited": 12,
+        "top5": [
+          12,
+          8,
+          11,
+          2,
+          3
+        ]
+      },
+      {
+        "question": "Which item does an LRU cache discard first?",
+        "expected": 12,
+        "cited": 15,
+        "top5": [
+          15,
+          11,
+          5,
+          1,
+          12
+        ]
+      },
+      {
+        "question": "How is throughput measured?",
+        "expected": 13,
+        "cited": 13,
+        "top5": [
+          13,
+          14,
+          16,
+          6,
+          10
+        ]
+      },
+      {
+        "question": "Which metric counts requests finished every second?",
+        "expected": 13,
+        "cited": 13,
+        "top5": [
+          13,
+          14,
+          6,
+          11,
+          7
+        ]
+      },
+      {
+        "question": "What does 95th percentile latency mean?",
+        "expected": 14,
+        "cited": 14,
+        "top5": [
+          14,
+          13,
+          16,
+          10,
+          15
+        ]
+      },
+      {
+        "question": "Why use p95 instead of only mean response time?",
+        "expected": 14,
+        "cited": 10,
+        "top5": [
+          10,
+          13,
+          11,
+          14,
+          16
+        ]
+      },
+      {
+        "question": "What is recall at five?",
+        "expected": 15,
+        "cited": 15,
+        "top5": [
+          15,
+          11,
+          9,
+          16,
+          8
+        ]
+      },
+      {
+        "question": "How can we measure the share of relevant documents retrieved in the top five?",
+        "expected": 15,
+        "cited": 15,
+        "top5": [
+          15,
+          16,
+          18,
+          19,
+          5
+        ]
+      },
+      {
+        "question": "How is precision calculated?",
+        "expected": 16,
+        "cited": 16,
+        "top5": [
+          16,
+          13,
+          14,
+          15,
+          6
+        ]
+      },
+      {
+        "question": "Which metric falls when more irrelevant results are returned?",
+        "expected": 16,
+        "cited": 16,
+        "top5": [
+          16,
+          20,
+          14,
+          15,
+          18
+        ]
+      },
+      {
+        "question": "What does cosine similarity compare?",
+        "expected": 17,
+        "cited": 17,
+        "top5": [
+          17,
+          16,
+          5,
+          13,
+          18
+        ]
+      },
+      {
+        "question": "How is text represented in dense retrieval?",
+        "expected": 17,
+        "cited": 17,
+        "top5": [
+          17,
+          5,
+          18,
+          15,
+          16
+        ]
+      },
+      {
+        "question": "How does BM25 score matches?",
+        "expected": 18,
+        "cited": 18,
+        "top5": [
+          18,
+          19,
+          5,
+          15,
+          13
+        ]
+      },
+      {
+        "question": "Which keyword ranking method accounts for document length?",
+        "expected": 18,
+        "cited": 18,
+        "top5": [
+          18,
+          14,
+          16,
+          19,
+          15
+        ]
+      },
+      {
+        "question": "How does a cross-encoder rerank candidates?",
+        "expected": 19,
+        "cited": 19,
+        "top5": [
+          19,
+          5,
+          17,
+          9,
+          18
+        ]
+      },
+      {
+        "question": "Why run joint query and passage scoring only on a shortlist?",
+        "expected": 19,
+        "cited": 19,
+        "top5": [
+          19,
+          6,
+          15,
+          18,
+          5
+        ]
+      },
+      {
+        "question": "When should a grounded assistant refuse?",
+        "expected": 20,
+        "cited": 20,
+        "top5": [
+          20,
+          12,
+          8,
+          7,
+          9
+        ]
+      },
+      {
+        "question": "What connects an answer to its supporting evidence?",
+        "expected": 20,
+        "cited": 20,
+        "top5": [
+          20,
+          15,
+          9,
+          17,
+          16
+        ]
+      },
+      {
+        "question": "Who discovered penicillin?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          20,
+          5,
+          16,
+          8,
+          6
+        ]
+      },
+      {
+        "question": "What is the capital of Peru?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          8,
+          14,
+          6,
+          13,
+          3
+        ]
+      },
+      {
+        "question": "When was the first satellite launched?",
+        "expected": null,
+        "cited": 12,
+        "top5": [
+          12,
+          5,
+          10,
+          13,
+          11
+        ]
+      },
+      {
+        "question": "Which planet has the most moons?",
+        "expected": null,
+        "cited": 14,
+        "top5": [
+          14,
+          19,
+          12,
+          5,
+          13
+        ]
+      },
+      {
+        "question": "What is the speed of sound in water?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          13,
+          14,
+          10,
+          17,
+          16
+        ]
+      },
+      {
+        "question": "What is the population of Tokyo?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          6,
+          13,
+          8,
+          14,
+          5
+        ]
+      },
+      {
+        "question": "Which company invented the B-tree?",
+        "expected": null,
+        "cited": 5,
+        "top5": [
+          5,
+          4,
+          19,
+          8,
+          13
+        ]
+      },
+      {
+        "question": "How many connections does our production cluster allow?",
+        "expected": null,
+        "cited": 7,
+        "top5": [
+          7,
+          13,
+          3,
+          14,
+          1
+        ]
+      },
+      {
+        "question": "What exact latency did our server record yesterday?",
+        "expected": null,
+        "cited": 13,
+        "top5": [
+          13,
+          14,
+          10,
+          4,
+          16
+        ]
+      },
+      {
+        "question": "What was the cost of our last model inference?",
+        "expected": null,
+        "cited": 12,
+        "top5": [
+          12,
+          19,
+          6,
+          20,
+          13
+        ]
+      }
+    ]
+  },
+  "evidence_check": {
+    "metrics": {
+      "recall_at_5": 1.0,
+      "citation_precision": 1.0,
+      "correct_citations": 36,
+      "issued": 36,
+      "unknown_refused": 10,
+      "answerable_refused": 4,
+      "p95_ms": 46.93
+    },
+    "rows": [
+      {
+        "question": "What does a rollback discard?",
+        "expected": 1,
+        "cited": 1,
+        "top5": [
+          1,
+          4,
+          11,
+          12,
+          9
+        ]
+      },
+      {
+        "question": "How can I undo a set of uncommitted database writes?",
+        "expected": 1,
+        "cited": 1,
+        "top5": [
+          1,
+          4,
+          7,
+          3,
+          2
+        ]
+      },
+      {
+        "question": "What does atomicity guarantee?",
+        "expected": 2,
+        "cited": 2,
+        "top5": [
+          2,
+          3,
+          10,
+          9,
+          11
+        ]
+      },
+      {
+        "question": "Which property prevents a partially applied transaction?",
+        "expected": 2,
+        "cited": 2,
+        "top5": [
+          2,
+          1,
+          3,
+          9,
+          11
+        ]
+      },
+      {
+        "question": "What does serializable isolation mean?",
+        "expected": 3,
+        "cited": 3,
+        "top5": [
+          3,
+          1,
+          2,
+          4,
+          9
+        ]
+      },
+      {
+        "question": "Which level makes concurrent transactions appear to run one at a time?",
+        "expected": 3,
+        "cited": 3,
+        "top5": [
+          3,
+          13,
+          10,
+          14,
+          2
+        ]
+      },
+      {
+        "question": "What does durability mean?",
+        "expected": 4,
+        "cited": 4,
+        "top5": [
+          4,
+          11,
+          8,
+          1,
+          2
+        ]
+      },
+      {
+        "question": "How does a database record updates before writing pages?",
+        "expected": 4,
+        "cited": 4,
+        "top5": [
+          4,
+          1,
+          11,
+          7,
+          2
+        ]
+      },
+      {
+        "question": "Which index supports range scans?",
+        "expected": 5,
+        "cited": 5,
+        "top5": [
+          5,
+          14,
+          19,
+          18,
+          6
+        ]
+      },
+      {
+        "question": "What is the write cost of keeping B-tree keys ordered?",
+        "expected": 5,
+        "cited": 5,
+        "top5": [
+          5,
+          4,
+          19,
+          1,
+          18
+        ]
+      },
+      {
+        "question": "What does EXPLAIN ANALYZE report?",
+        "expected": 6,
+        "cited": 6,
+        "top5": [
+          6,
+          20,
+          15,
+          16,
+          4
+        ]
+      },
+      {
+        "question": "How do I compare predicted and actual row counts?",
+        "expected": 6,
+        "cited": 6,
+        "top5": [
+          6,
+          13,
+          15,
+          19,
+          16
+        ]
+      },
+      {
+        "question": "What happens when a connection pool is full?",
+        "expected": 7,
+        "cited": 7,
+        "top5": [
+          7,
+          8,
+          13,
+          10,
+          2
+        ]
+      },
+      {
+        "question": "Why might a database request wait before executing SQL?",
+        "expected": 7,
+        "cited": 7,
+        "top5": [
+          7,
+          1,
+          9,
+          13,
+          14
+        ]
+      },
+      {
+        "question": "What does a durable job queue store?",
+        "expected": 8,
+        "cited": 8,
+        "top5": [
+          8,
+          4,
+          1,
+          5,
+          11
+        ]
+      },
+      {
+        "question": "How can unfinished background work survive a restart?",
+        "expected": 8,
+        "cited": null,
+        "top5": [
+          8,
+          4,
+          11,
+          2,
+          10
+        ]
+      },
+      {
+        "question": "What is an idempotency key for?",
+        "expected": 9,
+        "cited": 9,
+        "top5": [
+          9,
+          5,
+          3,
+          8,
+          1
+        ]
+      },
+      {
+        "question": "How can a retried payment avoid charging twice?",
+        "expected": 9,
+        "cited": null,
+        "top5": [
+          9,
+          10,
+          1,
+          3,
+          2
+        ]
+      },
+      {
+        "question": "What does exponential backoff change?",
+        "expected": 10,
+        "cited": 10,
+        "top5": [
+          10,
+          1,
+          11,
+          13,
+          4
+        ]
+      },
+      {
+        "question": "How can clients avoid retrying at exactly the same time?",
+        "expected": 10,
+        "cited": 10,
+        "top5": [
+          10,
+          13,
+          11,
+          9,
+          7
+        ]
+      },
+      {
+        "question": "What is a cache hit?",
+        "expected": 11,
+        "cited": 11,
+        "top5": [
+          11,
+          10,
+          13,
+          4,
+          8
+        ]
+      },
+      {
+        "question": "Which setting limits how long a cached value stays valid?",
+        "expected": 11,
+        "cited": 11,
+        "top5": [
+          11,
+          14,
+          10,
+          4,
+          7
+        ]
+      },
+      {
+        "question": "How does least recently used eviction work?",
+        "expected": 12,
+        "cited": 12,
+        "top5": [
+          12,
+          8,
+          11,
+          2,
+          3
+        ]
+      },
+      {
+        "question": "Which item does an LRU cache discard first?",
+        "expected": 12,
+        "cited": null,
+        "top5": [
+          15,
+          11,
+          5,
+          1,
+          12
+        ]
+      },
+      {
+        "question": "How is throughput measured?",
+        "expected": 13,
+        "cited": 13,
+        "top5": [
+          13,
+          14,
+          16,
+          6,
+          10
+        ]
+      },
+      {
+        "question": "Which metric counts requests finished every second?",
+        "expected": 13,
+        "cited": 13,
+        "top5": [
+          13,
+          14,
+          6,
+          11,
+          7
+        ]
+      },
+      {
+        "question": "What does 95th percentile latency mean?",
+        "expected": 14,
+        "cited": 14,
+        "top5": [
+          14,
+          13,
+          16,
+          10,
+          15
+        ]
+      },
+      {
+        "question": "Why use p95 instead of only mean response time?",
+        "expected": 14,
+        "cited": null,
+        "top5": [
+          10,
+          13,
+          11,
+          14,
+          16
+        ]
+      },
+      {
+        "question": "What is recall at five?",
+        "expected": 15,
+        "cited": 15,
+        "top5": [
+          15,
+          11,
+          9,
+          16,
+          8
+        ]
+      },
+      {
+        "question": "How can we measure the share of relevant documents retrieved in the top five?",
+        "expected": 15,
+        "cited": 15,
+        "top5": [
+          15,
+          16,
+          18,
+          19,
+          5
+        ]
+      },
+      {
+        "question": "How is precision calculated?",
+        "expected": 16,
+        "cited": 16,
+        "top5": [
+          16,
+          13,
+          14,
+          15,
+          6
+        ]
+      },
+      {
+        "question": "Which metric falls when more irrelevant results are returned?",
+        "expected": 16,
+        "cited": 16,
+        "top5": [
+          16,
+          20,
+          14,
+          15,
+          18
+        ]
+      },
+      {
+        "question": "What does cosine similarity compare?",
+        "expected": 17,
+        "cited": 17,
+        "top5": [
+          17,
+          16,
+          5,
+          13,
+          18
+        ]
+      },
+      {
+        "question": "How is text represented in dense retrieval?",
+        "expected": 17,
+        "cited": 17,
+        "top5": [
+          17,
+          5,
+          18,
+          15,
+          16
+        ]
+      },
+      {
+        "question": "How does BM25 score matches?",
+        "expected": 18,
+        "cited": 18,
+        "top5": [
+          18,
+          19,
+          5,
+          15,
+          13
+        ]
+      },
+      {
+        "question": "Which keyword ranking method accounts for document length?",
+        "expected": 18,
+        "cited": 18,
+        "top5": [
+          18,
+          14,
+          16,
+          19,
+          15
+        ]
+      },
+      {
+        "question": "How does a cross-encoder rerank candidates?",
+        "expected": 19,
+        "cited": 19,
+        "top5": [
+          19,
+          5,
+          17,
+          9,
+          18
+        ]
+      },
+      {
+        "question": "Why run joint query and passage scoring only on a shortlist?",
+        "expected": 19,
+        "cited": 19,
+        "top5": [
+          19,
+          6,
+          15,
+          18,
+          5
+        ]
+      },
+      {
+        "question": "When should a grounded assistant refuse?",
+        "expected": 20,
+        "cited": 20,
+        "top5": [
+          20,
+          12,
+          8,
+          7,
+          9
+        ]
+      },
+      {
+        "question": "What connects an answer to its supporting evidence?",
+        "expected": 20,
+        "cited": 20,
+        "top5": [
+          20,
+          15,
+          9,
+          17,
+          16
+        ]
+      },
+      {
+        "question": "Who discovered penicillin?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          20,
+          5,
+          16,
+          8,
+          6
+        ]
+      },
+      {
+        "question": "What is the capital of Peru?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          8,
+          14,
+          6,
+          13,
+          3
+        ]
+      },
+      {
+        "question": "When was the first satellite launched?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          12,
+          5,
+          10,
+          13,
+          11
+        ]
+      },
+      {
+        "question": "Which planet has the most moons?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          14,
+          19,
+          12,
+          5,
+          13
+        ]
+      },
+      {
+        "question": "What is the speed of sound in water?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          13,
+          14,
+          10,
+          17,
+          16
+        ]
+      },
+      {
+        "question": "What is the population of Tokyo?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          6,
+          13,
+          8,
+          14,
+          5
+        ]
+      },
+      {
+        "question": "Which company invented the B-tree?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          5,
+          4,
+          19,
+          8,
+          13
+        ]
+      },
+      {
+        "question": "How many connections does our production cluster allow?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          7,
+          13,
+          3,
+          14,
+          1
+        ]
+      },
+      {
+        "question": "What exact latency did our server record yesterday?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          13,
+          14,
+          10,
+          4,
+          16
+        ]
+      },
+      {
+        "question": "What was the cost of our last model inference?",
+        "expected": null,
+        "cited": null,
+        "top5": [
+          12,
+          19,
+          6,
+          20,
+          13
+        ]
+      }
+    ]
+  }
+}

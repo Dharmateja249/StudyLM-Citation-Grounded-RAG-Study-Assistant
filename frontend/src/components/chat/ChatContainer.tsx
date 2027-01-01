@@ -20,6 +20,7 @@ import { ChatMessageRead } from '@/types/api';
 import { useSSEStream } from '@/lib/api/sseStream';
 import { ChatMessageList } from './ChatMessageList';
 import { ChatInput } from './ChatInput';
+import { StudyTools } from "./StudyTools";
 import { RateLimitIndicator } from './RateLimitIndicator';
 import { AlertTriangle } from 'lucide-react';
 
@@ -166,10 +167,14 @@ export function ChatContainer({
   return (
     <div
       data-testid="chat-container"
-      className={`flex flex-col h-full bg-card text-foreground overflow-hidden ${className}`}
+      className={`flex flex-col h-full bg-background text-foreground overflow-hidden ${className}`}
     >
       {/* Rate Limit Header Indicator */}
-      <RateLimitIndicator />
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border min-h-14 py-2 px-4">
+        <h2 className="font-semibold text-sm">Notebook chat</h2>
+        {activeNotebookId && <StudyTools key={JSON.stringify([activeNotebookId, selectedSourceIds])} id={activeNotebookId} ids={selectedSourceIds} />}
+        <RateLimitIndicator />
+      </header>
 
       {/* Empty Source Scope Alert Guard */}
       {isEmptyScopeBlocked && (

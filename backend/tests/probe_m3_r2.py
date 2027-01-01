@@ -4,7 +4,7 @@ Adversarial Probe Suite for Milestone 3 Remediation Verification
 
 import asyncio
 import re
-import fitz  # PyMuPDF
+import pymupdf as fitz  # PyMuPDF
 from app.services.pdf_service import (
     ExtractedPage,
     ExtractedWord,

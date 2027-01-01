@@ -19,7 +19,7 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
-import fitz  # PyMuPDF
+import pymupdf as fitz  # PyMuPDF
 
 logger = logging.getLogger("studylm.pdf_service")
 
@@ -178,6 +178,7 @@ def extract_pdf_pages_sync(pdf_bytes: bytes) -> List[ExtractedPage]:
             raise CorruptPDFError("PDF document contains 0 pages")
 
         pages: List[ExtractedPage] = []
+        ocr_budget = 20
 
         for page_idx in range(doc.page_count):
             page = doc[page_idx]
@@ -188,6 +189,17 @@ def extract_pdf_pages_sync(pdf_bytes: bytes) -> List[ExtractedPage]:
             origin_y0 = rect.y0
 
             raw_words = page.get_text("words")  # (x0, y0, x1, y1, text, block, line, word)
+            layer = None
+            # Bound raster work per document and per page at 180 dpi.
+            if (not raw_words and ocr_budget and rect.width * rect.height * 6.25 <= 10_000_000
+                    and page.get_image_info()):
+                ocr_budget -= 1
+                try:
+                    layer = page.get_textpage_ocr(language="eng", dpi=180, full=True)
+                    raw_words = page.get_text("words", textpage=layer)
+                except RuntimeError:
+                    # Preserve native pages when OCR language data is unavailable.
+                    raw_words = []
             extracted_words: List[ExtractedWord] = []
             rot_mat = page.rotation_matrix if hasattr(page, "rotation_matrix") else None
 
@@ -212,7 +224,7 @@ def extract_pdf_pages_sync(pdf_bytes: bytes) -> List[ExtractedPage]:
                 )
 
 
-            full_text = page.get_text("text").strip()
+            full_text = page.get_text("text", textpage=layer).strip() if layer else page.get_text("text").strip()
             is_scanned = len(full_text) < SCANNED_PAGE_CHAR_THRESHOLD
 
             pages.append(

@@ -1,0 +1,10 @@
+How many deadlocks occurred in our database last week?
+What is the maximum number of savepoints in PostgreSQL?
+Which shard currently stores customer 42?
+What URL did we register for production webhook deliveries?
+Which browser first implemented HttpOnly cookies?
+What is the exact context window of our deployed model?
+What temperature was used to generate the previous answer?
+How much did the inference batch cost in dollars?
+Which year did the first CORS specification appear?
+How many rows does the largest read replica contain?

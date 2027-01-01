@@ -1,5 +1,6 @@
 'use client';
 
+import { scrollBehavior } from '@/lib/scrollBehavior';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   ZoomIn,
@@ -48,6 +49,19 @@ export function PdfViewer({
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const totalPages = source.page_count && source.page_count > 0 ? source.page_count : 1;
+
+  // 100% fits the reading pane. Keep manual zoom relative to that fit.
+  const [fitScale, setFitScale] = useState(1);
+  useEffect(() => {
+    const pane = containerRef.current;
+    if (!pane || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      if (width > 0) setFitScale(Math.min(1, width / (rotation % 180 ? 1100 : 800)));
+    });
+    observer.observe(pane);
+    return () => observer.disconnect();
+  }, [rotation]);
 
   // 1. Authenticated HTTP 206 Range Availability Check (aborts body transfer after status check)
   useEffect(() => {
@@ -109,7 +123,7 @@ export function PdfViewer({
     (pageNum: number, bboxes?: number[][]) => {
       const targetEl = document.getElementById(`pdf-page-${pageNum}`);
       if (targetEl && typeof targetEl.scrollIntoView === 'function') {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetEl.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
       }
       setCurrentPage(pageNum);
 
@@ -138,9 +152,9 @@ export function PdfViewer({
               0,
               relLeft + ((x0 + x1) / 2) * pageRect.width - container.clientWidth / 2
             );
-            container.scrollTo({ top: targetTop, left: targetLeft, behavior: 'smooth' });
+            container.scrollTo({ top: targetTop, left: targetLeft, behavior: scrollBehavior() });
           } else {
-            container.scrollTo({ top: Math.max(0, relTop - 8), behavior: 'smooth' });
+            container.scrollTo({ top: Math.max(0, relTop - 8), behavior: scrollBehavior() });
           }
         });
       }
@@ -192,7 +206,7 @@ export function PdfViewer({
   const handleZoomOut = () => setZoomScale((prev) => Math.max(0.4, Number((prev - 0.15).toFixed(2))));
   const handleRotate = () => setRotation((prev) => (prev + 90) % 360);
 
-  const baseViewport = { width: 800 * zoomScale, height: 1100 * zoomScale };
+  const baseViewport = { width: 800 * fitScale * zoomScale, height: 1100 * fitScale * zoomScale };
 
   return (
     <div
@@ -202,19 +216,19 @@ export function PdfViewer({
       className={`flex flex-col h-full w-full bg-muted/20 overflow-hidden ${className}`}
     >
       {/* Viewer Header Toolbar */}
-      <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-card shrink-0 gap-2">
+      <div className="flex flex-wrap items-center justify-between px-4 py-2 border-b border-border bg-card shrink-0 gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <FileText className="w-4 h-4 text-primary shrink-0" />
           <span className="text-xs font-medium truncate max-w-[200px]" title={source.title}>
             {source.title}
           </span>
-          <span className="text-[11px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-mono">
+          <span className="shrink-0 text-[11px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-mono">
             {totalPages} pages
           </span>
         </div>
 
         {/* Page Navigation & Controls */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex max-w-full overflow-x-auto items-center gap-1.5 whitespace-nowrap">
           <button
             type="button"
             aria-label="Previous Page"
@@ -306,7 +320,7 @@ export function PdfViewer({
       <div
         ref={containerRef}
         onScroll={handleScroll}
-        className="flex-1 overflow-y-auto overflow-x-auto p-4 flex flex-col items-center gap-6"
+        className="flex-1 overflow-y-auto overflow-x-auto p-4 flex flex-col items-start gap-6"
       >
         {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
           const isTarget = activeFocusTarget?.sourceId === source.id && activeFocusTarget.pageNumber === pageNum;

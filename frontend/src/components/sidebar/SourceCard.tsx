@@ -141,7 +141,7 @@ export function SourceCard({
           {/* Title & Metadata */}
           <div className="min-w-0 flex-1">
             <h4
-              className={`truncate text-xs font-semibold leading-tight ${
+              className={`line-clamp-2 break-words text-[13px] font-semibold leading-snug ${
                 isNonEducational
                   ? 'text-amber-800 dark:text-amber-300 font-mono italic'
                   : 'text-foreground'

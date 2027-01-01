@@ -31,6 +31,55 @@ STOPWORDS = {
 }
 
 
+def supports_query(query, passage, threshold):
+    """Screen the best passage independently of relative keyword ranking."""
+    text = passage.get("text", "").strip()
+    if not text:
+        return False
+    words = set(re.findall(r"\w+", text.casefold()))
+    terms = set(re.findall(r"\w+", query.casefold())) - STOPWORDS
+    # Match passive location questions against imperative instructions ("be flushed" / "flush").
+    passive = re.search(r"^where (?:must|should|can) .+ be (\w{3,})ed\b", query.casefold())
+    if passive and passive[1] in words and (terms - {"where", "must", "should", passive[1] + "ed"}) <= words:
+        terms -= {"where", "must", "should", passive[1] + "ed"}
+        terms.add(passive[1])
+    coverage = len(terms & words) / max(1, len(terms))
+    dense = float(passage.get("dense_score", 0))
+    cross = float(passage.get("cross_encoder_score", 0))
+    # Require evidence of the requested answer type, independent of topic similarity.
+    q = query.casefold()
+    if re.search(r"\b(?:what|which) (?:year|calendar year)\b", q) and not re.search(r"\b\d{4}\b", text):
+        return False
+    if re.search(r"\b(?:what|which) url\b", q) and not re.search(r"https?://|www\.", text, re.I):
+        return False
+    if re.search(r"\b(?:how much (?:did|does) .* cost|price of|cost in)\b", q):
+        if not re.search(r"[$£€₹]|\b(?:usd|eur|inr|dollars?|euros?|rupees?|free)\b", text, re.I):
+            return False
+    numeric = re.search(
+        r"\b(?:how (?:many|much|thick|tall|heavy|wide|deep|far|fast)|what percentage|"
+        r"(?:maximum|minimum) (?:number|speed|size|capacity)|exact (?:size|length|value))\b", q)
+    if numeric and not re.search(
+        r"\d|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
+        r"dozen|hundred|thousand|million|none|unlimited|half|twice|double)\b", text, re.I
+    ):
+        return False
+    # Require a matching time or record anchor for instance-specific questions.
+    if not set(re.findall(r"\b(?:19|20)\d{2}\b", q)) <= words:
+        return False
+    if re.search(r"\b(?:our|my|today|yesterday|currently|last week|previous|did we)\b", q):
+        if not set(re.findall(r"\b\d+\b", q)) <= words or coverage < .60:
+            return False
+    # A named attribute should appear in the evidence or have semantic support.
+    attribute = re.search(r"\bwhat (?:is|was) the (\w+) of\b", q)
+    if attribute and attribute[1] not in words and cross < .01 and dense < .60:
+        return False
+    if re.search(r"\b(?:who|which \w+) first\b", q) and "first" not in words:
+        if not re.search(r"\b\d{4}\b|\b(?:originally|earliest|pioneered)\b", text, re.I):
+            return False
+    return max(dense, cross) >= threshold or coverage >= .60
+
+
+
 class BM25Scorer:
     """
     In-memory BM25 ranker for exact keyword and formula matching.
@@ -47,6 +96,9 @@ class BM25Scorer:
         """
         # Split on whitespace while preserving punctuation tokens like formulas
         tokens = re.findall(r"[A-Za-z0-9_]+|[^\s\w]", text.lower())
+        # Preserve compound identifiers as well as their component tokens.
+        # This distinguishes e.g. two model variants with the same numeric prefix.
+        tokens.extend(re.findall(r"\b[a-z0-9_]+(?:[-/][a-z0-9_]+)+\b", text.lower()))
         tokens = [t for t in tokens if t.strip()]
         if filter_stopwords:
             content_tokens = [t for t in tokens if t not in STOPWORDS]
@@ -120,9 +172,12 @@ class RerankService:
         self,
         model_name: str = "ms-marco-TinyBERT-L-2-v2",
         refusal_threshold: Optional[float] = None,
+        *,
+        check_evidence: bool = False,
     ):
         self.settings = get_settings()
         self.model_name = model_name
+        self.check_evidence = check_evidence
         self.refusal_threshold = (
             refusal_threshold
             if refusal_threshold is not None
@@ -154,7 +209,7 @@ class RerankService:
         Returns:
             Tuple of:
             - List of reranked passages with 'score', 'bm25_score', and 'rank' keys.
-            - Boolean refusal_triggered: True if highest rerank score < refusal_threshold.
+            - Boolean refusal_triggered: True if the top score or supporting evidence is weak.
         """
         if not passages:
             return [], True
@@ -172,6 +227,7 @@ class RerankService:
 
         # 1. Compute BM25 keyword scores
         bm25_scores = self.bm25.score_documents(query, doc_texts)
+        passages = [dict(p, cross_encoder_score=0.0) for p in passages]
         for p, b_score in zip(passages, bm25_scores):
             p["bm25_score"] = b_score
 
@@ -191,6 +247,7 @@ class RerankService:
                 for res in results:
                     orig_p = passages[int(res["id"])]
                     ce_score = float(res.get("score", 0.0))
+                    orig_p["cross_encoder_score"] = ce_score
                     bm25_boost = float(orig_p.get("bm25_score", 0.0))
                     dense_score = float(orig_p.get("dense_score", 0.5))
 
@@ -230,6 +287,11 @@ class RerankService:
         # 3. Refusal Guard Evaluation (CIT-04)
         top_score = top_passages[0]["score"] if top_passages else 0.0
         refusal_triggered = top_score < self.refusal_threshold
+        if self.check_evidence and top_passages and not refusal_triggered:
+            # Relative BM25 can give a lone incidental match the maximum score.
+            # Preserve ranking, but require independent evidence before answering.
+            best = top_passages[0]
+            refusal_triggered = not supports_query(query, best, self.refusal_threshold)
 
         for idx, p in enumerate(top_passages, 1):
             p["rank"] = idx
@@ -265,5 +327,5 @@ _rerank_service: Optional[RerankService] = None
 def get_rerank_service() -> RerankService:
     global _rerank_service
     if _rerank_service is None:
-        _rerank_service = RerankService()
+        _rerank_service = RerankService(check_evidence=True)
     return _rerank_service

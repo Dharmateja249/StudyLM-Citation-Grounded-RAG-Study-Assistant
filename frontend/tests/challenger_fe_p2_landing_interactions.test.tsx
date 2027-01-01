@@ -421,7 +421,7 @@ describe('Challenger Empirical Stress-Test: Hero Preview Card & FAQ Accordions',
       // Verify specific answers are rendered for 0, 2, 4
       expect(screen.getByTestId('faq-accordion-content-0')).toHaveTextContent(/StudyLM indexes your uploaded materials/i);
       expect(screen.getByTestId('faq-accordion-content-2')).toHaveTextContent(/When StudyLM answers, it embeds interactive citation chips/i);
-      expect(screen.getByTestId('faq-accordion-content-4')).toHaveTextContent(/Because every answer is accompanied by verified quote cards/i);
+      expect(screen.getByTestId('faq-accordion-content-4')).toHaveTextContent(/Check the cited passage in context/i);
 
       // Close 2
       fireEvent.click(triggers[2]);
@@ -434,7 +434,7 @@ describe('Challenger Empirical Stress-Test: Hero Preview Card & FAQ Accordions',
       // Open 1
       fireEvent.click(triggers[1]);
       expect(triggers[1]).toHaveAttribute('aria-expanded', 'true');
-      expect(screen.getByTestId('faq-accordion-content-1')).toHaveTextContent(/Standard chat AIs rely on pre-trained weights/i);
+      expect(screen.getByTestId('faq-accordion-content-1')).toHaveTextContent(/StudyLM searches the sources you select/i);
     });
 
     it('adversarial_test_unhandled_keys_do_not_hijack_focus', () => {

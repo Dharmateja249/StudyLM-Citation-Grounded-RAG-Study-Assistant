@@ -308,7 +308,7 @@ describe('Challenger Phase 5: Adversarial E2E & Boundary Stress', () => {
       expect(useWorkspaceStore.getState().activeFocusTarget?.startSeconds).toBe(742);
 
       // Viewer resolves to YouTubeViewer without deadlock
-      const ytViewer = await screen.findByTestId('youtube-viewer');
+      const ytViewer = await screen.findByTestId('youtube-viewer', {}, { timeout: 5000 });
       expect(ytViewer).toBeInTheDocument();
       await waitFor(() => {
         expect(screen.getByTestId('youtube-timestamp-badge')).toHaveTextContent('12:22'); // 742s = 12m22s

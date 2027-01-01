@@ -20,6 +20,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.tasks.dispatch import stage_job
 from app.database import get_session
 from app.models import User, Notebook, Source, Message
 from app.services.auth_service import get_current_user
@@ -267,7 +268,10 @@ async def delete_notebook(
         current_user.last_active_notebook_id = None
         session.add(current_user)
 
+    staged = await stage_job(session, "cleanup_notebook_task", notebook.id)
     await session.commit()
+    if staged:
+        return {"status": "deleting", "id": notebook_id}
 
     # Enqueue background cascading sweeper task (STOR-07)
     try:

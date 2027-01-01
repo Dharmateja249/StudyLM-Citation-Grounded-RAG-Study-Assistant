@@ -456,7 +456,7 @@ def test_live_immediate_abort_on_invalid_credentials(live_settings):
     )
 
     # 3. Invalid Google Gemini API Key
-    bad_gemini_client = genai.Client(api_key="AIzaSy_FAKE_CHALLENGER_KEY_INVALID_0000000000")
+    bad_gemini_client = genai.Client(api_key="invalid-gemini-key-for-negative-test")
     with pytest.raises((APIError, Exception)) as gem_exc:
         bad_gemini_client.models.embed_content(
             model=live_settings.GEMINI_EMBEDDING_MODEL,

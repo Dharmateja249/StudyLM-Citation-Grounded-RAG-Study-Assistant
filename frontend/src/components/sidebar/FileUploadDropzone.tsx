@@ -124,7 +124,7 @@ export function FileUploadDropzone({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-4 text-center transition-colors ${
+        className={`relative flex flex-col items-center justify-center rounded-2xl border border-dashed bg-primary/5 p-5 text-center transition-colors ${
           isDragging
             ? 'border-primary bg-primary/10'
             : isLocked

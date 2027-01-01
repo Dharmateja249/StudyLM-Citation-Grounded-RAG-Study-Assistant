@@ -42,7 +42,7 @@ export function MobileBottomNav({
       role="tablist"
       aria-label="Mobile Navigation"
       data-testid="mobile-bottom-nav"
-      className={`fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around border-t border-border bg-[#111318]/95 backdrop-blur-md px-2 py-1.5 md:hidden ${className}`}
+      className={`study-tabs fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around border-t border-border bg-[#111318]/95 backdrop-blur-md px-2 py-1.5 md:hidden ${className}`}
     >
       {tabs.map((tab) => {
         const Icon = tab.icon;
@@ -63,8 +63,8 @@ export function MobileBottomNav({
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted/30 font-medium'
             }`}
           >
-            <Icon className={`w-4 h-4 transition-transform ${isActive ? 'scale-110' : ''}`} />
-            <span className="text-[10px] tracking-tight">{tab.label}</span>
+            <Icon className={`w-5 h-5 transition-transform ${isActive ? 'scale-110' : ''}`} />
+            <span className="text-xs tracking-tight">{tab.label}</span>
           </button>
         );
       })}

@@ -57,6 +57,12 @@ export function NotebookSelector({
 
   const activeNotebook = notebooks.find((nb) => nb.id === activeNotebookId);
 
+  const startCreation = () => {
+    setIsOpen(false);
+    if (!token && !initialNotebooks) useWorkspaceStore.getState().setSignInModalOpen(true);
+    else setIsNewModalOpen(true);
+  };
+
   const handleSelectNotebook = (id: string) => {
     setActiveNotebookId(id);
     onNotebookSelect?.(id);
@@ -102,7 +108,7 @@ export function NotebookSelector({
           onClick={() => setIsOpen(!isOpen)}
           aria-expanded={isOpen}
           aria-label="Select Notebook"
-          className="flex flex-1 items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-left text-sm font-semibold shadow-sm hover:bg-accent/10 transition-colors"
+          className="flex min-w-0 flex-1 items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-left text-sm font-semibold shadow-sm hover:bg-accent/10 transition-colors"
           data-testid="notebook-switcher-btn"
         >
           <div className="flex items-center gap-2 min-w-0">
@@ -121,7 +127,7 @@ export function NotebookSelector({
         {/* Quick New Notebook Button */}
         <button
           type="button"
-          onClick={() => setIsNewModalOpen(true)}
+          onClick={startCreation}
           title="New Notebook"
           aria-label="New Notebook"
           className="rounded-lg border border-border bg-card p-2 text-muted-foreground hover:bg-primary/10 hover:text-primary transition-colors"
@@ -220,10 +226,7 @@ export function NotebookSelector({
           <div className="mt-1 border-t border-border pt-1">
             <button
               type="button"
-              onClick={() => {
-                setIsOpen(false);
-                setIsNewModalOpen(true);
-              }}
+              onClick={startCreation}
               className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-primary hover:bg-primary/10"
               data-testid="dropdown-new-notebook-btn"
             >

@@ -215,31 +215,14 @@ def upsert_chunk_points(
     collection_name: str,
     points: List[models.PointStruct],
 ) -> None:
-    """
-    Upserts document chunk points into local embedded Qdrant and target client.
-    """
-    # 1. Mirror points into local embedded Qdrant for offline / fallback resilience
+    """Publish to the configured index before updating the optional local mirror."""
+    client.upsert(collection_name=collection_name, points=points, wait=True)
     try:
-        local_c = get_local_qdrant_client()
-        local_c.upsert(
-            collection_name=collection_name,
-            points=points,
-            wait=True,
-        )
-    except Exception as local_exc:
-        logger.warning(f"Local Qdrant upsert mirror error: {local_exc}")
-
-    # 2. Upsert to primary client
-    try:
-        client.upsert(
-            collection_name=collection_name,
-            points=points,
-            wait=True,
-        )
+        mirror = get_local_qdrant_client()
+        if mirror is not client:
+            mirror.upsert(collection_name=collection_name, points=points, wait=True)
     except Exception as exc:
-        logger.warning(f"Primary Qdrant upsert encountered error ({exc}); local mirror preserved.")
-        if get_settings().ENVIRONMENT == "testing":
-            raise
+        logger.warning("Local Qdrant upsert mirror error: %s", exc)
 
 
 def delete_tenant_vectors(

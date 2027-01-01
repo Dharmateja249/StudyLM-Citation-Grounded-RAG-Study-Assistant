@@ -164,7 +164,27 @@ async def init_db() -> None:
     async with target_engine.begin() as conn:
         if IS_SQLITE:
             await conn.execute(text("PRAGMA foreign_keys = ON;"))
+        else:
+            # Serialize first boot across API replicas.
+            await conn.execute(text("SELECT pg_advisory_xact_lock(hashtext('studylm.tables'))"))
         await conn.run_sync(SQLModel.metadata.create_all)
+
+    if not IS_SQLITE and settings.ENVIRONMENT != "testing":
+        # Use a direct DSN to the same database. Install bundled DDL once,
+        # in the same transaction as the lock and existence check.
+        import psycopg
+        from procrastinate.schema import SchemaManager
+
+        async with await psycopg.AsyncConnection.connect(
+            settings.effective_procrastinate_database_url, connect_timeout=10
+        ) as db:
+            await db.execute("SELECT pg_advisory_xact_lock(hashtext('studylm.queue'))")
+            cursor = await db.execute("SELECT to_regclass('procrastinate_jobs')")
+            if (await cursor.fetchone())[0] is None:
+                await db.execute(SchemaManager.get_schema())
+        # Mutations and job insertion share one transaction on the app connection.
+        async with engine.connect() as conn:
+            await conn.execute(text("SELECT 1 FROM procrastinate_jobs LIMIT 0"))
 
 
 async def close_db() -> None:

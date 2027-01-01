@@ -321,9 +321,6 @@ class StorageService:
         else:
             data = file_bytes
 
-        # Persist locally so system is resilient against remote storage outages
-        self._save_local(storage_key, data)
-
         def _do_upload() -> None:
             try:
                 self.client.put_object(
@@ -333,15 +330,11 @@ class StorageService:
                     ContentType=content_type,
                 )
             except (BotoCoreError, ClientError) as exc:
-                logger.warning(f"Remote R2/S3 upload failed for key {storage_key} ({exc}); local copy preserved.")
-                if self.settings.ENVIRONMENT == "testing":
-                    raise StorageServiceError(f"R2 upload failed: {exc}", is_retryable=True) from exc
+                raise StorageServiceError("Remote upload failed", is_retryable=True) from exc
+            # Publish the cache only after the durable write succeeds.
+            self._save_local(storage_key, data)
 
-        try:
-            await asyncio.to_thread(_do_upload)
-        except StorageServiceError:
-            if self.settings.ENVIRONMENT == "testing":
-                raise
+        await asyncio.to_thread(_do_upload)
         return storage_key
 
     # ------------------------------------------------------------------------

@@ -22,7 +22,7 @@ export interface WorkspaceState {
   isOnboardingOpen: boolean;
 
   // View Navigation
-  currentView: 'workspace' | 'landing' | null;
+  currentView: 'workspace' | 'landing' | 'notebooks' | null;
 
   // Phase 4 Source Scope & Citations
   selectedSourceIds: string[];
@@ -47,7 +47,7 @@ export interface WorkspaceState {
   setOnboardingOpen: (open: boolean) => void;
 
   // View Navigation Actions
-  setCurrentView: (view: 'workspace' | 'landing' | null) => void;
+  setCurrentView: (view: 'workspace' | 'landing' | 'notebooks' | null) => void;
 
   // Phase 4 Actions
   setSelectedSourceIds: (ids: string[]) => void;
@@ -125,7 +125,7 @@ function getMonotonicTimestamp(): number {
 
 const initialPanelSizes = getInitialPanelSizes();
 
-export const useWorkspaceStore = create<WorkspaceState>((set) => ({
+export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   activeNotebookId: safeStorage.getItem(NOTEBOOK_KEY),
   activeSourceId: null,
   activeFocusTarget: null,
@@ -143,6 +143,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
   activeCitations: [],
 
   setActiveNotebookId: (id) => {
+    const changed = get().activeNotebookId !== id;
+    if (changed) safeStorage.removeItem(SOURCE_KEY);
     if (id) {
       safeStorage.setItem(NOTEBOOK_KEY, id);
     } else {
@@ -152,6 +154,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
     // Switching notebooks clears active source and citations from prior notebook
     set({
       activeNotebookId: id,
+      ...(changed && { selectedSourceIds: [], totalSourceCount: 0, isScopeCleared: false }),
       activeSourceId: null,
       activeFocusTarget: null,
       activeCitations: [],
@@ -254,3 +257,9 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
     });
   },
 }));
+
+export function navigateTo(view: NonNullable<WorkspaceState['currentView']>) {
+  useWorkspaceStore.getState().setCurrentView(view);
+  window.history.pushState({}, '', '/?view=' + view);
+  window.scrollTo(0, 0);
+}

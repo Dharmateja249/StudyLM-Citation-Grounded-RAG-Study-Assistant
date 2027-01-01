@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandMark } from '../BrandMark';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { X, Sparkles, Loader2, Lock, User as UserIcon, Eye, EyeOff } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
@@ -50,9 +51,17 @@ export function SignInModal({
 
   // Focus management: autofocus close button on mount/open
   useEffect(() => {
-    if (isModalOpen) {
-      closeBtnRef.current?.focus();
-    }
+    if (!isModalOpen) return;
+    const trigger = document.activeElement;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeBtnRef.current?.focus();
+    return () => {
+      document.body.style.overflow = overflow;
+      if (trigger instanceof HTMLElement && trigger.isConnected) {
+        trigger.focus({ preventScroll: true });
+      }
+    };
   }, [isModalOpen]);
 
   // Keyboard navigation & focus trapping
@@ -165,7 +174,7 @@ export function SignInModal({
       {/* Backdrop Blur Overlay */}
       <div
         data-testid="signin-modal-backdrop"
-        className="fixed inset-0 bg-[#111318]/90 backdrop-blur-md cursor-pointer transition-opacity"
+        className="fixed inset-0 bg-background/75 backdrop-blur-md cursor-pointer transition-opacity"
         onClick={handleClose}
       />
 
@@ -190,8 +199,8 @@ export function SignInModal({
 
         {/* Brand Indicator */}
         <div className="flex items-center gap-2.5 mb-5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#8B83FF] shadow-[0_0_8px_#8B83FF]" />
-          <span className="text-sm font-semibold tracking-wide text-[#F3F4F6] uppercase">StudyLM</span>
+          <BrandMark />
+          <span className="text-xl font-bold tracking-tight text-foreground">StudyLM</span>
         </div>
 
         {/* Title & Description */}
@@ -199,8 +208,8 @@ export function SignInModal({
           <h2 id="signin-modal-title" className="text-2xl font-bold tracking-tight text-[#F3F4F6]">
             Sign In to StudyLM
           </h2>
-          <p id="signin-modal-description" className="mt-1.5 text-xs text-[#A1A6B3]">
-            Continue to your grounded study workspace with verified citations.
+          <p id="signin-modal-description" className="mt-1.5 text-sm text-[#A1A6B3]">
+            Continue to your grounded study workspace.
           </p>
         </div>
 
@@ -224,7 +233,7 @@ export function SignInModal({
                 autoComplete="username"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="e.g. student_42 or alex@university.edu"
+                placeholder="Username or email address"
                 disabled={isSubmitting}
                 className="w-full rounded-xl border border-[#30343E] bg-[#191C23] pl-10 pr-4 py-2.5 text-sm text-[#F3F4F6] placeholder:text-[#737B8C] focus:outline-none focus:ring-2 focus:ring-[#8B83FF] focus:border-transparent transition-all"
               />
@@ -286,7 +295,7 @@ export function SignInModal({
                 <span>Signing In...</span>
               </>
             ) : (
-              <span>Sign In with Credentials</span>
+              <span>Sign in</span>
             )}
           </button>
         </form>
@@ -335,7 +344,7 @@ export function SignInModal({
           <span className="text-[#8B83FF] font-medium">
             Sign up with Google above
           </span>{' '}
-          to initialize your account and create your login credentials.
+          to create your first notebook.
         </p>
 
         {/* Optional Dev / Demo Sign-In (Rendered strictly when showDevSignInProp is passed) */}

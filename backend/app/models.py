@@ -14,7 +14,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
 from sqlalchemy import (
     Boolean,
     Column,
@@ -570,6 +570,17 @@ class SourceRead(BaseModel):
     summary_status: str
     created_at: datetime
 
+    @model_validator(mode="after")
+    def flag_legacy_unindexed_video(self):
+        # Map obsolete rows to a supported UI state without modifying the ORM source.
+        if self.source_type == "youtube" and self.status == "completed" and not self.active_ingest_run_id:
+            self.status = "error"
+            self.error_code = self.error_code or "ERR_YT_NOT_INDEXED"
+            self.error_message = self.error_message or (
+                "This older video has no searchable transcript. Import the video again to index it."
+            )
+        return self
+
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -585,3 +596,16 @@ class QueryResponse(BaseModel):
     answer: str
     citations: List[ResolvedCitation] = []
     refusal: bool = False
+
+
+class ReviewDeck(SQLModel, table=True):
+    """One saved deck per source selection. Any source deletion removes its decks."""
+    id: str = Field(primary_key=True)
+    notebook_id: str = Field(foreign_key="notebook.id", ondelete="CASCADE", index=True)
+    user_id: str = Field(foreign_key="user.id", ondelete="CASCADE")
+    source_0: str = Field(foreign_key="source.id", ondelete="CASCADE", index=True)
+    source_1: Optional[str] = Field(default=None, foreign_key="source.id", ondelete="CASCADE", index=True)
+    source_2: Optional[str] = Field(default=None, foreign_key="source.id", ondelete="CASCADE", index=True)
+    source_3: Optional[str] = Field(default=None, foreign_key="source.id", ondelete="CASCADE", index=True)
+    version: str
+    cards: str = Field(sa_column=Column(Text, nullable=False))

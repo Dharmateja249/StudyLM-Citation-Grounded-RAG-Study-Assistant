@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandMark } from '../BrandMark';
 import React, { useState, useRef, useEffect } from 'react';
 import { Menu, X, ArrowUpRight, LogOut, ChevronDown, LayoutDashboard, KeyRound } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
@@ -24,11 +25,22 @@ export function LandingNavbar({
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
   const [isCredsModalOpen, setIsCredsModalOpen] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const accountMenuRef = useRef<HTMLDivElement | null>(null);
 
   const { user, logout } = useAuthStore();
 
   useEffect(() => {
+    if (!mobileMenuOpen && !isAccountMenuOpen) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        if (mobileMenuOpen) toggleRef.current?.focus();
+        if (isAccountMenuOpen) accountMenuRef.current?.querySelector('button')?.focus();
+        setMobileMenuOpen(false);
+        setIsAccountMenuOpen(false);
+      }
+    }
+    document.addEventListener('keydown', onKey);
     function handleClickOutside(event: MouseEvent) {
       if (accountMenuRef.current && !accountMenuRef.current.contains(event.target as Node)) {
         setIsAccountMenuOpen(false);
@@ -36,9 +48,17 @@ export function LandingNavbar({
     }
     if (isAccountMenuOpen) {
       document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
     }
-  }, [isAccountMenuOpen]);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isAccountMenuOpen, mobileMenuOpen]);
+
+  function closeMobileMenu() {
+    toggleRef.current?.focus({ preventScroll: true });
+    setMobileMenuOpen(false);
+  }
 
   const navLinks = [
     { label: 'How it works', href: '#how-it-works' },
@@ -55,7 +75,7 @@ export function LandingNavbar({
     <header
       role="banner"
       data-testid="landing-navbar"
-      className="sticky top-0 z-50 w-full backdrop-blur-md bg-[#191C23]/80 border-b border-[#30343E] transition-colors"
+      className="site-nav sticky top-0 z-50 w-full backdrop-blur-md bg-[#191C23]/80 border-b border-[#30343E] transition-colors"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Brand Logo */}
@@ -63,7 +83,7 @@ export function LandingNavbar({
           href="#"
           className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-[#F3F4F6] hover:opacity-90 transition-opacity"
         >
-          <span className="w-2.5 h-2.5 rounded-full bg-[#8B83FF] shadow-[0_0_8px_#8B83FF] animate-pulse" />
+          <BrandMark />
           <span>StudyLM</span>
         </a>
 
@@ -245,9 +265,12 @@ export function LandingNavbar({
           <button
             type="button"
             data-testid="navbar-mobile-toggle"
+            ref={toggleRef}
+            aria-expanded={mobileMenuOpen}
+            aria-controls={mobileMenuOpen ? 'mobile-navigation' : undefined}
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="p-2 rounded-lg text-[#A1A6B3] hover:text-[#F3F4F6] hover:bg-[#242238] transition-colors"
+            className="mobile-toggle p-2 rounded-lg text-[#A1A6B3] hover:text-[#F3F4F6] hover:bg-[#242238] transition-colors"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -256,7 +279,7 @@ export function LandingNavbar({
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-[#30343E] bg-[#111318] px-4 pt-3 pb-6 space-y-4">
+        <div id="mobile-navigation" role="navigation" aria-label="Mobile navigation" className="md:hidden border-t border-[#30343E] bg-[#111318] px-4 pt-3 pb-6 space-y-4">
           <div className="flex flex-col space-y-3">
             {navLinks.map((link) => (
               <a
@@ -302,7 +325,7 @@ export function LandingNavbar({
                   type="button"
                   data-testid="navbar-mobile-workspace-btn"
                   onClick={() => {
-                    setMobileMenuOpen(false);
+                    closeMobileMenu();
                     onOpenWorkspace?.();
                   }}
                   className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-[#8B83FF] text-[#191C23] hover:bg-[#7A72F0] transition-colors cursor-pointer"
@@ -315,7 +338,7 @@ export function LandingNavbar({
                   type="button"
                   data-testid="navbar-mobile-credentials-btn"
                   onClick={() => {
-                    setMobileMenuOpen(false);
+                    closeMobileMenu();
                     setIsCredsModalOpen(true);
                   }}
                   className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-[#30343E] text-[#F3F4F6] hover:bg-[#242238] transition-colors cursor-pointer"
@@ -328,7 +351,7 @@ export function LandingNavbar({
                   type="button"
                   data-testid="navbar-mobile-logout-btn"
                   onClick={() => {
-                    setMobileMenuOpen(false);
+                    closeMobileMenu();
                     logout();
                   }}
                   className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors cursor-pointer"
@@ -343,7 +366,7 @@ export function LandingNavbar({
                   type="button"
                   data-testid="navbar-mobile-signin-btn"
                   onClick={() => {
-                    setMobileMenuOpen(false);
+                    closeMobileMenu();
                     onSignInClick?.();
                   }}
                   className="w-full text-center px-4 py-2.5 rounded-xl text-sm font-medium border border-[#30343E] text-[#F3F4F6] hover:bg-[#242238] transition-colors"
@@ -354,7 +377,7 @@ export function LandingNavbar({
                   type="button"
                   data-testid="navbar-mobile-get-started-btn"
                   onClick={() => {
-                    setMobileMenuOpen(false);
+                    closeMobileMenu();
                     (onGetStarted || onSignInClick)?.();
                   }}
                   className="w-full text-center px-4 py-2.5 rounded-xl text-sm font-medium bg-[#8B83FF] text-[#191C23] hover:bg-[#7A72F0] transition-colors"

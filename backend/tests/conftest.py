@@ -21,7 +21,7 @@ import pytest
 import pytest_asyncio
 from fastapi.testclient import TestClient
 from httpx import ASGITransport, AsyncClient
-from jose import jwt
+import jwt
 from qdrant_client import QdrantClient
 from qdrant_client.http import models as qmodels
 from sqlalchemy import event, text
@@ -511,3 +511,16 @@ def mock_embedding_vector() -> List[float]:
 
 
 
+
+
+@pytest.fixture(scope="session", autouse=True)
+def isolated_qdrant_mirror(tmp_path_factory):
+    """Keep offline worker writes out of the developer's local vector store."""
+    from app.services import qdrant_service as vectors
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(vectors, "LOCAL_QDRANT_DIR", str(tmp_path_factory.mktemp("mirror")))
+        patch.setattr(vectors, "_local_qdrant_client", None)
+        yield
+        if vectors._local_qdrant_client is not None:
+            vectors._local_qdrant_client.close()

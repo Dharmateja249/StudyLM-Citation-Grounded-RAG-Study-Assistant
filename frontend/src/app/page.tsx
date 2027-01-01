@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuthStore } from '@/stores/authStore';
-import { useWorkspaceStore } from '@/stores/workspaceStore';
+import { NotebookDashboard } from '@/components/NotebookDashboard';
+import { navigateTo, useWorkspaceStore } from '@/stores/workspaceStore';
 import { WorkspaceShell } from '@/components/layout/WorkspaceShell';
 import { LandingPage } from '@/components/landing/LandingPage';
 import { SignInModal } from '@/components/auth/SignInModal';
@@ -26,45 +27,32 @@ export default function Home() {
 
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
-      const token = params.get('token');
-      const userId = params.get('user_id');
-      const email = params.get('email');
-      const name = params.get('name');
-      const avatar = params.get('avatar');
+      const completed = params.get('oauth') === 'complete';
       const viewParam = params.get('view');
 
-      if (token) {
-        setSession(token, {
-          id: userId || 'google-user',
-          email: email || 'user@studylm.ai',
-          name: name || 'Google User',
-          avatar_url: avatar || undefined,
-          is_active: true,
-          created_at: new Date().toISOString(),
-        });
-        setCurrentView('workspace');
+      if (completed) {
         window.history.replaceState({}, '', window.location.pathname);
-
-        // Fetch verified profile from backend to inspect has_credentials
+        // Only persist a public marker. The session token stays in an HttpOnly cookie.
+        useAuthStore.getState().setToken('cookie-session');
         apiClient.getProfile().then((profile) => {
-          setSession(token, profile);
-          if (!profile.has_credentials) {
-            setOnboardingOpen(true);
-          }
+          setSession('cookie-session', profile);
+          navigateTo('notebooks');
+          if (!profile.has_credentials) setOnboardingOpen(true);
         }).catch(() => {
-          setOnboardingOpen(true);
+          useAuthStore.getState().handleExpiredSession();
+          setSignInModalOpen(true);
         });
       } else if (viewParam === 'landing' || viewParam === 'home') {
         setCurrentView('landing');
-      } else if (viewParam === 'workspace') {
-        setCurrentView('workspace');
+      } else if (viewParam === 'workspace' || viewParam === 'notebooks') {
+        setCurrentView(useAuthStore.getState().isAuthenticated ? viewParam : 'landing');
       }
 
       // Always keep stored user profile (has_credentials, username) synchronized with backend
       const existingToken = useAuthStore.getState().token;
-      if (!token && existingToken) {
+      if (!completed && existingToken) {
         apiClient.getProfile().then((profile) => {
-          setSession(existingToken, profile);
+          if (useAuthStore.getState().token === existingToken) setSession(existingToken, profile);
         }).catch(() => {});
       }
 
@@ -73,15 +61,17 @@ export default function Home() {
         const v = currentParams.get('view');
         if (v === 'landing' || v === 'home') {
           setCurrentView('landing');
-        } else if (v === 'workspace') {
-          setCurrentView('workspace');
+        } else if (v === 'workspace' || v === 'notebooks') {
+          setCurrentView(useAuthStore.getState().isAuthenticated ? v : 'landing');
+        } else {
+          setCurrentView(null);
         }
       };
 
       window.addEventListener('popstate', handlePopState);
       return () => window.removeEventListener('popstate', handlePopState);
     }
-  }, [setSession, setCurrentView, setOnboardingOpen]);
+  }, [setSession, setCurrentView, setOnboardingOpen, setSignInModalOpen]);
 
   // Respect currentView selection; if explicitly 'landing', always show landing page regardless of auth status
   const isLandingView =
@@ -89,37 +79,11 @@ export default function Home() {
     currentView === 'landing' ||
     (!isAuthenticated && currentView !== 'workspace');
 
-  const handleOpenWorkspace = () => {
-    setCurrentView('workspace');
-    if (typeof window !== 'undefined') {
-      window.history.pushState({}, '', '/');
-    }
-  };
-
-  const handleSignInClick = () => {
-    setSignInModalOpen(true);
-  };
-
+  const handleOpenWorkspace = () => navigateTo('workspace');
+  const handleSignInClick = () => setSignInModalOpen(true);
   const handleGetStarted = () => {
-    if (!isAuthenticated) {
-      if (process.env.NODE_ENV === 'test') {
-        setSession('demo-jwt-token-alex-student', {
-          id: 'usr-default-001',
-          email: 'student@university.edu',
-          name: 'Alex Student',
-          avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=face',
-          is_active: true,
-          created_at: new Date().toISOString(),
-        });
-      } else {
-        setSignInModalOpen(true);
-        return;
-      }
-    }
-    setCurrentView('workspace');
-    if (typeof window !== 'undefined') {
-      window.history.pushState({}, '', '/');
-    }
+    if (isAuthenticated) navigateTo('notebooks');
+    else handleSignInClick();
   };
 
   return (
@@ -133,6 +97,15 @@ export default function Home() {
           onGetStarted={handleGetStarted}
           onExploreDemo={handleOpenWorkspace}
         />
+      ) : currentView === 'notebooks' ? (
+        <NotebookDashboard
+          key={user?.id}
+          onHome={() => navigateTo('landing')}
+          onOpen={id => {
+            useWorkspaceStore.getState().setActiveNotebookId(id);
+            handleOpenWorkspace();
+          }}
+        />
       ) : (
         <WorkspaceShell />
       )}
@@ -143,10 +116,7 @@ export default function Home() {
         onClose={() => setSignInModalOpen(false)}
         onSuccess={() => {
           setSignInModalOpen(false);
-          setCurrentView('workspace');
-          if (typeof window !== 'undefined') {
-            window.history.pushState({}, '', '/');
-          }
+          navigateTo('notebooks');
         }}
         onDemoSignInSuccess={() => {
           setSignInModalOpen(false);
@@ -158,10 +128,7 @@ export default function Home() {
         onClose={() => setOnboardingOpen(false)}
         onComplete={() => {
           setOnboardingOpen(false);
-          setCurrentView('workspace');
-          if (typeof window !== 'undefined') {
-            window.history.pushState({}, '', '/');
-          }
+          navigateTo('notebooks');
         }}
       />
     </>

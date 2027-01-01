@@ -295,6 +295,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   logout: () => {
+    if (get().token === 'cookie-session') {
+      void fetch('/api/auth/logout', {
+        method: 'POST', headers: { Authorization: 'Bearer cookie-session' },
+      }).catch(() => set({ authError: 'Could not end the server session.' }));
+    }
     safeStorage.removeItem(STORAGE_KEY);
     safeStorage.removeItem(USER_STORAGE_KEY);
     // Mandatory cross-tenant state purge

@@ -52,10 +52,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import select
 
 from app.config import get_settings
+from app.tasks.dispatch import stage_job
 from app.database import IS_SQLITE, get_session
 from app.models import Notebook, Source, SourceRead, User
 from app.services.auth_service import get_current_user
 from app.services.storage_service import (
+    StorageServiceError,
     StorageService,
     get_page_cache_path,
     get_storage_service,
@@ -231,7 +233,10 @@ async def _execute_source_upload(
     )
     content_type = file.content_type or "application/pdf"
 
-    await storage_service.upload_file(file_bytes, storage_key, content_type)
+    try:
+        await storage_service.upload_file(file_bytes, storage_key, content_type)
+    except StorageServiceError as exc:
+        raise HTTPException(status_code=503, detail="Source storage unavailable. Retry later.") from exc
 
     async def _purge_uploaded_orphan() -> None:
         try:
@@ -299,8 +304,8 @@ async def _execute_source_upload(
     session.add(source)
 
     try:
+        staged = await stage_job(session, "ingest_source_task", source.id)
         await session.commit()
-        await session.refresh(source)
     except Exception as db_exc:
         # STOR-10: Immediate atomic cleanup on DB error
         await session.rollback()
@@ -310,6 +315,9 @@ async def _execute_source_upload(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Database transaction failed during source creation. Upload was aborted and cleaned up.",
         ) from db_exc
+
+    if staged:
+        return source
 
     # 7. Enqueue Ingestion Task (STOR-03) without duplicate execution
     deferred = False
@@ -585,7 +593,10 @@ async def create_youtube_source(
         created_at=datetime.now(timezone.utc),
     )
     session.add(source)
+    staged = await stage_job(session, "ingest_source_task", source.id)
     await session.commit()
+    if staged:
+        return source
     await session.refresh(source)
 
     deferred = False
@@ -682,7 +693,10 @@ async def delete_source(
 
     source.status = "deleting"
     session.add(source)
+    staged = await stage_job(session, "delete_source_task", source.id)
     await session.commit()
+    if staged:
+        return {"status": "deleting", "id": source_id}
 
     # Enqueue Phase 2 asynchronous purge task with queue serialization lock (STOR-03)
     try:
@@ -835,9 +849,8 @@ async def stream_source(
 async def render_source_page(
     source_id: str,
     page_number: int,
-    token: Optional[str] = None,
     dpi: int = 150,
-    request: Request = None,
+    current_user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
     storage_service: StorageService = Depends(get_storage_service),
 ):
@@ -846,39 +859,6 @@ async def render_source_page(
     Enforces strict JWT authentication, active user status, and tenant isolation (SEC-02).
     Uses PyMuPDF (fitz) for sub-millisecond, razor-sharp rendering.
     """
-    # 1. Resolve and validate user token (mandatory)
-    auth_header = request.headers.get("Authorization") if request else None
-    user_token = None
-    if auth_header and auth_header.startswith("Bearer "):
-        user_token = auth_header[7:].strip()
-    elif token:
-        user_token = token.strip()
-
-    if not user_token:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Not authenticated",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-
-    from app.services.auth_service import decode_access_token
-    payload = decode_access_token(user_token)
-    user_id = payload.get("sub")
-    if not user_id:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Could not validate credentials",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-
-    current_user = await session.get(User, user_id)
-    if not current_user or not current_user.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User not found or deactivated",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-
     stmt = select(Source).where(
         Source.id == source_id,
         Source.user_id == current_user.id,
@@ -954,7 +934,7 @@ async def render_source_page(
             page_num: int,
             render_dpi: int,
         ) -> bytes:
-            import fitz
+            import pymupdf as fitz
             doc = fitz.open(pdf_path) if pdf_path else fitz.open(stream=pdf_data, filetype="pdf")
             try:
                 page_idx = page_num - 1
