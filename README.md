@@ -24,7 +24,7 @@ Ask questions about PDFs and YouTube lectures, open the passage behind an answer
 
 [Load measurements and live checks](docs/phase-13-readiness.md) · [Frontend verification](docs/phase-14-polish.md) · [Earlier QA findings](docs/full-qa-load-report.md)
 
-**Release status.** The standalone frontend built successfully. The six-service smoke test used custom runtime mounts. A clean build and smoke test with the standard Dockerfiles remain open. See the [private release rehearsal and rollout guide](docs/phase-16-release.md).
+**Release status.** The [GitHub Actions release job](https://github.com/Dharmateja249/StudyLM-Citation-Grounded-RAG-Study-Assistant/actions/runs/53205744595/job/164762940959) built the standard Docker images and verified six healthy services on an isolated runner. Public HTTPS and live provider configuration require separate checks. See the [private release rehearsal and rollout guide](docs/phase-16-release.md).
 
 ## Answer grounding
 
@@ -50,20 +50,57 @@ The benchmark supplies a deterministic marker for the first passage to the citat
 
 ## Architecture
 
-![Caddy routes browser requests to Next.js and FastAPI. PostgreSQL queues jobs for workers that use object storage, Qdrant and Gemini.](docs/diagrams/runtime.svg)
+[Request routing](#request-routing) · [Source indexing](#source-indexing) · [Answer verification](#answer-verification) · [Data model](#data-model)
 
-Caddy routes API requests to FastAPI and serves the UI through Next.js. Outside testing, the [API lifespan](backend/app/main.py) starts a supervised worker. [Compose](docker-compose.yml) also runs a separate worker. Include both when budgeting database connections.
+Select a diagram to open the full-size SVG. The deployment view shows the intended production topology. The remaining views trace the code paths and data contracts.
 
-### From question to evidence
+### Request routing
 
-![Notebook-scoped search and reranking feed extractive or generated answers. Evidence checks can reject unsupported claims.](docs/diagrams/evidence.svg)
+The [production overlay](ops/production.yml) exposes only Caddy on host loopback. A host TLS proxy forwards traffic to Caddy, which sends pages to Next.js and API requests to FastAPI.
 
-Follow the [query routes](backend/app/routers/query.py), [reranker](backend/app/services/rerank_service.py) and [citation resolver](backend/app/services/citation_service.py). The diagram shows the ranked question path. [Editable diagrams](docs/diagrams/)
+[![Browser traffic through the TLS proxy and Caddy to Next.js and FastAPI, with PostgreSQL jobs, worker processes, storage and model services](docs/diagrams/runtime.svg)](docs/diagrams/runtime.svg)
 
-- **Ingestion** stores the object before acknowledging a new source. PostgreSQL queues ingestion in the same transaction as the source record. A failed remote write returns HTTP 503 without publishing a local cache entry.
-- **Retrieval** scopes chunks by user, notebook and active ingestion run. The resolver maps citation markers back to stored sentences, PDF boxes or timestamps. JSON and server-sent event routes support answers and refusals.
-- **Concurrency** uses a conditional PostgreSQL upsert for quota consumption. Before the fix, 13–15 requests could take the last slot. Source locks serialize ingestion and cleanup for the same source.
-- **Authentication** uses PyJWT for signed sessions and validates OAuth state and the configured callback. Browser redirects use an HttpOnly session cookie and an explicit request header. Password and direct ID-token clients still use bearer tokens.
+Outside testing, the [API lifespan](backend/app/main.py) starts a supervised worker. [Compose](docker-compose.yml) also runs a separate worker. Both consume PostgreSQL jobs, so include both in the connection budget. The [optional monitoring stack](ops/observability.yml) tracks API latency and pool usage.
+
+[Gateway routes](frontend/docker/Caddyfile) · [Session handling](backend/app/routers/auth.py) · [Database setup](backend/app/database.py)
+
+### Source indexing
+
+HTTP `201` confirms the PDF has been stored and its job queued. The source becomes searchable when a worker publishes its active run ID. During a PDF reindex, the previous run stays available if the replacement fails.
+
+[![PDF upload sequence across the browser, API, PostgreSQL, worker, storage, Gemini and Qdrant, including rollback and concurrent deletion.](docs/diagrams/ingestion.svg)](docs/diagrams/ingestion.svg)
+
+YouTube sources use the same queue. The worker checks video eligibility and extracts timestamped captions in place of PDF pages.
+
+For PDFs, the API checks ownership and capacity again after writing the PDF. If that second check fails, it attempts to remove the uploaded object. Ingestion and source deletion share a per-source lock so those tasks cannot run concurrently for the same source.
+
+[Upload routes](backend/app/routers/sources.py) · [Transactional dispatch](backend/app/tasks/dispatch.py) · [Ingestion worker](backend/app/tasks/ingestion_tasks.py) · [Cleanup tasks](backend/app/tasks/cleanup_tasks.py)
+
+### Answer verification
+
+For a question such as “Where must the commit record be flushed?”, retrieval selects candidate passages. The citation resolver then links the answer to a sentence and its location in the original material.
+
+[![Ranked question flow from authorization and scoped retrieval through BM25, FlashRank, Gemini and citation checks to a highlighted PDF passage, video timestamp or refusal](docs/diagrams/evidence.svg)](docs/diagrams/evidence.svg)
+
+| Request | Vector search limit | Passage selection |
+| --- | ---: | --- |
+| Standard question | 20 | Rerank and keep up to 5 |
+| 10-mark exam answer | 20 | Rerank and keep up to 8 |
+| Summary or 20-mark exam answer | 25 | Take up to 12 and order by page or timestamp |
+
+When the reranker falls back to score fusion, it weights dense similarity at 60% and BM25 at 40%. The API checks numeric claims against linked quotes. A valid page reference alone cannot establish that every claim is supported.
+
+[Query routes](backend/app/routers/query.py) · [Reranking](backend/app/services/rerank_service.py) · [Answer generation](backend/app/services/answer_service.py) · [Citation resolution](backend/app/services/citation_service.py)
+
+### Data model
+
+The [SQLModel definitions](backend/app/models.py) connect three representations of the same evidence. PostgreSQL records the owner and active ingestion run. Qdrant holds the corresponding passages and sentence locations. The API returns the quote and coordinates needed to open the original source.
+
+[![Selected PostgreSQL keys, ownership constraints, review deck references, Qdrant chunk payload and resolved PDF or video citation](docs/diagrams/schema.svg)](docs/diagrams/schema.svg)
+
+The composite foreign key on `source` requires its notebook and owner to match the same `notebook` row. Qdrant cannot enforce a PostgreSQL constraint, so [vector retrieval](backend/app/services/qdrant_service.py) applies user, notebook and run filters explicitly.
+
+To edit the figures, update [the diagram source](docs/diagrams/render.py) and run `python docs/diagrams/render.py` from the repository root.
 
 <details>
 <summary>Product screenshots</summary>

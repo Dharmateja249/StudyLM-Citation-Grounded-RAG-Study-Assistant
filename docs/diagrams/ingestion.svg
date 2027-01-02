@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1198" viewBox="0 0 1000 1198" role="img" aria-labelledby="title description">
+<title id="title">PDF ingestion and index publication</title><desc id="description">Sequence diagram. Time runs downwards. Database transactions do not span remote storage or model calls.</desc>
+<marker id="m132d43" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#132d43"/></marker>
+<marker id="m1756a0" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#1756a0"/></marker>
+<marker id="m00685f" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#00685f"/></marker>
+<marker id="ma33726" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#a33726"/></marker>
+<marker id="m435b70" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#435b70"/></marker>
+<rect x="1" y="1" width="998" height="1196" fill="#ffffff" stroke="#abbecd" stroke-dasharray="none"/>
+<rect x="1" y="1" width="998" height="5" fill="#132d43" stroke="#132d43" stroke-dasharray="none"/>
+<text x="30" y="37" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="700" fill="#1756a0">STUDYLM   /   ENGINEERING REFERENCE</text>
+<text x="970" y="37" text-anchor="end" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="700" fill="#435b70">02  /  04</text>
+<text x="30" y="78" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="31" font-weight="700" fill="#132d43">PDF ingestion and index publication</text>
+<polyline points="30,98 970,98" fill="none" stroke="#abbecd" stroke-width="1.6" stroke-dasharray="none" marker-end="none"/>
+<rect x="25" y="121" width="122" height="40" fill="#132d43" stroke="#132d43" stroke-dasharray="none"/>
+<text x="86" y="147" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Browser</text>
+<polyline points="86,161 86,1110" fill="none" stroke="#abbecd" stroke-width="1.6" stroke-dasharray="5 4" marker-end="none"/>
+<rect x="176" y="121" width="122" height="40" fill="#132d43" stroke="#132d43" stroke-dasharray="none"/>
+<text x="237" y="147" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#ffffff">FastAPI</text>
+<polyline points="237,161 237,1110" fill="none" stroke="#abbecd" stroke-width="1.6" stroke-dasharray="5 4" marker-end="none"/>
+<rect x="344" y="121" width="122" height="40" fill="#132d43" stroke="#132d43" stroke-dasharray="none"/>
+<text x="405" y="147" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#ffffff">PostgreSQL</text>
+<polyline points="405,161 405,1110" fill="none" stroke="#abbecd" stroke-width="1.6" stroke-dasharray="5 4" marker-end="none"/>
+<rect x="513" y="121" width="122" height="40" fill="#132d43" stroke="#132d43" stroke-dasharray="none"/>
+<text x="574" y="147" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Worker</text>
+<polyline points="574,161 574,1110" fill="none" stroke="#abbecd" stroke-width="1.6" stroke-dasharray="5 4" marker-end="none"/>
+<rect x="686" y="121" width="122" height="40" fill="#132d43" stroke="#132d43" stroke-dasharray="none"/>
+<text x="747" y="147" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#ffffff">S3 / Gemini</text>
+<polyline points="747,161 747,1110" fill="none" stroke="#abbecd" stroke-width="1.6" stroke-dasharray="5 4" marker-end="none"/>
+<rect x="851" y="121" width="122" height="40" fill="#132d43" stroke="#132d43" stroke-dasharray="none"/>
+<text x="912" y="147" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Qdrant</text>
+<polyline points="912,161 912,1110" fill="none" stroke="#abbecd" stroke-width="1.6" stroke-dasharray="5 4" marker-end="none"/>
+<rect x="255" y="396" width="550" height="27" fill="#ffffff" stroke="none" stroke-dasharray="none"/>
+<rect x="434" y="489" width="335" height="122" fill="#ffffff" stroke="none" stroke-dasharray="none"/>
+<rect x="435" y="619" width="345" height="49" fill="#ffffff" stroke="none" stroke-dasharray="none"/>
+<rect x="34" y="800" width="360" height="52" fill="#ffffff" stroke="none" stroke-dasharray="none"/>
+<rect x="35" y="952" width="346" height="28" fill="#ffffff" stroke="none" stroke-dasharray="none"/>
+<rect x="34" y="1036" width="266" height="75" fill="#ffffff" stroke="none" stroke-dasharray="none"/>
+<rect x="24" y="181" width="952" height="33" fill="#edf5ff" stroke="none" stroke-dasharray="none"/>
+<text x="37" y="203" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="700" fill="#1756a0">A   /   Validate ownership and persist the original</text>
+<polyline points="86,253 237,253" fill="none" stroke="#132d43" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m132d43)"/>
+<text x="161.5" y="245" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#132d43">POST upload</text>
+<polyline points="237,296 405,296" fill="none" stroke="#132d43" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m132d43)"/>
+<text x="321.0" y="288" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#132d43">Check limits</text>
+<polyline points="237,339 747,339" fill="none" stroke="#132d43" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m132d43)"/>
+<text stroke="white" stroke-width="4" paint-order="stroke" x="492.0" y="331" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#132d43">S3 PUT  ·  validated PDF bytes</text>
+<polyline points="747,381 237,381" fill="none" stroke="#00685f" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#m00685f)"/>
+<text stroke="white" stroke-width="4" paint-order="stroke" x="492.0" y="373" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#00685f">S3 write result</text>
+<polyline points="237,420 86,420" fill="none" stroke="#a33726" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ma33726)"/>
+<text x="161.5" y="412" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#a33726">503 on failure</text>
+<text x="265" y="415" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#a33726">Stop here if the object write fails. No source has been queued.</text>
+<rect x="24" y="444" width="952" height="33" fill="#edf5ff" stroke="none" stroke-dasharray="none"/>
+<text x="37" y="466" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="700" fill="#1756a0">B   /   Publish the source and queue entry in one SQL transaction</text>
+<rect x="396" y="489" width="18" height="133" fill="#e5f6f1" stroke="#00685f" stroke-dasharray="none"/>
+<polyline points="237,515 405,515" fill="none" stroke="#132d43" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m132d43)"/>
+<text x="321.0" y="507" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#132d43">Lock notebook</text>
+<polyline points="237,558 405,558" fill="none" stroke="#132d43" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m132d43)"/>
+<text x="321.0" y="550" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#132d43">Insert source</text>
+<polyline points="237,601 405,601" fill="none" stroke="#132d43" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m132d43)"/>
+<text x="321.0" y="593" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#132d43">Defer job</text>
+<polyline points="405,643 237,643" fill="none" stroke="#00685f" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#m00685f)"/>
+<text x="321.0" y="635" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#00685f">Commit</text>
+<polyline points="237,681 86,681" fill="none" stroke="#00685f" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#m00685f)"/>
+<text x="161.5" y="673" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#00685f">201 processing</text>
+<text x="442" y="509" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="500" fill="#435b70">SELECT … FOR UPDATE</text>
+<text x="442" y="539" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="500" fill="#435b70">Recheck ownership and capacity</text>
+<text x="442" y="569" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="500" fill="#435b70">processing  ·  no active run yet</text>
+<text x="442" y="599" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="500" fill="#435b70">sources queue  /  source_{id} lock</text>
+<text x="442" y="638" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#a33726">If the transaction fails, roll back and attempt to</text>
+<text x="442" y="660" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#a33726">remove the uploaded object from storage.</text>
+<rect x="24" y="703" width="952" height="33" fill="#edf5ff" stroke="none" stroke-dasharray="none"/>
+<text x="37" y="725" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="700" fill="#1756a0">C   /   Process asynchronously under the per-source lock</text>
+<polyline points="574,771 405,771" fill="none" stroke="#132d43" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m132d43)"/>
+<text x="489.5" y="763" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#132d43">Claim job</text>
+<polyline points="574,811 747,811" fill="none" stroke="#132d43" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m132d43)"/>
+<text x="660.5" y="803" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#132d43">S3 GET</text>
+<polyline points="747,851 574,851" fill="none" stroke="#00685f" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#m00685f)"/>
+<text x="660.5" y="843" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#00685f">PDF bytes</text>
+<text x="42" y="818" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#435b70">Extract page text and coordinates. Use OCR for</text>
+<text x="42" y="842" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#435b70">scans. Keep sentence spans in each chunk.</text>
+<polyline points="574,893 747,893" fill="none" stroke="#132d43" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m132d43)"/>
+<text x="660.5" y="885" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#132d43">Gemini embed</text>
+<polyline points="574,935 912,935" fill="none" stroke="#132d43" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m132d43)"/>
+<text stroke="white" stroke-width="4" paint-order="stroke" x="743.0" y="927" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#132d43">Upsert points with new run ID</text>
+<polyline points="574,977 405,977" fill="none" stroke="#132d43" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m132d43)"/>
+<text x="489.5" y="969" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#132d43">Guarded update</text>
+<text x="42" y="971" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#1756a0">Only publish if the source is not deleting.</text>
+<polyline points="405,1019 574,1019" fill="none" stroke="#00685f" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#m00685f)"/>
+<text x="489.5" y="1011" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#00685f">Rows affected</text>
+<polyline points="574,1061 912,1061" fill="none" stroke="#00685f" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m00685f)"/>
+<text stroke="white" stroke-width="4" paint-order="stroke" x="743.0" y="1053" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#00685f">Published → purge previous run</text>
+<polyline points="574,1103 912,1103" fill="none" stroke="#a33726" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#ma33726)"/>
+<text stroke="white" stroke-width="4" paint-order="stroke" x="743.0" y="1095" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#a33726">Delete won → purge new run</text>
+<text x="42" y="1056" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#00685f">One row updated  /  ready</text>
+<text x="42" y="1098" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#a33726">Zero rows updated  /  aborted</text>
+<polyline points="30,1126 970,1126" fill="none" stroke="#abbecd" stroke-width="1.6" stroke-dasharray="none" marker-end="none"/>
+<text x="32" y="1153" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">Solid arrows indicate calls. Dashed arrows indicate replies. The last two outcomes are alternatives.</text>
+<text x="32" y="1178" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">Transient errors allow up to three attempts. A failed PDF reindex preserves the previous active run.</text>
+</svg>
