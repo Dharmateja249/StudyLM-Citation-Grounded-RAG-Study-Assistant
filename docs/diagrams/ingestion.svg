@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 868" width="960" height="868" role="img" aria-labelledby="title desc" font-family="Arial, sans-serif">
+<title id="title">From a new source to a searchable notebook</title><desc id="desc">PDF and transcript inputs converge on a queued worker. Only completed runs become searchable. Failed reindexing retains the previous run.</desc>
+<rect x="1" y="1" width="958" height="866" rx="20" fill="#0d1120" stroke="#313950"/>
+<path fill="#c3b8ff" d="M30 23l13 5v16l-13-5z"/><path fill="#8875ff" d="M46 28l13-5v16l-13 5z"/>
+<text x="70" y="40" font-size="20" fill="#ffffff" font-weight="700">StudyLM</text>
+<text x="816" y="39" font-size="14" fill="#beb2ff" font-weight="700">FIG.  02   /   03</text>
+<text x="30" y="83" font-size="29" fill="#f6f7ff" font-weight="700">From a new source to a searchable notebook</text>
+<rect x="30" y="113" width="428" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
+<path transform="translate(47 128)" d="M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6 M9 16h5" fill="none" stroke="#87c7ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="147" font-size="18" fill="#87c7ff" font-weight="700">PDF upload</text>
+<text x="48" y="175" font-size="16" fill="#cdd5e7" font-weight="400">Validate file size, ownership and source limit.</text>
+<text x="48" y="197" font-size="16" fill="#cdd5e7" font-weight="400">Write the original PDF to object storage.</text>
+<rect x="502" y="113" width="428" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
+<path transform="translate(519 128)" d="M2 5h20v14H2z M10 9l5 3-5 3z" fill="none" stroke="#87c7ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="554" y="147" font-size="18" fill="#87c7ff" font-weight="700">YouTube link</text>
+<text x="520" y="175" font-size="16" fill="#cdd5e7" font-weight="400">Record the video reference for processing.</text>
+<text x="520" y="197" font-size="16" fill="#cdd5e7" font-weight="400">The worker checks eligibility and captions.</text>
+<path d="M244 222v23h472v-23" fill="none" stroke="#8896b6" stroke-width="2"/>
+<path d="M480 245l0 24" stroke="#8896b6" stroke-width="2" fill="none"/>
+<path transform="translate(480 269) rotate(90)" d="M0 0l-9-5v10z" fill="#8896b6"/>
+<rect x="30" y="269" width="574" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
+<path transform="translate(47 284)" d="M3 6a9 4 0 1 0 18 0a9 4 0 1 0-18 0v12a9 4 0 0 0 18 0V6 M3 12a9 4 0 0 0 18 0" fill="none" stroke="#beb2ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="303" font-size="18" fill="#beb2ff" font-weight="700">Commit the source and job together</text>
+<text x="48" y="331" font-size="16" fill="#cdd5e7" font-weight="400">PostgreSQL records the processing state and queues ingestion.</text>
+<text x="48" y="353" font-size="16" fill="#cdd5e7" font-weight="400">Procrastinate serializes work for the same source.</text>
+<rect x="638" y="269" width="292" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
+<path transform="translate(655 284)" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M8 12h8" fill="none" stroke="#ffa7b1" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="690" y="303" font-size="18" fill="#ffa7b1" font-weight="700">Upload failure</text>
+<text x="656" y="331" font-size="16" fill="#cdd5e7" font-weight="400">Storage unavailable → 503</text>
+<text x="656" y="353" font-size="16" fill="#cdd5e7" font-weight="400">No successful upload response.</text>
+<path d="M317 378l0 34" stroke="#8896b6" stroke-width="2" fill="none"/>
+<path transform="translate(317 412) rotate(90)" d="M0 0l-9-5v10z" fill="#8896b6"/>
+<rect x="30" y="412" width="574" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
+<path transform="translate(47 427)" d="M3 5h18v5H3z M3 14h18v5H3z M6 7.5h1 M6 16.5h1" fill="none" stroke="#ffce81" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="446" font-size="18" fill="#ffce81" font-weight="700">Extract and chunk</text>
+<text x="48" y="474" font-size="16" fill="#cdd5e7" font-weight="400">PDF text or OCR → sentences with page coordinates</text>
+<text x="48" y="496" font-size="16" fill="#cdd5e7" font-weight="400">Transcript → segments with start and end times</text>
+<path d="M317 521l0 34" stroke="#8896b6" stroke-width="2" fill="none"/>
+<path transform="translate(317 555) rotate(90)" d="M0 0l-9-5v10z" fill="#8896b6"/>
+<rect x="30" y="555" width="574" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
+<path transform="translate(47 570)" d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6" fill="none" stroke="#ffce81" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="589" font-size="18" fill="#ffce81" font-weight="700">Index a new run</text>
+<text x="48" y="617" font-size="16" fill="#cdd5e7" font-weight="400">Gemini embeds the chunks. Qdrant stores vectors and text</text>
+<text x="48" y="639" font-size="16" fill="#cdd5e7" font-weight="400">with source IDs, run IDs and citation locations.</text>
+<path d="M317 664l0 34" stroke="#5ce0bf" stroke-width="2" fill="none"/>
+<path transform="translate(317 698) rotate(90)" d="M0 0l-9-5v10z" fill="#5ce0bf"/>
+<rect x="30" y="698" width="574" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
+<path transform="translate(47 713)" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M7 12l4 4 6-8" fill="none" stroke="#5ce0bf" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="732" font-size="18" fill="#5ce0bf" font-weight="700">Publish the new run</text>
+<text x="48" y="760" font-size="16" fill="#cdd5e7" font-weight="400">Mark the source ready and switch the active run ID.</text>
+<text x="48" y="782" font-size="16" fill="#cdd5e7" font-weight="400">PDF reindexing then attempts to remove old vectors.</text>
+<rect x="638" y="412" width="292" height="131" rx="13" fill="#181f33" stroke="#37415b"/>
+<path transform="translate(655 427)" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M8 12h8" fill="none" stroke="#ffa7b1" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="690" y="446" font-size="18" fill="#ffa7b1" font-weight="700">Processing failure</text>
+<text x="656" y="474" font-size="16" fill="#cdd5e7" font-weight="400">Retry transient failures.</text>
+<text x="656" y="496" font-size="16" fill="#cdd5e7" font-weight="400">Invalid files or unavailable</text>
+<text x="656" y="518" font-size="16" fill="#cdd5e7" font-weight="400">captions can end in error.</text>
+<rect x="638" y="561" width="292" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
+<path transform="translate(655 576)" d="M12 2l9 4v6q0 6-9 10-9-4-9-10V6z M8 12l3 3 5-6" fill="none" stroke="#beb2ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="690" y="595" font-size="18" fill="#beb2ff" font-weight="700">Reindex protection</text>
+<text x="656" y="623" font-size="16" fill="#cdd5e7" font-weight="400">On a failed PDF reindex,</text>
+<text x="656" y="645" font-size="16" fill="#cdd5e7" font-weight="400">keep the last good run.</text>
+<rect x="638" y="698" width="292" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
+<path transform="translate(655 713)" d="M3 5h18v5H3z M3 14h18v5H3z M6 7.5h1 M6 16.5h1" fill="none" stroke="#87c7ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="690" y="732" font-size="18" fill="#87c7ff" font-weight="700">Queued deletion</text>
+<text x="656" y="760" font-size="16" fill="#cdd5e7" font-weight="400">Remove vectors, objects</text>
+<text x="656" y="782" font-size="16" fill="#cdd5e7" font-weight="400">and database records.</text>
+<text x="30" y="842" font-size="17" fill="#5ce0bf" font-weight="700">Search only uses active runs from ready sources in the selected notebook.</text>
+</svg>

@@ -50,20 +50,45 @@ The benchmark supplies a deterministic marker for the first passage to the citat
 
 ## Architecture
 
-![Caddy routes browser requests to Next.js and FastAPI. PostgreSQL queues jobs for workers that use object storage, Qdrant and Gemini.](docs/diagrams/runtime.svg)
+[Request routing](#request-routing) · [Source indexing](#source-indexing) · [Answer verification](#answer-verification)
 
-Caddy routes API requests to FastAPI and serves the UI through Next.js. Outside testing, the [API lifespan](backend/app/main.py) starts a supervised worker. [Compose](docker-compose.yml) also runs a separate worker. Include both when budgeting database connections.
+### Request routing
 
-### From question to evidence
+The [production overlay](ops/production.yml) exposes only Caddy on host loopback. A host TLS proxy forwards traffic to Caddy, which sends pages to Next.js and API requests to FastAPI. The diagram shows the intended production configuration.
 
-![Notebook-scoped search and reranking feed extractive or generated answers. Evidence checks can reject unsupported claims.](docs/diagrams/evidence.svg)
+[![Browser traffic through the TLS proxy and Caddy to Next.js and FastAPI, with PostgreSQL jobs, worker processes, storage and model services](docs/diagrams/runtime.svg)](docs/diagrams/runtime.svg)
 
-Follow the [query routes](backend/app/routers/query.py), [reranker](backend/app/services/rerank_service.py) and [citation resolver](backend/app/services/citation_service.py). The diagram shows the ranked question path. [Editable diagrams](docs/diagrams/)
+Outside testing, the [API lifespan](backend/app/main.py) starts a supervised worker. [Compose](docker-compose.yml) also runs a separate worker. Both consume PostgreSQL jobs, so include both in the connection budget. The [optional monitoring stack](ops/observability.yml) tracks API latency and pool usage.
 
-- **Ingestion** stores the object before acknowledging a new source. PostgreSQL queues ingestion in the same transaction as the source record. A failed remote write returns HTTP 503 without publishing a local cache entry.
-- **Retrieval** scopes chunks by user, notebook and active ingestion run. The resolver maps citation markers back to stored sentences, PDF boxes or timestamps. JSON and server-sent event routes support answers and refusals.
-- **Concurrency** uses a conditional PostgreSQL upsert for quota consumption. Before the fix, 13–15 requests could take the last slot. Source locks serialize ingestion and cleanup for the same source.
-- **Authentication** uses PyJWT for signed sessions and validates OAuth state and the configured callback. Browser redirects use an HttpOnly session cookie and an explicit request header. Password and direct ID-token clients still use bearer tokens.
+[Gateway routes](frontend/docker/Caddyfile) · [Session handling](backend/app/routers/auth.py) · [Database setup](backend/app/database.py)
+
+### Source indexing
+
+An upload acknowledgement means processing has started. The source becomes searchable when a worker publishes its active run ID. During a PDF reindex, the previous run stays available if the replacement fails.
+
+[![PDF uploads and YouTube links enter a PostgreSQL queue. Workers extract, chunk and embed sources before switching the active run. Side panels describe upload, extraction and reindex failures.](docs/diagrams/ingestion.svg)](docs/diagrams/ingestion.svg)
+
+The API checks ownership and capacity again after writing the PDF. If that second check fails, it attempts to remove the uploaded object. Ingestion and source deletion share a per-source lock so those tasks cannot run concurrently for the same source.
+
+[Upload routes](backend/app/routers/sources.py) · [Transactional dispatch](backend/app/tasks/dispatch.py) · [Ingestion worker](backend/app/tasks/ingestion_tasks.py) · [Cleanup tasks](backend/app/tasks/cleanup_tasks.py)
+
+### Answer verification
+
+For a question such as “Where must the commit record be flushed?”, retrieval selects candidate passages. The citation resolver then links the answer to a sentence and its location in the original material.
+
+[![Ranked question flow from authorization and scoped retrieval through BM25, FlashRank, Gemini and citation checks to a highlighted PDF passage, video timestamp or refusal](docs/diagrams/evidence.svg)](docs/diagrams/evidence.svg)
+
+| Request | Vector search limit | Passage selection |
+| --- | ---: | --- |
+| Standard question | 20 | Rerank and keep up to 5 |
+| 10-mark exam answer | 20 | Rerank and keep up to 8 |
+| Summary or 20-mark exam answer | 25 | Take up to 12 and order by page or timestamp |
+
+When the reranker falls back to score fusion, it weights dense similarity at 60% and BM25 at 40%. The API checks numeric claims against linked quotes. A valid page reference alone cannot establish that every claim is supported.
+
+[Query routes](backend/app/routers/query.py) · [Reranking](backend/app/services/rerank_service.py) · [Answer generation](backend/app/services/answer_service.py) · [Citation resolution](backend/app/services/citation_service.py)
+
+To edit the figures, update [the diagram source](docs/diagrams/render.py) and run `python docs/diagrams/render.py` from the repository root.
 
 <details>
 <summary>Product screenshots</summary>
