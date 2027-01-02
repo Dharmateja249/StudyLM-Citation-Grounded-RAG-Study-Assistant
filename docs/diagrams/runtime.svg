@@ -1,85 +1,101 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 868" width="960" height="868" role="img" aria-labelledby="title desc" font-family="Arial, sans-serif">
-<title id="title">How requests reach the workspace</title><desc id="desc">Caddy routes browser traffic to Next.js and FastAPI. PostgreSQL coordinates workers. Storage, search and generation use separate services.</desc>
-<rect x="1" y="1" width="958" height="866" rx="20" fill="#0d1120" stroke="#313950"/>
-<path fill="#c3b8ff" d="M30 23l13 5v16l-13-5z"/><path fill="#8875ff" d="M46 28l13-5v16l-13 5z"/>
-<text x="70" y="40" font-size="20" fill="#ffffff" font-weight="700">StudyLM</text>
-<text x="816" y="39" font-size="14" fill="#beb2ff" font-weight="700">FIG.  01   /   03</text>
-<text x="30" y="83" font-size="29" fill="#f6f7ff" font-weight="700">How requests reach the workspace</text>
-<text x="30" y="122" font-size="14" fill="#87c7ff" font-weight="700">01    /    NETWORK BOUNDARY</text>
-<rect x="30" y="140" width="268" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(47 155)" d="M2 4h20v16H2z M2 9h20 M6 6.5h.1 M9 6.5h.1" fill="none" stroke="#87c7ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="82" y="174" font-size="18" fill="#87c7ff" font-weight="700">Browser</text>
-<text x="48" y="202" font-size="16" fill="#cdd5e7" font-weight="400">React + Zustand</text>
-<text x="48" y="224" font-size="16" fill="#cdd5e7" font-weight="400">Session cookie or bearer</text>
-<path d="M298 194l48 0" stroke="#8896b6" stroke-width="2" fill="none"/>
-<path transform="translate(346 194) rotate(0)" d="M0 0l-9-5v10z" fill="#8896b6"/>
-<rect x="346" y="140" width="268" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(363 155)" d="M12 2l9 4v6q0 6-9 10-9-4-9-10V6z M8 12l3 3 5-6" fill="none" stroke="#87c7ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="398" y="174" font-size="18" fill="#87c7ff" font-weight="700">Host TLS proxy</text>
-<text x="364" y="202" font-size="16" fill="#cdd5e7" font-weight="400">Public HTTPS origin</text>
-<text x="364" y="224" font-size="16" fill="#cdd5e7" font-weight="400">Forwards to 127.0.0.1:8080</text>
-<path d="M614 194l48 0" stroke="#8896b6" stroke-width="2" fill="none"/>
-<path transform="translate(662 194) rotate(0)" d="M0 0l-9-5v10z" fill="#8896b6"/>
-<rect x="662" y="140" width="268" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(679 155)" d="M3 12h6q3 0 3-3V7q0-2 3-2h6m-3-3 3 3-3 3 M9 12q3 0 3 3v2q0 2 3 2h6m-3-3 3 3-3 3" fill="none" stroke="#87c7ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="714" y="174" font-size="18" fill="#87c7ff" font-weight="700">Caddy  ·  port 80</text>
-<text x="680" y="202" font-size="16" fill="#cdd5e7" font-weight="400">Routes by request path</text>
-<text x="680" y="224" font-size="16" fill="#cdd5e7" font-weight="400">Preserves byte ranges</text>
-<path d="M796 249v23H164v25 M480 272v25" stroke="#8896b6" stroke-width="2" fill="none"/>
-<path d="M164 297l0 22" stroke="#8896b6" stroke-width="2" fill="none"/>
-<path transform="translate(164 319) rotate(90)" d="M0 0l-9-5v10z" fill="#8896b6"/>
-<path d="M480 297l0 22" stroke="#8896b6" stroke-width="2" fill="none"/>
-<path transform="translate(480 319) rotate(90)" d="M0 0l-9-5v10z" fill="#8896b6"/>
-<text x="178" y="299" font-size="15" fill="#87c7ff" font-weight="400">Pages and static assets</text>
-<text x="494" y="299" font-size="15" fill="#87c7ff" font-weight="400">/api/* and /sources/*</text>
-<rect x="30" y="319" width="268" height="131" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(47 334)" d="M2 4h20v16H2z M2 9h20 M6 6.5h.1 M9 6.5h.1" fill="none" stroke="#beb2ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="82" y="353" font-size="18" fill="#beb2ff" font-weight="700">Next.js  ·  3000</text>
-<text x="48" y="381" font-size="16" fill="#cdd5e7" font-weight="400">Standalone UI server</text>
-<text x="48" y="403" font-size="16" fill="#cdd5e7" font-weight="400">Notebook, chat and viewer</text>
-<text x="48" y="425" font-size="16" fill="#cdd5e7" font-weight="400">PDF and video navigation</text>
-<rect x="346" y="319" width="268" height="131" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(363 334)" d="M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18" fill="none" stroke="#beb2ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="398" y="353" font-size="18" fill="#beb2ff" font-weight="700">FastAPI  ·  8000</text>
-<text x="364" y="381" font-size="16" fill="#cdd5e7" font-weight="400">JWT and ownership checks</text>
-<text x="364" y="403" font-size="16" fill="#cdd5e7" font-weight="400">REST, SSE and PDF ranges</text>
-<text x="364" y="425" font-size="16" fill="#cdd5e7" font-weight="400">Study tools and review decks</text>
-<rect x="662" y="319" width="268" height="131" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(679 334)" d="M3 5h18v5H3z M3 14h18v5H3z M6 7.5h1 M6 16.5h1" fill="none" stroke="#ffce81" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="714" y="353" font-size="18" fill="#ffce81" font-weight="700">Procrastinate</text>
-<text x="680" y="381" font-size="16" fill="#cdd5e7" font-weight="400">API process worker</text>
-<text x="680" y="403" font-size="16" fill="#cdd5e7" font-weight="400">Dedicated Compose worker</text>
-<text x="680" y="425" font-size="16" fill="#cdd5e7" font-weight="400">Ingest, reindex and delete</text>
-<path d="M480 450l0 70" stroke="#5ce0bf" stroke-width="2" fill="none"/>
-<path transform="translate(480 520) rotate(90)" d="M0 0l-9-5v10z" fill="#5ce0bf"/>
-<path d="M796 450l0 70" stroke="#5ce0bf" stroke-width="2" fill="none"/>
-<path transform="translate(796 520) rotate(90)" d="M0 0l-9-5v10z" fill="#5ce0bf"/>
-<text x="493" y="490" font-size="15" fill="#5ce0bf" font-weight="400">Read and write</text>
-<text x="808" y="490" font-size="15" fill="#5ce0bf" font-weight="400">Claim jobs</text>
-<text x="30" y="493" font-size="14" fill="#5ce0bf" font-weight="700">02    /    SHARED STATE</text>
-<rect x="30" y="520" width="900" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(47 535)" d="M3 6a9 4 0 1 0 18 0a9 4 0 1 0-18 0v12a9 4 0 0 0 18 0V6 M3 12a9 4 0 0 0 18 0" fill="none" stroke="#5ce0bf" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="82" y="554" font-size="18" fill="#5ce0bf" font-weight="700">PostgreSQL  ·  5432</text>
-<text x="48" y="582" font-size="16" fill="#cdd5e7" font-weight="400">Users, notebooks, sources, messages, review decks and hourly quotas</text>
-<text x="48" y="604" font-size="16" fill="#cdd5e7" font-weight="400">The source row and ingestion job share a transaction. Workers update the active run ID.</text>
-<text x="30" y="669" font-size="14" fill="#beb2ff" font-weight="700">03    /    DATA AND MODEL SERVICES USED BY THE API AND WORKERS</text>
-<rect x="30" y="687" width="286" height="131" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(47 702)" d="M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6 M9 16h5" fill="none" stroke="#87c7ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="82" y="721" font-size="18" fill="#87c7ff" font-weight="700">S3-compatible storage</text>
-<text x="48" y="749" font-size="16" fill="#cdd5e7" font-weight="400">API writes source PDFs.</text>
-<text x="48" y="771" font-size="16" fill="#cdd5e7" font-weight="400">Workers read and delete files.</text>
-<text x="48" y="793" font-size="16" fill="#cdd5e7" font-weight="400">Viewer requests byte ranges.</text>
-<rect x="337" y="687" width="286" height="131" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(354 702)" d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6" fill="none" stroke="#5ce0bf" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="389" y="721" font-size="18" fill="#5ce0bf" font-weight="700">Qdrant  ·  6333</text>
-<text x="355" y="749" font-size="16" fill="#cdd5e7" font-weight="400">Workers index chunk vectors.</text>
-<text x="355" y="771" font-size="16" fill="#cdd5e7" font-weight="400">Search filters by owner,</text>
-<text x="355" y="793" font-size="16" fill="#cdd5e7" font-weight="400">notebook and active runs.</text>
-<rect x="644" y="687" width="286" height="131" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(661 702)" d="M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18" fill="none" stroke="#ffce81" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="696" y="721" font-size="18" fill="#ffce81" font-weight="700">Gemini</text>
-<text x="662" y="749" font-size="16" fill="#cdd5e7" font-weight="400">Embed passages and queries.</text>
-<text x="662" y="771" font-size="16" fill="#cdd5e7" font-weight="400">Generate answers, quizzes</text>
-<text x="662" y="793" font-size="16" fill="#cdd5e7" font-weight="400">and flashcards.</text>
-<text x="30" y="848" font-size="16" fill="#cdd5e7" font-weight="400">Optional monitoring     /     FastAPI metrics  →  OpenTelemetry  →  Prometheus  →  Grafana</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1070" viewBox="0 0 1000 1070" role="img" aria-labelledby="title description">
+<title id="title">Deployment topology and trust boundaries</title><desc id="description">Production Compose design. Only the gateway binds to host loopback. Services initiate outbound calls to hosted providers.</desc>
+<marker id="m132d43" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#132d43"/></marker>
+<marker id="m1756a0" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#1756a0"/></marker>
+<marker id="m00685f" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#00685f"/></marker>
+<marker id="ma33726" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#a33726"/></marker>
+<marker id="m435b70" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#435b70"/></marker>
+<rect x="1" y="1" width="998" height="1068" fill="#ffffff" stroke="#abbecd" stroke-dasharray="none"/>
+<rect x="1" y="1" width="998" height="5" fill="#132d43" stroke="#132d43" stroke-dasharray="none"/>
+<text x="30" y="37" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="700" fill="#1756a0">STUDYLM   /   ENGINEERING REFERENCE</text>
+<text x="970" y="37" text-anchor="end" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="700" fill="#435b70">01  /  04</text>
+<text x="30" y="78" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="31" font-weight="700" fill="#132d43">Deployment topology and trust boundaries</text>
+<polyline points="30,98 970,98" fill="none" stroke="#abbecd" stroke-width="1.6" stroke-dasharray="none" marker-end="none"/>
+<rect x="30" y="126" width="215" height="68" fill="#ffffff" stroke="#132d43" stroke-dasharray="none"/>
+<text x="137.5" y="153" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#132d43">Browser</text>
+<text x="137.5" y="177" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">React · Zustand</text>
+<rect x="388" y="126" width="224" height="68" fill="#ffffff" stroke="#132d43" stroke-dasharray="none"/>
+<text x="500.0" y="153" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#132d43">Host TLS proxy</text>
+<text x="500.0" y="177" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">Public HTTPS origin</text>
+<rect x="754" y="126" width="216" height="68" fill="#ffffff" stroke="#132d43" stroke-dasharray="none"/>
+<text x="862.0" y="153" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#132d43">Google OAuth</text>
+<text x="862.0" y="177" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">Identity provider</text>
+<polyline points="245,160 388,160" fill="none" stroke="#1756a0" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m1756a0)"/>
+<text x="316" y="149" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#1756a0">HTTPS</text>
+<polyline points="135,126 135,112 862,112 862,126" fill="none" stroke="#435b70" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#m435b70)"/>
+<text x="683" y="135" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#435b70">Sign-in redirect</text>
+<rect x="24" y="238" width="952" height="582" fill="#f4f7fa" stroke="#435b70" stroke-dasharray="7 4"/>
+<text x="43" y="264" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="700" fill="#435b70">COMPOSE  /  PRIVATE NETWORK</text>
+<polyline points="500,194 500,274" fill="none" stroke="#1756a0" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m1756a0)"/>
+<text x="515" y="221" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="600" fill="#1756a0">127.0.0.1:8080 → 80</text>
+<rect x="385" y="274" width="230" height="68" fill="#edf5ff" stroke="#1756a0" stroke-dasharray="none"/>
+<text x="500.0" y="301" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#1756a0">Caddy</text>
+<text x="500.0" y="325" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">Path routing · proxy</text>
+<rect x="55" y="274" width="204" height="68" fill="#ffffff" stroke="#132d43" stroke-dasharray="none"/>
+<text x="157.0" y="301" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#132d43">Next.js  :3000</text>
+<text x="157.0" y="325" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">HTML and assets</text>
+<polyline points="385,308 259,308" fill="none" stroke="#1756a0" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m1756a0)"/>
+<text x="322" y="297" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#1756a0">UI routes</text>
+<polyline points="500,342 500,405" fill="none" stroke="#1756a0" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m1756a0)"/>
+<text x="513" y="369" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="600" fill="#1756a0">/api/*   /sources/*</text>
+<text x="513" y="388" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#1756a0">REST · SSE · HTTP Range</text>
+<rect x="55" y="405" width="552" height="187" fill="#ffffff" stroke="#1756a0" stroke-dasharray="none"/>
+<rect x="55" y="405" width="552" height="38" fill="#1756a0" stroke="#1756a0" stroke-dasharray="none"/>
+<text x="71" y="430" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="700" fill="#ffffff">FastAPI   /   :8000</text>
+<text x="590" y="430" text-anchor="end" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#ffffff">API PROCESS</text>
+<text x="72" y="468" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#1756a0">Access</text>
+<text x="190" y="468" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">JWT, origin, notebook owner, quota</text>
+<text x="72" y="495" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#1756a0">Endpoints</text>
+<text x="190" y="495" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">Sources, chat, quizzes and reviews</text>
+<text x="72" y="522" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#1756a0">Retrieval</text>
+<text x="190" y="522" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">Dense search, reranking and citations</text>
+<rect x="70" y="540" width="522" height="38" fill="#edf5ff" stroke="none" stroke-dasharray="none"/>
+<text x="81" y="565" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#1756a0">Embedded worker</text>
+<text x="249" y="565" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">Supervised by the API lifespan</text>
+<rect x="715" y="405" width="230" height="187" fill="#ffffff" stroke="#00685f" stroke-dasharray="none"/>
+<rect x="715" y="405" width="230" height="38" fill="#00685f" stroke="#00685f" stroke-dasharray="none"/>
+<text x="830" y="430" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#ffffff">Dedicated worker</text>
+<text x="731" y="467" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">Procrastinate CLI</text>
+<text x="731" y="492" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">PDF extraction + OCR</text>
+<text x="731" y="517" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">Transcript ingestion</text>
+<text x="731" y="542" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">Chunking + indexing</text>
+<text x="731" y="567" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">Deletion + cleanup</text>
+<path d="M55 708a122.5 10 0 0 1 245 0v65a122.5 10 0 0 1 -245 0z M55 708a122.5 10 0 0 0 245 0" fill="#e5f6f1" stroke="#00685f"/>
+<text x="177.5" y="742" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#00685f">PostgreSQL  :5432</text>
+<text x="177.5" y="763" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">App data + job queue</text>
+<path d="M385 708a115.0 10 0 0 1 230 0v65a115.0 10 0 0 1 -230 0z M385 708a115.0 10 0 0 0 230 0" fill="#e5f6f1" stroke="#00685f"/>
+<text x="500.0" y="742" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#00685f">Qdrant  :6333</text>
+<text x="500.0" y="763" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">Vectors + chunk payload</text>
+<polyline points="115,592 115,699" fill="none" stroke="#1756a0" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m1756a0)"/>
+<text x="128" y="621" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#1756a0">SQL</text>
+<polyline points="500,592 500,698" fill="none" stroke="#1756a0" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m1756a0)"/>
+<text x="510" y="621" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#1756a0">Search</text>
+<polyline points="237,592 237,699" fill="none" stroke="#00685f" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#m00685f)"/>
+<polyline points="488,648 512,648" fill="none" stroke="#f4f7fa" stroke-width="9" stroke-dasharray="none" marker-end="none"/>
+<polyline points="766,592 766,648 237,648" fill="none" stroke="#00685f" stroke-width="1.6" stroke-dasharray="6 4" marker-end="none"/>
+<circle cx="237" cy="648" r="4" fill="#00685f"/>
+<text x="252" y="639" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#00685f">Claim jobs · update status</text>
+<polyline points="875,592 875,678 575,678 575,699" fill="none" stroke="#00685f" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m00685f)"/>
+<text x="728" y="699" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#00685f">Upsert / purge</text>
+<text x="177" y="805" text-anchor="middle" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="600" fill="#00685f">pgdata</text>
+<text x="500" y="805" text-anchor="middle" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="600" fill="#00685f">qdrant_data</text>
+<text x="30" y="856" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="700" fill="#435b70">OUTBOUND HTTPS   /   SERVICE ACCESS</text>
+<rect x="30" y="870" width="940" height="36" fill="#132d43" stroke="none" stroke-dasharray="none"/>
+<text x="46" y="894" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Provider</text>
+<text x="270" y="894" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#ffffff">API handlers</text>
+<text x="626" y="894" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Ingestion and cleanup jobs</text>
+<rect x="30" y="906" width="940" height="36" fill="#f4f7fa" stroke="none" stroke-dasharray="none"/>
+<text x="46" y="930" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#132d43">S3-compatible bucket</text>
+<text x="270" y="930" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">Upload, range reads and deletion</text>
+<text x="626" y="930" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">Fetch originals and remove objects</text>
+<rect x="30" y="942" width="940" height="36" fill="#ffffff" stroke="none" stroke-dasharray="none"/>
+<text x="46" y="966" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#132d43">Gemini</text>
+<text x="270" y="966" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">Query vectors and generation</text>
+<text x="626" y="966" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">Embed document passages</text>
+<rect x="30" y="978" width="940" height="36" fill="#f4f7fa" stroke="none" stroke-dasharray="none"/>
+<text x="46" y="1002" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#132d43">YouTube</text>
+<text x="270" y="1002" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">Accept video links</text>
+<text x="626" y="1002" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">Check content and fetch captions</text>
+<text x="30" y="1047" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#1756a0">Optional metrics path</text>
+<text x="219" y="1047" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">FastAPI   →   OpenTelemetry   →   Prometheus   →   Grafana</text>
 </svg>

@@ -24,7 +24,7 @@ Ask questions about PDFs and YouTube lectures, open the passage behind an answer
 
 [Load measurements and live checks](docs/phase-13-readiness.md) · [Frontend verification](docs/phase-14-polish.md) · [Earlier QA findings](docs/full-qa-load-report.md)
 
-**Release status.** The standalone frontend built successfully. The six-service smoke test used custom runtime mounts. A clean build and smoke test with the standard Dockerfiles remain open. See the [private release rehearsal and rollout guide](docs/phase-16-release.md).
+**Release status.** The [GitHub Actions release job](https://github.com/Dharmateja249/StudyLM-Citation-Grounded-RAG-Study-Assistant/actions/runs/53205744595/job/164762940959) built the standard Docker images and verified six healthy services on an isolated runner. Public HTTPS and live provider configuration require separate checks. See the [private release rehearsal and rollout guide](docs/phase-16-release.md).
 
 ## Answer grounding
 
@@ -50,11 +50,13 @@ The benchmark supplies a deterministic marker for the first passage to the citat
 
 ## Architecture
 
-[Request routing](#request-routing) · [Source indexing](#source-indexing) · [Answer verification](#answer-verification)
+[Request routing](#request-routing) · [Source indexing](#source-indexing) · [Answer verification](#answer-verification) · [Data model](#data-model)
+
+Select a diagram to open the full-size SVG. The deployment view shows the intended production topology. The remaining views trace the code paths and data contracts.
 
 ### Request routing
 
-The [production overlay](ops/production.yml) exposes only Caddy on host loopback. A host TLS proxy forwards traffic to Caddy, which sends pages to Next.js and API requests to FastAPI. The diagram shows the intended production configuration.
+The [production overlay](ops/production.yml) exposes only Caddy on host loopback. A host TLS proxy forwards traffic to Caddy, which sends pages to Next.js and API requests to FastAPI.
 
 [![Browser traffic through the TLS proxy and Caddy to Next.js and FastAPI, with PostgreSQL jobs, worker processes, storage and model services](docs/diagrams/runtime.svg)](docs/diagrams/runtime.svg)
 
@@ -64,11 +66,13 @@ Outside testing, the [API lifespan](backend/app/main.py) starts a supervised wor
 
 ### Source indexing
 
-An upload acknowledgement means processing has started. The source becomes searchable when a worker publishes its active run ID. During a PDF reindex, the previous run stays available if the replacement fails.
+HTTP `201` confirms the PDF has been stored and its job queued. The source becomes searchable when a worker publishes its active run ID. During a PDF reindex, the previous run stays available if the replacement fails.
 
-[![PDF uploads and YouTube links enter a PostgreSQL queue. Workers extract, chunk and embed sources before switching the active run. Side panels describe upload, extraction and reindex failures.](docs/diagrams/ingestion.svg)](docs/diagrams/ingestion.svg)
+[![PDF upload sequence across the browser, API, PostgreSQL, worker, storage, Gemini and Qdrant, including rollback and concurrent deletion.](docs/diagrams/ingestion.svg)](docs/diagrams/ingestion.svg)
 
-The API checks ownership and capacity again after writing the PDF. If that second check fails, it attempts to remove the uploaded object. Ingestion and source deletion share a per-source lock so those tasks cannot run concurrently for the same source.
+YouTube sources use the same queue. The worker checks video eligibility and extracts timestamped captions in place of PDF pages.
+
+For PDFs, the API checks ownership and capacity again after writing the PDF. If that second check fails, it attempts to remove the uploaded object. Ingestion and source deletion share a per-source lock so those tasks cannot run concurrently for the same source.
 
 [Upload routes](backend/app/routers/sources.py) · [Transactional dispatch](backend/app/tasks/dispatch.py) · [Ingestion worker](backend/app/tasks/ingestion_tasks.py) · [Cleanup tasks](backend/app/tasks/cleanup_tasks.py)
 
@@ -87,6 +91,14 @@ For a question such as “Where must the commit record be flushed?”, retrieval
 When the reranker falls back to score fusion, it weights dense similarity at 60% and BM25 at 40%. The API checks numeric claims against linked quotes. A valid page reference alone cannot establish that every claim is supported.
 
 [Query routes](backend/app/routers/query.py) · [Reranking](backend/app/services/rerank_service.py) · [Answer generation](backend/app/services/answer_service.py) · [Citation resolution](backend/app/services/citation_service.py)
+
+### Data model
+
+The [SQLModel definitions](backend/app/models.py) connect three representations of the same evidence. PostgreSQL records the owner and active ingestion run. Qdrant holds the corresponding passages and sentence locations. The API returns the quote and coordinates needed to open the original source.
+
+[![Selected PostgreSQL keys, ownership constraints, review deck references, Qdrant chunk payload and resolved PDF or video citation](docs/diagrams/schema.svg)](docs/diagrams/schema.svg)
+
+The composite foreign key on `source` requires its notebook and owner to match the same `notebook` row. Qdrant cannot enforce a PostgreSQL constraint, so [vector retrieval](backend/app/services/qdrant_service.py) applies user, notebook and run filters explicitly.
 
 To edit the figures, update [the diagram source](docs/diagrams/render.py) and run `python docs/diagrams/render.py` from the repository root.
 

@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1110" viewBox="0 0 1000 1110" role="img" aria-labelledby="title description">
+<title id="title">Ownership, indexing and citation data</title><desc id="description">Selected SQL keys and fields, application-level references into vector storage, and the viewer contract.</desc>
+<marker id="m132d43" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#132d43"/></marker>
+<marker id="m1756a0" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#1756a0"/></marker>
+<marker id="m00685f" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#00685f"/></marker>
+<marker id="ma33726" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#a33726"/></marker>
+<marker id="m435b70" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#435b70"/></marker>
+<rect x="1" y="1" width="998" height="1108" fill="#ffffff" stroke="#abbecd" stroke-dasharray="none"/>
+<rect x="1" y="1" width="998" height="5" fill="#132d43" stroke="#132d43" stroke-dasharray="none"/>
+<text x="30" y="37" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="700" fill="#1756a0">STUDYLM   /   ENGINEERING REFERENCE</text>
+<text x="970" y="37" text-anchor="end" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="700" fill="#435b70">04  /  04</text>
+<text x="30" y="78" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="31" font-weight="700" fill="#132d43">Ownership, indexing and citation data</text>
+<polyline points="30,98 970,98" fill="none" stroke="#abbecd" stroke-width="1.6" stroke-dasharray="none" marker-end="none"/>
+<text x="30" y="130" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="700" fill="#1756a0">POSTGRESQL    /    SELECTED COLUMNS</text>
+<rect x="30" y="154" width="245" height="144" fill="#ffffff" stroke="#132d43" stroke-dasharray="none"/>
+<rect x="30" y="154" width="245" height="36" fill="#132d43" stroke="#132d43" stroke-dasharray="none"/>
+<text x="43" y="178" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="17" font-weight="700" fill="#ffffff">user</text>
+<text x="42" y="213" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#1756a0">PK</text>
+<text x="80" y="213" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">id</text>
+<text x="42" y="238" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#1756a0">UQ</text>
+<text x="80" y="238" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">google_id</text>
+<text x="42" y="263" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#1756a0">UQ</text>
+<text x="80" y="263" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">email</text>
+<text x="80" y="288" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">is_active</text>
+<rect x="378" y="154" width="245" height="144" fill="#ffffff" stroke="#132d43" stroke-dasharray="none"/>
+<rect x="378" y="154" width="245" height="36" fill="#132d43" stroke="#132d43" stroke-dasharray="none"/>
+<text x="391" y="178" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="17" font-weight="700" fill="#ffffff">notebook</text>
+<text x="390" y="213" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#1756a0">PK</text>
+<text x="428" y="213" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">id</text>
+<text x="390" y="238" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#1756a0">FK</text>
+<text x="428" y="238" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">user_id</text>
+<text x="428" y="263" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">title</text>
+<text x="428" y="288" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">status</text>
+<rect x="725" y="154" width="245" height="169" fill="#ffffff" stroke="#132d43" stroke-dasharray="none"/>
+<rect x="725" y="154" width="245" height="36" fill="#132d43" stroke="#132d43" stroke-dasharray="none"/>
+<text x="738" y="178" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="17" font-weight="700" fill="#ffffff">message</text>
+<text x="737" y="213" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#1756a0">PK</text>
+<text x="775" y="213" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">id</text>
+<text x="737" y="238" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#1756a0">FK</text>
+<text x="775" y="238" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">notebook_id</text>
+<text x="775" y="263" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">role</text>
+<text x="775" y="288" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">content</text>
+<text x="775" y="313" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">citations_json</text>
+<polyline points="275,221 378,221" fill="none" stroke="#132d43" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m132d43)"/>
+<text x="326.5" y="211" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#132d43">1 : N</text>
+<polyline points="623,221 725,221" fill="none" stroke="#132d43" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m132d43)"/>
+<text x="674.0" y="211" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#132d43">1 : N</text>
+<rect x="30" y="376" width="245" height="119" fill="#ffffff" stroke="#132d43" stroke-dasharray="none"/>
+<rect x="30" y="376" width="245" height="36" fill="#132d43" stroke="#132d43" stroke-dasharray="none"/>
+<text x="43" y="400" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="17" font-weight="700" fill="#ffffff">userratelimit</text>
+<text x="42" y="435" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#1756a0">PK</text>
+<text x="80" y="435" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">user_id</text>
+<text x="80" y="460" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">window_start</text>
+<text x="80" y="485" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">query_count</text>
+<polyline points="152,298 152,376" fill="none" stroke="#00685f" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#m00685f)"/>
+<text x="165" y="341" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#00685f">0 or 1</text>
+<rect x="378" y="376" width="245" height="269" fill="#ffffff" stroke="#132d43" stroke-dasharray="none"/>
+<rect x="378" y="376" width="245" height="36" fill="#132d43" stroke="#132d43" stroke-dasharray="none"/>
+<text x="391" y="400" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="17" font-weight="700" fill="#ffffff">source</text>
+<text x="390" y="435" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#1756a0">PK</text>
+<text x="428" y="435" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">id</text>
+<text x="390" y="460" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#1756a0">FK</text>
+<text x="428" y="460" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">notebook_id</text>
+<text x="390" y="485" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#1756a0">FK</text>
+<text x="428" y="485" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">user_id</text>
+<text x="428" y="510" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">source_type</text>
+<text x="428" y="535" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">storage_key_or_url</text>
+<text x="428" y="560" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">active_ingest_run_id</text>
+<text x="428" y="585" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">status</text>
+<text x="428" y="610" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">reindexing</text>
+<text x="428" y="635" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">error_code</text>
+<polyline points="500,298 500,376" fill="none" stroke="#132d43" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m132d43)"/>
+<text x="513" y="330" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#132d43">1 : N</text>
+<text x="513" y="352" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#132d43">Composite FK</text>
+<rect x="725" y="376" width="245" height="219" fill="#ffffff" stroke="#132d43" stroke-dasharray="none"/>
+<rect x="725" y="376" width="245" height="36" fill="#132d43" stroke="#132d43" stroke-dasharray="none"/>
+<text x="738" y="400" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="17" font-weight="700" fill="#ffffff">reviewdeck</text>
+<text x="737" y="435" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#1756a0">PK</text>
+<text x="775" y="435" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">id</text>
+<text x="737" y="460" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#1756a0">FK</text>
+<text x="775" y="460" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">notebook_id</text>
+<text x="737" y="485" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#1756a0">FK</text>
+<text x="775" y="485" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">user_id</text>
+<text x="737" y="510" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#1756a0">FK</text>
+<text x="775" y="510" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">source_0</text>
+<text x="737" y="535" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#1756a0">FK</text>
+<text x="775" y="535" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">source_1 … source_3</text>
+<text x="775" y="560" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">version</text>
+<text x="775" y="585" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">cards</text>
+<polyline points="623,512 725,512" fill="none" stroke="#132d43" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m132d43)"/>
+<text x="674.0" y="502" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#132d43">1–4 refs</text>
+<rect x="30" y="545" width="245" height="144" fill="#ffffff" stroke="#132d43" stroke-dasharray="none"/>
+<rect x="30" y="545" width="245" height="36" fill="#132d43" stroke="#132d43" stroke-dasharray="none"/>
+<text x="43" y="569" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="17" font-weight="700" fill="#ffffff">searchhistory</text>
+<text x="42" y="604" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#1756a0">PK</text>
+<text x="80" y="604" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">id</text>
+<text x="42" y="629" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#1756a0">FK</text>
+<text x="80" y="629" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">user_id</text>
+<text x="42" y="654" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="14" font-weight="700" fill="#1756a0">FK</text>
+<text x="80" y="654" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">notebook_id</text>
+<text x="80" y="679" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">query_text</text>
+<text x="725" y="630" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">The first source is required.</text>
+<text x="725" y="652" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">Three more are optional.</text>
+<text x="725" y="674" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">Deleting a source cascades</text>
+<text x="725" y="696" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">to its review decks.</text>
+<polyline points="500,645 500,735 174,735 174,782" fill="none" stroke="#00685f" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#m00685f)"/>
+<text x="198" y="723" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#00685f">Match the active run ID</text>
+<text x="525" y="743" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="700" fill="#00685f">VECTOR PAYLOAD   /   API RESPONSE</text>
+<rect x="30" y="782" width="287" height="219" fill="#ffffff" stroke="#00685f" stroke-dasharray="none"/>
+<rect x="30" y="782" width="287" height="36" fill="#00685f" stroke="#00685f" stroke-dasharray="none"/>
+<text x="43" y="806" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="17" font-weight="700" fill="#ffffff">Qdrant · ChunkPayload</text>
+<text x="80" y="841" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">chunk_id, source_id</text>
+<text x="80" y="866" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">user_id, notebook_id</text>
+<text x="80" y="891" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">ingest_run_id</text>
+<text x="80" y="916" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">embedding_model</text>
+<text x="80" y="941" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">text, sentences[]</text>
+<text x="80" y="966" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">page_number</text>
+<text x="80" y="991" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">start_seconds</text>
+<rect x="392" y="782" width="253" height="219" fill="#ffffff" stroke="#00685f" stroke-dasharray="none"/>
+<rect x="392" y="782" width="253" height="36" fill="#00685f" stroke="#00685f" stroke-dasharray="none"/>
+<text x="405" y="806" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="17" font-weight="700" fill="#ffffff">ResolvedCitation</text>
+<text x="442" y="841" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">marker_id</text>
+<text x="442" y="866" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">source_id</text>
+<text x="442" y="891" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">quote</text>
+<text x="442" y="916" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">page_number</text>
+<text x="442" y="941" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">bboxes[]</text>
+<text x="442" y="966" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">start_seconds</text>
+<text x="442" y="991" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="400" fill="#132d43">deep_link</text>
+<polyline points="317,882 392,882" fill="none" stroke="#00685f" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#m00685f)"/>
+<text x="354.5" y="872" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#00685f">resolve</text>
+<rect x="724" y="789" width="246" height="68" fill="#e5f6f1" stroke="#00685f" stroke-dasharray="none"/>
+<text x="847.0" y="816" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#00685f">PDF viewer</text>
+<text x="847.0" y="840" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">Page + highlight boxes</text>
+<rect x="724" y="920" width="246" height="68" fill="#e5f6f1" stroke="#00685f" stroke-dasharray="none"/>
+<text x="847.0" y="947" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#00685f">Video player</text>
+<text x="847.0" y="971" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">Timestamp + deep link</text>
+<polyline points="645,885 682,885 682,823 724,823" fill="none" stroke="#00685f" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m00685f)"/>
+<polyline points="682,885 682,954 724,954" fill="none" stroke="#00685f" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m00685f)"/>
+<polyline points="30,1026 970,1026" fill="none" stroke="#abbecd" stroke-width="1.6" stroke-dasharray="none" marker-end="none"/>
+<text x="30" y="1054" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">PK  Primary key       FK  Foreign key       UQ  Unique value       Arrows show selected relationships.</text>
+<text x="30" y="1082" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#132d43">Dashed links are resolved by application code. The source ownership constraint restricts notebook deletion.</text>
+</svg>

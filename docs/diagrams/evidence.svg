@@ -1,80 +1,104 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 968" width="960" height="968" role="img" aria-labelledby="title desc" font-family="Arial, sans-serif">
-<title id="title">How a question becomes a cited answer</title><desc id="desc">The ranked question path filters retrieval by tenant, checks passage quality and resolves citations to individual source locations.</desc>
-<rect x="1" y="1" width="958" height="966" rx="20" fill="#0d1120" stroke="#313950"/>
-<path fill="#c3b8ff" d="M30 23l13 5v16l-13-5z"/><path fill="#8875ff" d="M46 28l13-5v16l-13 5z"/>
-<text x="70" y="40" font-size="20" fill="#ffffff" font-weight="700">StudyLM</text>
-<text x="816" y="39" font-size="14" fill="#beb2ff" font-weight="700">FIG.  03   /   03</text>
-<text x="30" y="83" font-size="29" fill="#f6f7ff" font-weight="700">How a question becomes a cited answer</text>
-<text x="30" y="120" font-size="14" fill="#87c7ff" font-weight="700">RANKED QUESTIONS    /    POST   /notebooks/{id}/query   OR   /notebooks/{id}/query/stream</text>
-<rect x="30" y="140" width="558" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(47 155)" d="M12 2l9 4v6q0 6-9 10-9-4-9-10V6z M8 12l3 3 5-6" fill="none" stroke="#87c7ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="82" y="174" font-size="18" fill="#87c7ff" font-weight="700">Authorize and select sources</text>
-<text x="48" y="202" font-size="16" fill="#cdd5e7" font-weight="400">Check notebook access and consume one quota slot.</text>
-<text x="48" y="224" font-size="16" fill="#cdd5e7" font-weight="400">Load the conversation and selected ready source runs.</text>
-<rect x="630" y="140" width="300" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(647 155)" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M8 12h8" fill="none" stroke="#ffa7b1" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="682" y="174" font-size="18" fill="#ffa7b1" font-weight="700">Early exits</text>
-<text x="648" y="202" font-size="16" fill="#cdd5e7" font-weight="400">Hourly quota exhausted → 429</text>
-<text x="648" y="224" font-size="16" fill="#cdd5e7" font-weight="400">No active runs → refusal</text>
-<path d="M588 194l42 0" stroke="#ffa7b1" stroke-width="2" fill="none"/>
-<path transform="translate(630 194) rotate(0)" d="M0 0l-9-5v10z" fill="#ffa7b1"/>
-<path d="M309 249l0 36" stroke="#8896b6" stroke-width="2" fill="none"/>
-<path transform="translate(309 285) rotate(90)" d="M0 0l-9-5v10z" fill="#8896b6"/>
-<rect x="30" y="285" width="558" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(47 300)" d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6" fill="none" stroke="#beb2ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="82" y="319" font-size="18" fill="#beb2ff" font-weight="700">Retrieve up to 20 candidates</text>
-<text x="48" y="347" font-size="16" fill="#cdd5e7" font-weight="400">Release the database session before calling Gemini.</text>
-<text x="48" y="369" font-size="16" fill="#cdd5e7" font-weight="400">Search Qdrant with the query vector and tenant filters.</text>
-<rect x="630" y="285" width="300" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(647 300)" d="M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6 M9 16h5" fill="none" stroke="#beb2ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="682" y="319" font-size="18" fill="#beb2ff" font-weight="700">Empty vector result</text>
-<text x="648" y="347" font-size="16" fill="#cdd5e7" font-weight="400">Try passages extracted from</text>
-<text x="648" y="369" font-size="16" fill="#cdd5e7" font-weight="400">the selected sources.</text>
-<path d="M588 339l42 0" stroke="#beb2ff" stroke-width="2" fill="none"/>
-<path transform="translate(630 339) rotate(0)" d="M0 0l-9-5v10z" fill="#beb2ff"/>
-<path d="M309 394l0 36" stroke="#8896b6" stroke-width="2" fill="none"/>
-<path transform="translate(309 430) rotate(90)" d="M0 0l-9-5v10z" fill="#8896b6"/>
-<rect x="30" y="430" width="558" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(47 445)" d="M3 5h18 M3 12h13 M3 19h7" fill="none" stroke="#beb2ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="82" y="464" font-size="18" fill="#beb2ff" font-weight="700">Rank and check evidence</text>
-<text x="48" y="492" font-size="16" fill="#cdd5e7" font-weight="400">Combine dense similarity, BM25 and FlashRank.</text>
-<text x="48" y="514" font-size="16" fill="#cdd5e7" font-weight="400">Keep 5 passages by default or 8 for a 10-mark answer.</text>
-<rect x="630" y="430" width="300" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(647 445)" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M8 12h8" fill="none" stroke="#ffa7b1" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="682" y="464" font-size="18" fill="#ffa7b1" font-weight="700">Insufficient support</text>
-<text x="648" y="492" font-size="16" fill="#cdd5e7" font-weight="400">No passages, low scores or</text>
-<text x="648" y="514" font-size="16" fill="#cdd5e7" font-weight="400">a failed evidence check → refusal</text>
-<path d="M588 484l42 0" stroke="#ffa7b1" stroke-width="2" fill="none"/>
-<path transform="translate(630 484) rotate(0)" d="M0 0l-9-5v10z" fill="#ffa7b1"/>
-<path d="M309 539l0 36" stroke="#8896b6" stroke-width="2" fill="none"/>
-<path transform="translate(309 575) rotate(90)" d="M0 0l-9-5v10z" fill="#8896b6"/>
-<rect x="30" y="575" width="558" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(47 590)" d="M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18" fill="none" stroke="#ffce81" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="82" y="609" font-size="18" fill="#ffce81" font-weight="700">Generate with Gemini</text>
-<text x="48" y="637" font-size="16" fill="#cdd5e7" font-weight="400">Build a prompt with source aliases and sentence IDs.</text>
-<text x="48" y="659" font-size="16" fill="#cdd5e7" font-weight="400">Resolve answer markers against the retrieved passages.</text>
-<rect x="630" y="575" width="300" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(647 590)" d="M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6 M9 16h5" fill="none" stroke="#ffce81" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="682" y="609" font-size="18" fill="#ffce81" font-weight="700">Short factual queries</text>
-<text x="648" y="637" font-size="16" fill="#cdd5e7" font-weight="400">The resolver can select a</text>
-<text x="648" y="659" font-size="16" fill="#cdd5e7" font-weight="400">supporting sentence directly.</text>
-<path d="M588 629l42 0" stroke="#ffce81" stroke-width="2" fill="none"/>
-<path transform="translate(630 629) rotate(0)" d="M0 0l-9-5v10z" fill="#ffce81"/>
-<path d="M309 684l0 36" stroke="#8896b6" stroke-width="2" fill="none"/>
-<path transform="translate(309 720) rotate(90)" d="M0 0l-9-5v10z" fill="#8896b6"/>
-<rect x="30" y="720" width="558" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(47 735)" d="M12 2l9 4v6q0 6-9 10-9-4-9-10V6z M8 12l3 3 5-6" fill="none" stroke="#5ce0bf" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="82" y="754" font-size="18" fill="#5ce0bf" font-weight="700">Validate the final answer</text>
-<text x="48" y="782" font-size="16" fill="#cdd5e7" font-weight="400">Require citations and compare numeric claims to quotes.</text>
-<text x="48" y="804" font-size="16" fill="#cdd5e7" font-weight="400">Reject missing references or unsupported figures.</text>
-<rect x="630" y="720" width="300" height="109" rx="13" fill="#181f33" stroke="#37415b"/>
-<path transform="translate(647 735)" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M8 12h8" fill="none" stroke="#ffa7b1" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="682" y="754" font-size="18" fill="#ffa7b1" font-weight="700">Streaming caveat</text>
-<text x="648" y="782" font-size="16" fill="#cdd5e7" font-weight="400">Some text can reach the client</text>
-<text x="648" y="804" font-size="16" fill="#cdd5e7" font-weight="400">before final validation finishes.</text>
-<path d="M309 829l0 34" stroke="#5ce0bf" stroke-width="2" fill="none"/>
-<path transform="translate(309 863) rotate(90)" d="M0 0l-9-5v10z" fill="#5ce0bf"/>
-<rect x="30" y="863" width="900" height="79" rx="13" fill="#102e31" stroke="#27605b"/>
-<text x="50" y="893" font-size="19" fill="#5ce0bf" font-weight="700">JSON response or server-sent events</text>
-<text x="50" y="922" font-size="16" fill="#cdd5e7" font-weight="400">PDF citation → page and highlight boxes                       Video citation → timestamp and deep link</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1310" viewBox="0 0 1000 1310" role="img" aria-labelledby="title description">
+<title id="title">Retrieval, generation and refusal paths</title><desc id="description">Decision flow for notebook questions, including access checks, retrieval fallback, exam modes and numeric evidence checks.</desc>
+<marker id="m132d43" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#132d43"/></marker>
+<marker id="m1756a0" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#1756a0"/></marker>
+<marker id="m00685f" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#00685f"/></marker>
+<marker id="ma33726" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#a33726"/></marker>
+<marker id="m435b70" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#435b70"/></marker>
+<rect x="1" y="1" width="998" height="1308" fill="#ffffff" stroke="#abbecd" stroke-dasharray="none"/>
+<rect x="1" y="1" width="998" height="5" fill="#132d43" stroke="#132d43" stroke-dasharray="none"/>
+<text x="30" y="37" text-anchor="start" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="700" fill="#1756a0">STUDYLM   /   ENGINEERING REFERENCE</text>
+<text x="970" y="37" text-anchor="end" font-family="Consolas, Liberation Mono, monospace" font-size="15" font-weight="700" fill="#435b70">03  /  04</text>
+<text x="30" y="78" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="31" font-weight="700" fill="#132d43">Retrieval, generation and refusal paths</text>
+<polyline points="30,98 970,98" fill="none" stroke="#abbecd" stroke-width="1.6" stroke-dasharray="none" marker-end="none"/>
+<rect x="30" y="128" width="370" height="68" fill="#ffffff" stroke="#132d43" stroke-dasharray="none"/>
+<text x="215.0" y="155" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#132d43">Authenticated question</text>
+<text x="215.0" y="179" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">POST /notebooks/{id}/query  ·  /stream</text>
+<rect x="463" y="128" width="245" height="68" fill="#edf5ff" stroke="#1756a0" stroke-dasharray="none"/>
+<text x="585.5" y="155" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#1756a0">Atomic quota check</text>
+<text x="585.5" y="179" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">PostgreSQL upsert</text>
+<polyline points="400,162 463,162" fill="none" stroke="#132d43" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m132d43)"/>
+<polyline points="708,162 741,162" fill="none" stroke="#a33726" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#ma33726)"/>
+<rect x="741" y="128" width="227" height="68" fill="#fff1eb" stroke="#a33726" stroke-dasharray="none"/>
+<text x="854.5" y="155" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#a33726">HTTP 429</text>
+<text x="854.5" y="179" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">Quota exhausted</text>
+<polyline points="585,196 585,218 323,218 323,242" fill="none" stroke="#1756a0" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m1756a0)"/>
+<rect x="104" y="242" width="438" height="68" fill="#ffffff" stroke="#132d43" stroke-dasharray="none"/>
+<text x="323.0" y="269" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#132d43">Verify notebook owner and intent</text>
+<text x="323.0" y="293" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">Select ready sources and active ingestion runs</text>
+<polyline points="542,276 741,276" fill="none" stroke="#a33726" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#ma33726)"/>
+<text x="641.5" y="267" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#a33726">Missing or foreign</text>
+<rect x="741" y="242" width="227" height="68" fill="#fff1eb" stroke="#a33726" stroke-dasharray="none"/>
+<text x="854.5" y="269" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#a33726">HTTP 404</text>
+<text x="854.5" y="293" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">Notebook unavailable</text>
+<polyline points="323,310 323,345" fill="none" stroke="#1756a0" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m1756a0)"/>
+<polygon points="155 385 323 345 491 385 323 425" stroke="#1756a0" fill="#edf5ff"/>
+<text x="323" y="390" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#1756a0">Active runs?</text>
+<polyline points="491,385 741,385" fill="none" stroke="#a33726" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#ma33726)"/>
+<text x="616.0" y="376" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#a33726">No</text>
+<rect x="741" y="351" width="227" height="68" fill="#fff1eb" stroke="#a33726" stroke-dasharray="none"/>
+<text x="854.5" y="378" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#a33726">Refuse</text>
+<text x="854.5" y="402" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">No searchable source</text>
+<polyline points="323,425 323,465" fill="none" stroke="#1756a0" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m1756a0)"/>
+<text x="333" y="450.0" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#1756a0">Yes</text>
+<rect x="104" y="465" width="438" height="68" fill="#ffffff" stroke="#132d43" stroke-dasharray="none"/>
+<text x="323.0" y="492" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#132d43">Close SQL session  →  embed query</text>
+<text x="323.0" y="516" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">Qdrant filter  /  user + notebook + active run IDs</text>
+<polyline points="542,499 657,499" fill="none" stroke="#00685f" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m00685f)"/>
+<text x="599" y="488" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#00685f">Empty</text>
+<rect x="657" y="465" width="311" height="68" fill="#e5f6f1" stroke="#00685f" stroke-dasharray="none"/>
+<text x="812.5" y="492" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#00685f">Source fallback</text>
+<text x="812.5" y="516" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">Recover passages from originals</text>
+<polyline points="812,533 812,551 323,551" fill="none" stroke="#00685f" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m00685f)"/>
+<polyline points="323,533 323,580" fill="none" stroke="#1756a0" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m1756a0)"/>
+<polygon points="147 620 323 580 499 620 323 660" stroke="#1756a0" fill="#edf5ff"/>
+<text x="323" y="625" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#1756a0">Any passages?</text>
+<polyline points="499,620 741,620" fill="none" stroke="#a33726" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#ma33726)"/>
+<text x="620.0" y="611" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#a33726">No</text>
+<rect x="741" y="586" width="227" height="68" fill="#fff1eb" stroke="#a33726" stroke-dasharray="none"/>
+<text x="854.5" y="613" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#a33726">Refuse</text>
+<text x="854.5" y="637" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">No usable evidence</text>
+<polyline points="323,660 323,705" fill="none" stroke="#1756a0" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m1756a0)"/>
+<text x="333" y="687.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#1756a0">Yes</text>
+<polygon points="118 745 323 705 528 745 323 785" stroke="#1756a0" fill="#edf5ff"/>
+<text x="323" y="750" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#1756a0">Summary or 20 marks?</text>
+<polyline points="528,745 657,745" fill="none" stroke="#1756a0" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m1756a0)"/>
+<text x="590" y="733" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#1756a0">Yes</text>
+<rect x="657" y="711" width="311" height="68" fill="#edf5ff" stroke="#1756a0" stroke-dasharray="none"/>
+<text x="812.5" y="738" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#1756a0">Document order</text>
+<text x="812.5" y="762" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">Up to 12 of 25 by page or time</text>
+<polyline points="323,785 323,825" fill="none" stroke="#1756a0" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m1756a0)"/>
+<text x="333" y="810.0" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#1756a0">No</text>
+<rect x="104" y="825" width="438" height="68" fill="#ffffff" stroke="#132d43" stroke-dasharray="none"/>
+<text x="323.0" y="852" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#132d43">BM25 + dense scores + FlashRank</text>
+<text x="323.0" y="876" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">20 candidates → 5 default or 8 for 10 marks</text>
+<polyline points="323,893 323,926" fill="none" stroke="#1756a0" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m1756a0)"/>
+<polygon points="140 966 323 926 506 966 323 1006" stroke="#1756a0" fill="#edf5ff"/>
+<text x="323" y="971" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#1756a0">Enough support?</text>
+<polyline points="506,966 741,966" fill="none" stroke="#a33726" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#ma33726)"/>
+<text x="623.5" y="957" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#a33726">No</text>
+<rect x="741" y="932" width="227" height="68" fill="#fff1eb" stroke="#a33726" stroke-dasharray="none"/>
+<text x="854.5" y="959" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#a33726">Refuse</text>
+<text x="854.5" y="983" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">Weak or unrelated match</text>
+<polyline points="312,915 334,915" fill="none" stroke="#ffffff" stroke-width="9" stroke-dasharray="none" marker-end="none"/>
+<polyline points="812,779 812,842 614,842 614,915 70,915 70,1030 323,1030" fill="none" stroke="#1756a0" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#m1756a0)"/>
+<text x="638" y="867" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#1756a0">Bypass ranking</text>
+<polyline points="323,1006 323,1050" fill="none" stroke="#1756a0" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m1756a0)"/>
+<text x="333" y="1033.0" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#1756a0">Yes</text>
+<rect x="104" y="1050" width="438" height="68" fill="#ffffff" stroke="#132d43" stroke-dasharray="none"/>
+<text x="323.0" y="1077" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#132d43">Gemini prompt  /  history + source aliases</text>
+<text x="323.0" y="1101" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">Resolve markers or extract a factual sentence</text>
+<polyline points="323,1118 323,1150" fill="none" stroke="#1756a0" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m1756a0)"/>
+<polygon points="99 1190 323 1150 547 1190 323 1230" stroke="#1756a0" fill="#edf5ff"/>
+<text x="323" y="1195" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#1756a0">Citations and figures valid?</text>
+<polyline points="547,1190 741,1190" fill="none" stroke="#a33726" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#ma33726)"/>
+<text x="644.0" y="1181" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#a33726">No</text>
+<rect x="741" y="1156" width="227" height="68" fill="#fff1eb" stroke="#a33726" stroke-dasharray="none"/>
+<text x="854.5" y="1183" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#a33726">Refuse</text>
+<text x="854.5" y="1207" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#435b70">No supported answer</text>
+<polyline points="323,1230 323,1270" fill="none" stroke="#1756a0" stroke-width="1.6" stroke-dasharray="none" marker-end="url(#m1756a0)"/>
+<text x="333" y="1255.0" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#1756a0">Yes</text>
+<text x="323" y="1290" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#00685f">JSON or SSE  /  cited text + viewer locations</text>
+<text x="614" y="1071" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#435b70">Streaming can deliver partial text</text>
+<text x="614" y="1094" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#435b70">before final checks complete.</text>
 </svg>
